@@ -210,7 +210,7 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
     <button class="btn go" id="bPlay">▶ Play from the start</button>
     <button class="btn" id="bPlayHere">Play from this scene</button>
     <button class="btn" id="bCopy">Copy rows for Google Sheet</button>
-    <label><input type="checkbox" id="bHdr" checked> include header row</label>
+    <label><input type="checkbox" id="bHdr"> include header row</label>
     <button class="btn" id="bSave">Download backup</button>
     <button class="btn" id="bOpenBtn">Open backup</button><input type="file" id="bOpen" accept=".json,application/json" class="hide">
     <button class="btn" id="bBack">Done</button>
@@ -450,12 +450,13 @@ $('bPlay').onclick=()=>playDraft(false);
 $('bPlayHere').onclick=()=>playDraft(true);
 $('bBack').onclick=()=>{rebuild();show('start');window.scrollTo(0,0)};
 $('toBuild').onclick=openBuilder;
-const COLS=['course','notes','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer','next','timeout_next',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points'])];
+const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes'];
+const HEAD=COLS.map(k=>k.replace(/_/g,' ').replace(/\bid\b/,'ID').replace(/\burl\b/,'URL').replace(/^./,c=>c.toUpperCase()));
 function sheetRows(d){const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(["=+\-@])/,' $1');
  return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:s.type==='illustrated'?s.setting:'',characters:s.type==='illustrated'?s.characters:'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:''};
   s.choices.filter(c=>String(c.text).trim()).forEach((c,j)=>{const k='abcd'[j];o[k]=c.text;o[k+'_next']=c.next;o[k+'_feedback']=c.fb;o[k+'_points']=+c.pts||0});return COLS.map(k=>cl(o[k])).join('\t')})}
-$('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').checked?[COLS.join('\t'),...rows]:rows).join('\n');
- const how=$('bHdr').checked?'Click cell A1 of an empty tab named Scenes and paste.':'Click the first empty row under your headers (column A) and paste. Your Scenes tab needs its columns in the same order as the header row.';
+$('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').checked?[HEAD.join('\t'),...rows]:rows).join('\n');
+ const how=$('bHdr').checked?'Click cell A1 of an empty tab named Scenes and paste.':'In your Scenes tab, click column A of the first empty row and paste.';
  try{await navigator.clipboard.writeText(txt);$('bMsg').textContent=`Copied ${rows.length} rows. ${how}`}
  catch(e){$('bMsg').innerHTML=`Select all of this and copy it, then: ${esc(how)}<textarea readonly>${esc(txt)}</textarea>`;$('bMsg').querySelector('textarea').select()}};
 $('bSave').onclick=()=>{const d=cur(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=(d.title||'scenario').replace(/[^\w -]+/g,'').trim()+'.json';document.body.appendChild(a);a.click();a.remove();$('bMsg').textContent='Backup downloaded. Use “Open backup” on any device to keep editing.'};
