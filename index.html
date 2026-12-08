@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Behavior Sim</title>
+<meta name="claude:search" content="A scenario-based training simulator for practicing real-life behavior interventions. Staff watch an illustrated scene or a YouTube clip, choose what they would do under an optional timer, get feedback on every choice, and finish with a score, a review and a printable certificate. Scenes are written in a Google Sheet. It works like a CPR-course simulation or a branching e-learning scenario.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, professional staff training
+   IDEA: a CPR-course style simulator: a scene on a stage, then decide against a clock
+   PICTURE: the live stage, a drawn setting with characters and a speech bubble (or a video)
+   COLOUR/TYPE: white or night ink, tomato red leads, sky supports; Fredoka titles, Atkinson Hyperlegible text
+   LAYOUT: slim top bar, big 16:9 stage, caption strip, prompt and choices below; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13161b);--ink:light-dark(#18202b,#eef1f5);--mute:light-dark(#5b6573,#a3adba);--red:light-dark(#d93d31,#ff6b5e);--sky:light-dark(#dcedf8,#1d3142);--card:light-dark(#f3f5f8,#1c2128);--line:light-dark(#dde2e8,#2c333c);--good:light-dark(#1d7f54,#4fd39a);--mid:light-dark(#9a6412,#f2b84b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,.choice:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--red);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:60px;padding-block:8px}
+.logo{font:600 22px Fredoka,sans-serif;display:flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px}
+.ct{flex:1;font-weight:700;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{display:flex;gap:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:rgba(0,0,0,.18)}.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M13 11l7 4-7 4z" fill="#fff"/><path d="M10 28h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>Behavior Sim</div>
+  <div class="ct" id="ct"></div>
+  <div class="meter"><span id="mStep"></span><span id="mScore"></span></div>
+</div><div class="bar"><i id="bar"></i></div></header>
+
+<style>
+#start{padding-block:clamp(24px,4vw,48px)}
+#start h1{font-size:clamp(32px,5vw,48px);margin-bottom:10px}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 24px}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:24px}
+.course{display:grid;gap:6px;text-align:left;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer;min-height:44px}
+.course[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.course b{font:600 20px Fredoka,sans-serif}.course small{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--sky);width:max-content}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px;flex:1 1 260px}
+input[type=text]{min-height:44px;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+details.own{margin-top:28px;border-top:2px solid var(--line);padding-top:16px}
+details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+#sheetMsg{margin-top:8px}
+</style>
+<main>
+<section id="start" class="wrap">
+  <h1>Pick a scenario to practice</h1>
+  <p class="lede">Watch each scene, decide what you would do, and see what happens next. Some moments are timed, just like in real life.</p>
+  <div class="courses" id="courses"></div>
+  <div class="row">
+    <label class="f">Your name (for the certificate)<input type="text" id="who" autocomplete="name" placeholder="First and last name"></label>
+    <button class="btn go" id="begin">Start scenario</button>
+  </div>
+  <details class="own" id="own">
+    <summary>Use your own scenes from a Google Sheet</summary>
+    <p class="small">Paste the Sheet's link. The Sheet must be shared as “Anyone with the link can view”, and the scenes must be on a tab named <b>Scenes</b>. Your courses are added to the list above.</p>
+    <div class="row">
+      <label class="f">Google Sheet link<input type="text" id="sheetIn" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+      <button class="btn" id="sheetLoad">Load scenes</button>
+      <button class="btn" id="shareBtn">Copy share link</button>
+    </div>
+    <div class="small" id="sheetMsg" role="status"></div>
+  </details>
+</section>
+
+<style>
+#play{padding-block:20px 40px}
+.stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--sky)}
+.stage>svg,.stage>img,.stage>.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid iframe{width:100%;height:100%;border:0}
+.bubble{position:absolute;top:5%;max-width:min(46%,340px);background:#fff;color:#18202b;border:3px solid #18202b;border-radius:18px;padding:10px 14px;font-weight:700;font-size:clamp(14px,2.2vw,19px);line-height:1.3;transform:translateX(-50%);animation:pop .35s ease-out}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-14px;border:12px solid transparent;border-top-color:#18202b;border-bottom:0;transform:translateX(-50%)}
+@keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}}
+.textcard{position:absolute;inset:0;display:grid;place-items:center;padding:6%;text-align:center;font:600 clamp(20px,3.4vw,34px)/1.25 Fredoka,sans-serif;color:#18202b}
+.vmsg{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;background:#18202b;color:#fff}
+.vmsg a{color:#fff;font-weight:700}
+.cap{background:#18202b;color:#fff;padding:14px 18px;border-radius:0 0 18px 18px;margin-top:-18px;padding-top:30px}
+.ask{display:flex;align-items:center;gap:16px;margin:22px 0 14px}
+.ask h2{font-size:clamp(22px,3vw,30px);flex:1}
+.clock{width:64px;height:64px;flex:none;position:relative}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock b{position:absolute;inset:0;display:grid;place-items:center;font:600 22px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.clock.low b{color:var(--red)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;transition:border-color .15s,transform .15s}
+.choice:hover{border-color:var(--red);transform:translateY(-2px)}
+.choice i{font:600 16px Fredoka,sans-serif;font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff}
+.fb{border-radius:16px;padding:18px 20px;border:2px solid currentColor;background:var(--card)}
+.fb .tag{color:#fff}.fb p{margin:10px 0 16px;color:var(--ink)}
+.fb.good{color:var(--good)}.fb.good .tag{background:var(--good)}
+.fb.mid{color:var(--mid)}.fb.mid .tag{background:var(--mid)}
+.fb.bad{color:var(--red)}.fb.bad .tag{background:var(--red)}
+.fb .pick{color:var(--mute);font-size:15px;margin:8px 0 0}
+.note{color:var(--red);font-weight:700;margin:0 0 10px}
+.under{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+@media(max-width:600px){.ask{margin-top:16px}.clock{width:52px;height:52px}.cap{font-size:16px}}
+</style>
+<section id="play" class="wrap hide">
+  <div class="stage" id="stage"></div>
+  <div class="cap" id="cap"></div>
+  <div class="ask"><h2 id="prompt"></h2><div class="clock hide" id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="94.25" stroke-linecap="round"/></svg><b id="secs"></b></div></div>
+  <p class="note hide" id="note"></p>
+  <div id="area"></div>
+  <div class="under"><button class="btn" id="quit">Exit scenario</button></div>
+</section>
+
+<style>
+#end{padding-block:clamp(24px,4vw,48px)}
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.big{font:600 clamp(64px,12vw,120px)/1 Fredoka,sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+.review{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.review li{padding:12px 14px;border-radius:12px;background:var(--card);border-left:6px solid var(--line)}
+.review li.good{border-color:var(--good)}.review li.mid{border-color:var(--mid)}.review li.bad{border-color:var(--red)}
+.review small{display:block;color:var(--mute);font-size:14px}
+.cert{margin-top:28px;border:3px double var(--ink);border-radius:8px;padding:clamp(20px,4vw,40px);text-align:center;background:var(--bg)}
+.cert h3{font-size:clamp(24px,4vw,34px);margin:6px 0}
+.cert .nm{font:600 clamp(26px,5vw,40px) Fredoka,sans-serif;color:var(--red);border-bottom:2px solid var(--line);display:inline-block;padding:0 20px 4px;margin:10px 0}
+@media(max-width:700px){.result{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:fixed;inset:20px;border-color:#000}}
+</style>
+<section id="end" class="wrap hide">
+  <div class="result">
+    <div><h1 id="endTitle">Scenario complete</h1><div class="big" id="pct"></div><p id="pts" class="small"></p><p id="debrief"></p>
+      <div class="under"><button class="btn go" id="again">Try again</button><button class="btn" id="home">All scenarios</button><button class="btn" id="print">Print certificate</button></div>
+      <p class="small" id="printMsg" role="status"></p></div>
+    <div><h3 style="margin-bottom:12px">Your decisions</h3><ul class="review" id="review"></ul></div>
+  </div>
+  <div class="cert" id="cert"></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const C=(text,next,fb,pts)=>({text,next,fb,pts});
+
+/* ---------- Sample course (replace or add your own in the Google Sheet) ---------- */
+const DEMO={title:'Escape-maintained work refusal',sample:true,blurb:'Math block with Jordan: prompt the replacement behavior, honor breaks, use First-Then.',scenes:[
+{id:'intro',type:'illustrated',setting:'classroom',characters:'student:calm:Jordan, teacher:calm:You',caption:"10:15, math block. Jordan's BIP says his work refusal is mostly escape-maintained. His replacement behavior is handing staff his break card. The plan: prompt the card early, honor breaks, use First-Then to get back to work.",prompt:'Ready? Watch for the first sign of escape.',next:'s1',choices:[]},
+{id:'s1',type:'illustrated',setting:'classroom',characters:'student:upset:Jordan, teacher:calm:You',speech:"Jordan: This is stupid. I'm not doing it.",caption:'Jordan shoves his worksheet to the edge of the desk.',prompt:'What do you do first?',timer:15,choices:[
+ C('Point to his break card and calmly say, “You can ask for a break.”','s2','You prompted the replacement behavior at the first sign of escape. He gets the same outcome, a break, through an appropriate request, which is how the replacement behavior gets stronger.',10),
+ C('Tell him, “If you don’t finish, you lose recess.”','s1d','A threat adds pressure right when he is trying to escape, which usually escalates things. It also doesn’t teach him what to do instead.',0),
+ C('Take the worksheet away so he can calm down.','s2','He calms down, but the work left because he refused. That is the exact contingency the BIP is trying to stop. Prompt the card first so the break comes from the request.',2),
+ C('Say nothing yet and keep teaching. His BIP lists planned ignoring for minor complaints.','s1d','Ignoring the comment can fit if his plan calls for it. Pair it with a quiet prompt to the break card: you are ignoring the complaint, not his need for a break.',5)]},
+{id:'s1d',type:'illustrated',setting:'classroom',characters:'student:angry:Jordan, teacher:worried:You',speech:'Jordan: I SAID NO!',caption:"A minute later, Jordan's pencil hits the floor and his voice is getting louder.",prompt:"He's escalating. Now what?",timer:10,timeout_next:'s1x',choices:[
+ C('Lower your voice, give him space, and hold up the break card.','s2','Good recovery. Fewer words, more space and a clear path to the replacement behavior is the right move during escalation.',10),
+ C('Firmly tell him to pick up the pencil right now.','s1x','Adding a new demand during escalation tends to push it further. The pick-up can wait until he is calm.',0),
+ C('Explain why math matters and how close he is to done.','s1x','Lots of talking is still attention and still a demand. During escalation, keep language short and offer the replacement behavior.',2)]},
+{id:'s1x',type:'illustrated',setting:'hallway',characters:'student:angry:Jordan, teacher:worried:You',caption:'Jordan bolts out of the classroom and into the hallway.',prompt:'What is your priority?',timer:10,choices:[
+ C('Follow at a safe distance, keep him in sight, and call for support per his safety plan.','debrief','Safety first. Keeping him in sight without chasing, and getting the team’s help, follows the plan and avoids making leaving a game.',10),
+ C('Chase him and grab his arm.','debrief','Chasing can speed him up or turn leaving into a game, and physical contact outside a trained crisis procedure risks injury. Follow the safety plan.',0)]},
+{id:'s2',type:'illustrated',setting:'calm-corner',characters:'student:sad:Jordan, teacher:calm:You',speech:"Jordan: I don't want to go back.",caption:'Jordan is in the calm corner with a 3-minute visual timer. The timer goes off.',prompt:'How do you get him back to work?',timer:15,choices:[
+ C('Use First-Then with a smaller ask: “First 3 problems, then iPad.”','s3','A smaller demand and a clear payoff make coming back doable. Escape is worth less when the work is short and leads to something he wants.',10),
+ C('He is calm now, so let him stay until he is ready.','s3','Calm matters, but an open-ended break makes escape more powerful. Breaks work best with a clear end.',3),
+ C('“Break’s over. Back to your seat now.”','s3','Clear, but bare. Pairing the return with a smaller task and something to look forward to gets better cooperation.',5)]},
+{id:'s3',type:'illustrated',setting:'classroom',characters:'student:happy:Jordan, teacher:happy:You',speech:'Jordan: Done!',caption:'Jordan finishes the 3 problems.',prompt:'What do you do now?',choices:[
+ C('Give him the iPad right away with specific praise: “You asked for a break and came back to finish.”','debrief','Keeping your word on First-Then builds trust, and specific praise tells him which behavior paid off.',10),
+ C('He is on a roll, so ask for 2 more problems first.','debrief','Changing the deal after he is done teaches him First-Then promises can’t be trusted, which makes the next refusal more likely.',0),
+ C('Praise him, then say the iPad comes after the whole page.','debrief','Moving the goalposts turns a win into a reason to refuse next time. Deliver what you promised.',0)]},
+{id:'debrief',type:'end',caption:'What the BIP is doing here: prompt the replacement behavior early, honor it every time, keep breaks short with a clear end, and pay off First-Then right away.'}
+]};
+
+/* ---------- Google Sheet loading ---------- */
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+function csvURL(s){s=s.trim();if(/output=csv|tqx=out:csv/.test(s))return s;if(/\/d\/e\//.test(s))return s.replace(/\/pub(html)?.*$/,'/pub?output=csv');const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/^([\w-]{20,})$/);return m?`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&sheet=Scenes`:''}
+function toCourses(rows){const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));const by={},info={};
+ for(const r of rows){const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());if(!o.scene_id)continue;const t=o.course||'My scenario';
+  if(!by[t]){by[t]=[];info[t]=''}if(!info[t]&&o.notes)info[t]=o.notes;
+  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,speech:o.speech,caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,
+   choices:['a','b','c','d'].map(k=>C(o[k],o[k+'_next'],o[k+'_feedback'],+o[k+'_points']||0)).filter(c=>c.text)})}
+ return Object.keys(by).map(t=>({title:t,blurb:info[t],scenes:by[t]}))}
+
+let courses=[DEMO],pick=0;
+function drawCourses(){$('courses').innerHTML=courses.map((c,i)=>`<button class="course" data-i="${i}" aria-pressed="${i===pick}"><span class="tag">${c.sample?'Sample scenario':'From your Sheet'}</span><b>${esc(c.title)}</b><small>${esc(c.blurb||'')} ${c.scenes.filter(s=>s.choices&&s.choices.length).length} decisions</small></button>`).join('')}
+async function loadSheet(src,quiet){const url=csvURL(src);const msg=$('sheetMsg');if(!url){msg.textContent='That doesn’t look like a Google Sheet link.';return}
+ msg.textContent='Loading scenes…';
+ try{const res=await fetch(url);if(!res.ok)throw 0;const txt=await res.text();if(/^\s*</.test(txt))throw 0;const got=toCourses(parseCSV(txt));if(!got.length)throw 1;
+  courses=[DEMO,...got];store.set('bsim.sheet',src);const want=new URLSearchParams(location.search).get('course');pick=Math.max(0,courses.findIndex(c=>c.title===want));if(pick===0&&!want)pick=1;drawCourses();msg.textContent=`Loaded ${got.length} scenario${got.length>1?'s':''} from your Sheet.`;$('own').open=!quiet&&$('own').open}
+ catch(e){msg.textContent=e===1?'The Sheet loaded, but no rows had a scene_id.':'Couldn’t read the Sheet. Check that it is shared as “Anyone with the link can view” and has a tab named Scenes. (Loading Sheets works on your GitHub site, not inside a Claude preview.)'}}
+
+/* ---------- Scene drawing ---------- */
+const SET={
+classroom:`<rect width="800" height="450" fill="#f2e6d2"/><rect y="330" width="800" height="120" fill="#c8996a"/><rect x="210" y="55" width="380" height="150" rx="8" fill="#2f4a3f" stroke="#8a5a34" stroke-width="10"/><path d="M245 100h120M245 130h170M245 160h90" stroke="#e8efe9" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="690" cy="90" r="30" fill="#fff" stroke="#18202b" stroke-width="5"/><path d="M690 90V72M690 90l12 8" stroke="#18202b" stroke-width="4" stroke-linecap="round"/><rect x="40" y="70" width="110" height="80" rx="6" fill="#ffd86b"/><rect x="58" y="88" width="74" height="10" rx="5" fill="#fff" opacity=".7"/>`,
+hallway:`<rect width="800" height="450" fill="#dfe8ee"/><rect y="340" width="800" height="110" fill="#b5c1ca"/>${Array.from({length:10},(_,i)=>`<rect x="${10+i*80}" y="90" width="72" height="250" rx="4" fill="${i%2?'#5b8fc7':'#4f81b8'}"/><path d="M${24+i*80} 110h44M${24+i*80} 122h44M${24+i*80} 134h44" stroke="#2f5f93" stroke-width="4"/><rect x="${66+i*80}" y="210" width="6" height="22" rx="3" fill="#d8e3ee"/>`).join('')}<rect y="60" width="800" height="30" fill="#c7d3dc"/>`,
+playground:`<rect width="800" height="450" fill="#bfe3f5"/><circle cx="690" cy="80" r="44" fill="#ffd86b"/><rect y="320" width="800" height="130" fill="#8cc76b"/><path d="M80 320V150h22v170M80 170h80l150 150" stroke="#e2463a" stroke-width="12" fill="none" stroke-linejoin="round"/><path d="M560 320V180M680 320V180M550 180h140" stroke="#3a6ea5" stroke-width="10"/><path d="M600 180v80M640 180v80" stroke="#18202b" stroke-width="3"/><rect x="590" y="258" width="60" height="10" rx="5" fill="#18202b"/>`,
+cafeteria:`<rect width="800" height="450" fill="#f5eadf"/><rect y="320" width="800" height="130" fill="#d7c6b4"/><rect x="40" y="70" width="720" height="30" fill="#e6d4c2"/><rect x="60" y="290" width="680" height="26" rx="8" fill="#9c6b47"/><rect x="160" y="270" width="90" height="20" rx="4" fill="#8fb8d8"/><rect x="520" y="270" width="90" height="20" rx="4" fill="#f0a35e"/>`,
+'calm-corner':`<rect width="800" height="450" fill="#e7e2f4"/><rect y="330" width="800" height="120" fill="#cbbfa6"/><ellipse cx="400" cy="380" rx="300" ry="46" fill="#9fc9b5"/><ellipse cx="650" cy="330" rx="90" ry="60" fill="#e9a46b"/><path d="M110 330V150" stroke="#18202b" stroke-width="5"/><path d="M80 150h60l-14-50h-32z" fill="#ffd86b"/><circle cx="560" cy="110" r="40" fill="#fff" stroke="#6c5fa7" stroke-width="6"/><path d="M560 110V84" stroke="#e2463a" stroke-width="6" stroke-linecap="round"/><rect x="230" y="70" width="160" height="100" rx="10" fill="#fff" opacity=".8"/><circle cx="270" cy="120" r="18" fill="#9fc9b5"/><circle cx="350" cy="120" r="18" fill="#f0a35e"/>`,
+home:`<rect width="800" height="450" fill="#efe3d6"/><rect y="340" width="800" height="110" fill="#a8835f"/><rect x="520" y="70" width="190" height="150" rx="6" fill="#bfe3f5" stroke="#fff" stroke-width="10"/><path d="M615 70v150M520 145h190" stroke="#fff" stroke-width="8"/><rect x="60" y="250" width="300" height="90" rx="24" fill="#6c8fb0"/><rect x="80" y="210" width="260" height="70" rx="20" fill="#7fa1c1"/>`
+};
+const SKIN=['#f1c7a3','#c98d63','#8d5a3b','#e8b48f','#5e3b28','#f6d5b8'],HAIR=['#2b1d14','#6b3f1f','#18202b','#b8732f','#3a2a20'];
+const hash=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+function face(m,x,y,r){const e=r*.32,ey=y-r*.1,my=y+r*.38;let br='',mo='';
+ if(m==='angry')br=`<path d="M${x-e-8} ${ey-14}l14 6M${x+e+8} ${ey-14}l-14 6" stroke="#18202b" stroke-width="4" stroke-linecap="round"/>`;
+ if(m==='sad'||m==='worried')br=`<path d="M${x-e-8} ${ey-10}l14 -5M${x+e+8} ${ey-10}l-14 -5" stroke="#18202b" stroke-width="3.5" stroke-linecap="round"/>`;
+ if(m==='happy')mo=`<path d="M${x-12} ${my-4}q12 14 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ else if(m==='calm')mo=`<path d="M${x-9} ${my}q9 5 18 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ else if(m==='surprised')mo=`<circle cx="${x}" cy="${my}" r="7" fill="#18202b"/>`;
+ else if(m==='worried')mo=`<path d="M${x-12} ${my}q4-5 8 0t8 0t8 0" stroke="#18202b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+ else mo=`<path d="M${x-12} ${my+5}q12-12 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ const tear=m==='sad'?`<path d="M${x+e} ${ey+8}q-5 9 0 12q5-3 0-12z" fill="#5aa9e6"/>`:'';
+ return `<circle cx="${x-e}" cy="${ey}" r="4.5" fill="#18202b"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="#18202b"/>${br}${mo}${tear}`}
+function person(p,cx){const adult=/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
+ const base=430,bh=130*k,r=36*k,hy=base-bh-r+6,shirt=/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a';
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><rect x="${cx-46*k}" y="${base-bh}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${base-bh}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/><circle cx="${cx}" cy="${hy}" r="${r}" fill="${SKIN[h%SKIN.length]}"/><path d="M${cx-r} ${hy-4}a${r} ${r} 0 0 1 ${2*r} 0q-${r} -${r*.5} -${2*r} 0z" fill="${HAIR[h%HAIR.length]}"/>${face(p.mood,cx,hy,r)}${p.name?`<text x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [role='student',mood='calm',...n]=x.split(':').map(y=>y.trim());return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':')}})}
+
+/* ---------- Video (YouTube) ---------- */
+let ytP=null,player=null;
+const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||String(u||'').match(/^([\w-]{11})$/);return m?m[1]:''};
+function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(ytP)return ytP;ytP=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=no;document.head.appendChild(sc);setTimeout(no,6000)});ytP.catch(()=>{ytP=null});return ytP}
+
+/* ---------- Engine ---------- */
+let G=null,tick=null;
+const show=v=>['start','play','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+function meter(){if(!G){$('ct').textContent='';$('mStep').textContent='';$('mScore').textContent='';$('bar').style.width='0';return}
+ const total=G.c.scenes.filter(s=>s.choices&&s.choices.length).length||1,done=G.hist.length;
+ $('ct').textContent=G.c.title;$('mStep').textContent=`Decision ${Math.min(done+1,total)} of ~${total}`;$('mScore').textContent=`${G.earned} pts`;$('bar').style.width=Math.min(100,done/total*100)+'%'}
+function start(){const c=courses[pick];if(!c||!c.scenes.length)return;G={c,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);show('play');go(c.scenes[0].id)}
+function stopTimer(){clearInterval(tick);tick=null;$('clock').classList.add('hide')}
+function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catch(e){}player=null}
+ const s=G.map[id];if(!s||s.type==='end'){finish(s);return}
+ G.s=s;G.timedOut=false;$('note').classList.add('hide');meter();
+ const st=$('stage'),ps=people(s);
+ if(s.type==='video'){const vid=ytId(s.video);
+  st.innerHTML=`<div class="vid"><div id="ytp"></div></div>`;
+  const fallback=()=>{st.innerHTML=`<div class="vmsg">${vid?`<b>Watch the clip, then come back to decide.</b><a href="https://www.youtube.com/watch?v=${vid}&t=${s.start||0}s" target="_blank" rel="noopener">Open clip on YouTube${s.end?` (watch to ${fmt(s.end)})`:''}</a>`:'<b>Add a YouTube link in the video_url column.</b>'}</div>`};
+  if(!vid)fallback();else loadYT().then(()=>{if(G.s!==s)return;const pv={rel:0,playsinline:1,start:s.start||0};if(s.end)pv.end=s.end;player=new YT.Player('ytp',{videoId:vid,width:'100%',height:'100%',playerVars:pv,events:{onStateChange:e=>{if(e.data===0&&G.s===s&&!G.revealed)reveal()}}})}).catch(fallback);
+ }else if(s.type==='image'&&s.image){st.innerHTML=`<img src="${esc(s.image)}" alt="${esc(s.caption||'Scene')}">`}
+ else if(s.type==='text'||(!ps.length&&!SET[s.setting])){st.innerHTML=`<div class="textcard">${esc(s.speech||s.caption||'')}</div>`}
+ else{const n=ps.length;st.innerHTML=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(s.caption||'Scene')}">${SET[s.setting]||SET.classroom}${ps.map((p,i)=>person(p,800*(i+1)/(n+1))).join('')}</svg>`;
+  if(s.speech){const m=s.speech.match(/^([^:]{1,30}):\s*(.+)$/);const who=m?ps.findIndex(p=>p.name.toLowerCase()===m[1].trim().toLowerCase()):-1;const i=who<0?0:who;const b=document.createElement('div');b.className='bubble';b.textContent=m&&who>=0?m[2]:s.speech;b.style.left=Math.min(78,Math.max(22,100*(i+1)/(n+1)))+'%';st.appendChild(b)}}
+ $('cap').textContent=s.type==='text'&&!s.speech?'':(s.caption||'');$('cap').classList.toggle('hide',!$('cap').textContent);
+ $('prompt').textContent=s.prompt||'';G.revealed=false;
+ if(s.type==='video'){$('area').innerHTML=`<button class="btn go" id="vskip">I watched it — show the choices</button>`;$('vskip').onclick=reveal}else reveal()}
+const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function reveal(){const s=G.s;G.revealed=true;
+ if(!s.choices.length){$('area').innerHTML=`<button class="btn go" id="cont">Continue</button>`;$('cont').onclick=()=>go(s.next);$('cont').focus();return}
+ $('area').innerHTML=`<div class="choices">${s.choices.map((c,i)=>`<button class="choice" data-i="${i}"><i>${'ABCD'[i]}</i><span>${esc(c.text)}</span></button>`).join('')}</div>`;
+ if(s.timer>0){const ends=Date.now()+s.timer*1000;$('clock').classList.remove('hide');const run=()=>{const left=Math.max(0,(ends-Date.now())/1000);$('secs').textContent=Math.ceil(left);$('ring').style.strokeDashoffset=94.25*(1-left/s.timer);$('clock').classList.toggle('low',left<=5);if(left<=0)timeUp()};run();tick=setInterval(run,200)}}
+function rate(p,max){return max>0&&p>=max?['good','Best choice']:p>0?['mid','Partly there']:['bad','Not recommended']}
+function timeUp(){stopTimer();const s=G.s;G.timedOut=true;
+ if(s.timeout_next){record(null,0);$('area').innerHTML=`<div class="fb bad"><span class="tag">Time ran out</span><p>In real life the moment didn’t wait. Here’s what happened next.</p><button class="btn go" id="cont">Continue</button></div>`;$('cont').onclick=()=>go(s.timeout_next);$('cont').focus()}
+ else{$('note').textContent='Time’s up. No points for this one, but pick what you would do.';$('note').classList.remove('hide')}}
+function record(c,p){const max=Math.max(0,...G.s.choices.map(x=>x.pts));G.earned+=p;G.possible+=max;G.hist.push({q:G.s.prompt||G.s.caption,a:c?c.text:'No choice in time',fb:c?c.fb:'',p,max});meter()}
+function choose(i){const s=G.s,c=s.choices[i];if(!c)return;stopTimer();const p=G.timedOut?0:c.pts;record(c,p);const max=Math.max(...s.choices.map(x=>x.pts));const [cl,lb]=rate(c.pts,max);
+ const nxt=c.next||s.next;
+ $('area').innerHTML=`<div class="fb ${cl}" role="status"><span class="tag">${lb}${G.timedOut?' · no points (time ran out)':` · +${p}`}</span><p class="pick">You chose: ${esc(c.text)}</p><p>${esc(c.fb||'')}</p><button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button></div>`;
+ $('note').classList.add('hide');$('cont').onclick=()=>go(nxt);$('cont').focus()}
+function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.earned/G.possible*100):100;$('bar').style.width='100%';
+ $('pct').textContent=pct+'%';$('pts').textContent=`${G.earned} of ${G.possible} possible points on the path you took`;
+ $('endTitle').textContent=pct>=80?'Scenario passed':'Scenario complete — try it again';
+ $('debrief').textContent=(s&&s.caption)||'';
+ $('review').innerHTML=G.hist.map(h=>{const [cl]=rate(h.p,h.max);return `<li class="${cl}"><small>${esc(h.q)}</small>${esc(h.a)} <small>${h.p} of ${h.max} pts</small></li>`}).join('')||'<li>No decisions in this scenario.</li>';
+ const d=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ $('cert').innerHTML=`<div class="small">Certificate of completion</div><h3>${esc(G.c.title)}</h3><div class="nm">${esc(G.name||'Participant')}</div><p>completed this behavior intervention scenario with a score of <b>${pct}%</b> on ${esc(d)}.</p>`;
+ $('mStep').textContent='Done';window.scrollTo(0,0)}
+
+/* ---------- Events ---------- */
+$('courses').onclick=e=>{const b=e.target.closest('.course');if(!b)return;pick=+b.dataset.i;drawCourses()};
+$('begin').onclick=start;
+$('area').onclick=e=>{const b=e.target.closest('.choice');if(b)choose(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice'))choose(i%4)});
+$('quit').onclick=()=>{stopTimer();G=null;meter();show('start')};
+$('again').onclick=()=>{pick=courses.indexOf(G.c);start()};
+$('home').onclick=()=>{G=null;meter();show('start')};
+$('print').onclick=()=>{try{window.print();$('printMsg').textContent='If nothing opened, printing works from your GitHub site.'}catch(e){$('printMsg').textContent='Printing works from your GitHub site.'}};
+$('sheetLoad').onclick=()=>loadSheet($('sheetIn').value);
+$('shareBtn').onclick=async()=>{const src=$('sheetIn').value.trim();const u=location.origin+location.pathname+(src?`?sheet=${encodeURIComponent(src)}&course=${encodeURIComponent(courses[pick].title)}`:'');try{await navigator.clipboard.writeText(u);$('sheetMsg').textContent='Link copied. Anyone who opens it goes straight to this scenario.'}catch(e){$('sheetMsg').textContent=u}};
+
+$('who').value=store.get('bsim.who');
+const qs=new URLSearchParams(location.search),saved=qs.get('sheet')||store.get('bsim.sheet');
+drawCourses();show('start');meter();
+if(saved){$('sheetIn').value=saved;loadSheet(saved,true)}
+}
+</script>
+</body></html>
