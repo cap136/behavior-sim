@@ -180,6 +180,20 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 .plist{display:grid;gap:8px;margin-bottom:10px}
 .pitem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--card)}
 .pitem b{flex:1 1 120px;font-size:15px}.pitem .chips{display:flex;gap:6px;flex-wrap:wrap}
+.stage.explore .hot{cursor:pointer;outline:none}
+.stage.explore .hot:hover,.stage.explore .hot:focus-visible{filter:drop-shadow(0 0 5px #ffd24a) drop-shadow(0 0 2px #ffd24a)}
+.stage.explore.hint .hot{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 9px #ffd24a) drop-shadow(0 0 3px #fff)}}
+.exbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.exbar span{flex:1;font-weight:700}
+.exask{font-size:18px;margin-bottom:10px}
+.choice[disabled]{opacity:.55;cursor:default;transform:none}
+.ht{border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}.ht.on{border-color:var(--good)}.ht.focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.hth{display:flex;align-items:center;gap:10px}.hth b{flex:1}
+.hact{display:grid;gap:8px;padding:10px;margin-top:10px;border-radius:12px;background:var(--card)}
+.hact .chips{display:flex;gap:6px;flex-wrap:wrap}
+.two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+#pv [data-person]{cursor:pointer}
+.sw.sm{width:26px;height:26px;border-width:2px}
 .pth{width:44px;height:36px;display:grid;place-items:center;background:var(--bg);border-radius:8px;flex:none}.pth svg{width:38px;height:30px}
 .padd summary{list-style:none;display:inline-flex;align-items:center}.padd summary::-webkit-details-marker{display:none}
 .padd h4{margin:12px 0 6px;font:600 15px Fredoka,sans-serif;color:var(--mute)}
@@ -269,22 +283,28 @@ const DEMO={title:'Escape-maintained work refusal',sample:true,blurb:'Math block
 {id:'debrief',type:'end',caption:'What the BIP is doing here: prompt the replacement behavior early, honor it every time, keep breaks short with a clear end, and pay off First-Then right away.'}
 ]};
 
+const DEMO2={title:'Too loud: in-the-moment supports',sample:true,blurb:'Interactive: Sam is overwhelmed during a loud group. Tap people and things to help. More than one move works.',scenes:[
+{id:'loud',type:'explore',setting:'classroom',characters:'student:upset:Sam:skin=1;style=curly;chair=1;aac=1, you:calm:You, peer:calm:Ava:style=ponytail;hair=5;bow=1',props:'firstthen:110:250:.9:b, breakcard:690:420:1:f, headphones:330:425:1:f, timer:760:425:.9:f',speech:'Sam: (covers his ears and rocks)',caption:'Group music time is loud. Sam covers his ears and starts rocking in his wheelchair.',prompt:'Help Sam get regulated. Tap people and things in the room.',next:'debrief2',choices:[],hot:{"goal": 3, "items": {"p0": [{"label": "Model “break” on Sam’s AAC device, without asking him to press it", "pts": 10, "fb": "Aided language modeling shows Sam how to ask for what he needs right now, and it adds no demand while he is overwhelmed.", "mood": "p0=worried", "next": ""}, {"label": "Tell Sam, “Use your words and tell me what’s wrong.”", "pts": 0, "fb": "For Sam, the AAC device is his words. A spoken demand during overload usually adds pressure; model on the device instead.", "mood": "p0=angry", "next": ""}], "p1": [{"label": "Lower your voice and turn the group volume down: “Whisper voices, everyone.”", "pts": 10, "fb": "Changing the environment is often the fastest way to reduce sensory load for everyone, not just Sam.", "mood": "p0=worried", "next": ""}], "p2": [{"label": "Quietly ask Ava to give Sam a little space", "pts": 5, "fb": "Reducing crowding can help, as long as it is done without drawing attention to Sam.", "mood": "", "next": ""}, {"label": "Ask Ava to cheer Sam up", "pts": 0, "fb": "Well meant, but more social input and attention can add to the overload. Give him space first.", "mood": "p0=angry", "next": ""}], "r0": [{"label": "Show First / Then: “First 2 more minutes, then break.”", "pts": 5, "fb": "First/Then helps when Sam is still regulated enough to wait. While he is this overwhelmed, offer the break first and use First/Then on the way back.", "mood": "", "next": ""}], "r1": [{"label": "Hold up the break card and point to the calm corner", "pts": 10, "fb": "Offering the break card honors his request before it escalates. The break is a support, not a consequence.", "mood": "p0=calm", "next": ""}], "r2": [{"label": "Offer Sam his noise-reducing headphones", "pts": 10, "fb": "Headphones target what is actually bothering him: the noise. Offer them; don’t force them on.", "mood": "p0=calm", "next": ""}], "r3": [{"label": "Start a timer and tell Sam to wait until it rings", "pts": 0, "fb": "Waiting is hard when you are already overwhelmed. Use the timer for the length of the break, after he is calmer.", "mood": "", "next": ""}]}}},
+{id:'debrief2',type:'end',caption:'Many moves can be right in the moment: reduce the sensory load, offer the break and headphones, and model on the AAC without adding demands. Save First/Then and timers for when he is calm enough to use them.'}
+]};
+const SAMPLES=[DEMO,DEMO2];
+
 /* ---------- Google Sheet loading ---------- */
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 function csvURL(s){s=s.trim();if(/output=csv|tqx=out:csv/.test(s))return s;if(/\/d\/e\//.test(s))return s.replace(/\/pub(html)?.*$/,'/pub?output=csv');const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/^([\w-]{20,})$/);return m?`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&sheet=Scenes`:''}
 function toCourses(rows){const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));const by={},info={};
  for(const r of rows){const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());if(!o.scene_id)continue;const t=o.course||'My scenario';
   if(!by[t]){by[t]=[];info[t]=''}if(!info[t]&&o.notes)info[t]=o.notes;
-  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,props:o.props,speech:o.speech,caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,
+  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,props:o.props,hot:(()=>{try{return o.hotspots?JSON.parse(o.hotspots):null}catch(e){return null}})(),speech:o.speech,caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,
    choices:['a','b','c','d'].map(k=>C(o[k],o[k+'_next'],o[k+'_feedback'],+o[k+'_points']||0)).filter(c=>c.text)})}
  return Object.keys(by).map(t=>({title:t,blurb:info[t],scenes:by[t]}))}
 
-let courses=[DEMO],pick=0;
-function drawCourses(){$('courses').innerHTML=courses.map((c,i)=>`<button class="course" data-i="${i}" aria-pressed="${i===pick}"><span class="tag">${c.sample?'Sample scenario':c.draft?'Your draft (this device)':'From your Sheet'}</span><b>${esc(c.title)}</b><small>${esc(c.blurb||'')} ${c.scenes.filter(s=>s.choices&&s.choices.length).length} decisions</small></button>`).join('')}
+let courses=[...SAMPLES],pick=0;
+function drawCourses(){$('courses').innerHTML=courses.map((c,i)=>`<button class="course" data-i="${i}" aria-pressed="${i===pick}"><span class="tag">${c.sample?'Sample scenario':c.draft?'Your draft (this device)':'From your Sheet'}</span><b>${esc(c.title)}</b><small>${esc(c.blurb||'')} ${c.scenes.filter(isDecision).length} decisions</small></button>`).join('')}
 async function loadSheet(src,quiet){const url=csvURL(src);const msg=$('sheetMsg');if(!url){msg.textContent='That doesn’t look like a Google Sheet link.';return}
  msg.textContent='Loading scenes…';
  try{const res=await fetch(url);if(!res.ok)throw 0;const txt=await res.text();if(/^\s*</.test(txt))throw 0;const got=toCourses(parseCSV(txt));if(!got.length)throw 1;
-  sheetCourses=got;courses=[DEMO,...drafts.map(playable),...got];store.set('bsim.sheet',src);const want=new URLSearchParams(location.search).get('course');pick=Math.max(0,courses.findIndex(c=>c.title===want));if(pick===0&&!want)pick=1+drafts.length;drawCourses();msg.textContent=`Loaded ${got.length} scenario${got.length>1?'s':''} from your Sheet.`;$('own').open=!quiet&&$('own').open}
+  sheetCourses=got;courses=[...SAMPLES,...drafts.map(playable),...got];store.set('bsim.sheet',src);const want=new URLSearchParams(location.search).get('course');pick=Math.max(0,courses.findIndex(c=>c.title===want));if(pick===0&&!want)pick=SAMPLES.length+drafts.length;drawCourses();msg.textContent=`Loaded ${got.length} scenario${got.length>1?'s':''} from your Sheet.`;$('own').open=!quiet&&$('own').open}
  catch(e){msg.textContent=e===1?'The Sheet loaded, but no rows had a scene_id.':'Couldn’t read the Sheet. Check that it is shared as “Anyone with the link can view” and has a tab named Scenes. (Loading Sheets works on your GitHub site, not inside a Claude preview.)'}}
 
 /* ---------- Scene drawing ---------- */
@@ -298,6 +318,7 @@ home:`<rect width="800" height="450" fill="#efe3d6"/><rect y="340" width="800" h
 };
 const SKIN=['#f1c7a3','#c98d63','#8d5a3b','#e8b48f','#5e3b28','#f6d5b8','#fbe3cf','#3f2619'],HAIR=['#2b1d14','#6b3f1f','#18202b','#b8732f','#3a2a20','#e0b65a','#a8462a','#9aa0a6','#f2efe9'];
 const SHIRT=['#e2463a','#3a8fd0','#3d4a5c','#2f9e6b','#f0a35e','#8e5cc4','#e86fa4','#ffd24a','#7a8794'];
+const ACC=['#18202b','#ffffff','#9aa6b2','#e2463a','#f0a35e','#ffd24a','#2f9e6b','#3a8fd0','#8e5cc4','#e86fa4'];
 const STYLES=[['short','Short'],['long','Long'],['curly','Curly'],['bun','Bun'],['ponytail','Ponytail'],['buzz','Buzz'],['bald','Bald']];
 const EXTRAS=[['glasses','Glasses'],['hat','Hat'],['phones','Headphones'],['bow','Bow'],['chair','Wheelchair'],['aac','AAC device'],['walker','Walker']];
 function parseLook(t){const o={};String(t||'').split(';').forEach(kv=>{const [k,v='']=kv.split('=').map(x=>x.trim());if(k)o[k]=/^(skin|hair)$/.test(k)?+v:v});return o}
@@ -314,7 +335,8 @@ function face(m,x,y,r){const e=r*.32,ey=y-r*.1,my=y+r*.38;let br='',mo='';
  const tear=m==='sad'?`<path d="M${x+e} ${ey+8}q-5 9 0 12q5-3 0-12z" fill="#5aa9e6"/>`:'';
  return `<circle cx="${x-e}" cy="${ey}" r="4.5" fill="#18202b"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="#18202b"/>${br}${mo}${tear}`}
 function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
- const base=430,bh=130*k,r=36*k,hy=base-bh-r+6,shirt=Lk.shirt||(/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a');
+ const sit=!!+Lk.chair,base=430,full=130*k,r=36*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,top0=bot-bh,hy=top0-r+6;
+ const shirt=Lk.shirt||(/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a'),AC=(x,d)=>Lk[x+'C']||d;
  const skin=SKIN[Lk.skin]||SKIN[h%6],hc=HAIR[Lk.hair]||HAIR[h%5],st=Lk.style||'short',e=r*.32,ey=hy-r*.1;
  const cap=`<path d="M${cx-r} ${hy-4}a${r} ${r} 0 0 1 ${2*r} 0q-${r} -${r*.5} -${2*r} 0z" fill="${hc}"/>`;let back='',hair=cap,top='';
  if(st==='long')back=`<rect x="${cx-r-5}" y="${hy-r*.6}" width="${2*r+10}" height="${r*1.85}" rx="${r*.55}" fill="${hc}"/>`;
@@ -323,14 +345,18 @@ function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teach
  if(st==='ponytail')back=`<ellipse cx="${cx+r*.98}" cy="${hy+r*.15}" rx="${r*.3}" ry="${r*.72}" fill="${hc}" transform="rotate(-18 ${cx+r*.98} ${hy+r*.15})"/>`;
  if(st==='buzz')hair=cap.replace('/>',' opacity=".45"/>');
  if(st==='bald')hair='';
- if(+Lk.glasses)top+=`<g fill="#fff" fill-opacity=".25" stroke="#18202b" stroke-width="3"><circle cx="${cx-e}" cy="${ey}" r="${r*.2}"/><circle cx="${cx+e}" cy="${ey}" r="${r*.2}"/></g><path d="M${cx-e+r*.2} ${ey}h${2*e-r*.4}" stroke="#18202b" stroke-width="3"/>`;
- if(+Lk.hat)top+=`<path d="M${cx-r*.82} ${hy-r*.38}a${r*.82} ${r*.78} 0 0 1 ${r*1.64} 0z" fill="${shirt}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/><path d="M${cx-r*1.2} ${hy-r*.38}h${r*2.4}" stroke="${shirt}" stroke-width="${r*.2}" stroke-linecap="round"/>`;
- if(+Lk.phones)top+=`<path d="M${cx-r*1.02} ${hy}a${r*1.02} ${r*1.12} 0 0 1 ${r*2.04} 0" stroke="#18202b" stroke-width="${r*.13}" fill="none"/><rect x="${cx-r*1.2}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="#3a8fd0" stroke="#18202b" stroke-width="2"/><rect x="${cx+r*.84}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="#3a8fd0" stroke="#18202b" stroke-width="2"/>`;
- if(+Lk.bow)top+=`<g transform="translate(${cx+r*.55} ${hy-r*.82})" fill="#e86fa4"><path d="M0 0l-${r*.32} -${r*.2}v${r*.4}zM0 0l${r*.32} -${r*.2}v${r*.4}z"/><circle r="${r*.1}"/></g>`;
- const wr=bh*.42,sy=base-bh*.42,G='#2b3440',W=6*k;let chairB='',chair='';
- if(+Lk.chair){chairB=`<path d="M${cx-52*k} ${sy}V${base-bh-6}h-${12*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  chair=`<path d="M${cx-54*k} ${sy}H${cx+40*k}l${10*k} ${bh*.38}h${12*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx-10*k}" cy="${base-wr}" r="${wr}" fill="none" stroke="${G}" stroke-width="${W}"/><circle cx="${cx-10*k}" cy="${base-wr}" r="${wr-8*k}" fill="none" stroke="#9aa6b2" stroke-width="${2.5*k}"/><path d="M${cx-10*k-wr+6*k} ${base-wr}h${2*wr-12*k}M${cx-10*k} ${base-2*wr+6*k}v${2*wr-12*k}" stroke="#9aa6b2" stroke-width="${2*k}"/><circle cx="${cx-10*k}" cy="${base-wr}" r="${5*k}" fill="${G}"/><circle cx="${cx+46*k}" cy="${base-7*k}" r="${7*k}" fill="${G}"/>`}
- return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/>${back}${chairB}<rect x="${cx-46*k}" y="${base-bh}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${base-bh}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${chair}${+Lk.walker?`<g stroke="#9aa6b2" stroke-width="${6*k}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${cx-56*k} ${base}V${base-bh*.62}H${cx+56*k}V${base}"/><path d="M${cx-56*k} ${base-bh*.3}h${10*k}M${cx+56*k} ${base-bh*.3}h-${10*k}"/></g>`:''}${+Lk.aac?`<g transform="translate(${cx} ${base-bh*.28}) scale(${.62*k})">${PROPS.aac.d}</g>`:''}<circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${hair}${face(p.mood,cx,hy,r)}${top}${p.name?`<text x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+ const gc=AC('glasses','#18202b'),hat=AC('hat',shirt),ph=AC('phones','#3a8fd0'),bw=AC('bow','#e86fa4');
+ if(+Lk.glasses)top+=`<g fill="#fff" fill-opacity=".25" stroke="${gc}" stroke-width="3.5"><circle cx="${cx-e}" cy="${ey}" r="${r*.2}"/><circle cx="${cx+e}" cy="${ey}" r="${r*.2}"/></g><path d="M${cx-e+r*.2} ${ey}h${2*e-r*.4}" stroke="${gc}" stroke-width="3"/>`;
+ if(+Lk.hat)top+=`<path d="M${cx-r*.82} ${hy-r*.38}a${r*.82} ${r*.78} 0 0 1 ${r*1.64} 0z" fill="${hat}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/><path d="M${cx-r*1.2} ${hy-r*.38}h${r*2.4}" stroke="${hat}" stroke-width="${r*.2}" stroke-linecap="round"/>`;
+ if(+Lk.phones)top+=`<path d="M${cx-r*1.02} ${hy}a${r*1.02} ${r*1.12} 0 0 1 ${r*2.04} 0" stroke="#18202b" stroke-width="${r*.13}" fill="none"/><rect x="${cx-r*1.2}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/><rect x="${cx+r*.84}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/>`;
+ if(+Lk.bow)top+=`<g transform="translate(${cx+r*.55} ${hy-r*.82})" fill="${bw}"><path d="M0 0l-${r*.32} -${r*.2}v${r*.4}zM0 0l${r*.32} -${r*.2}v${r*.4}z"/><circle r="${r*.1}"/></g>`;
+ const G='#2b3440',W=6*k,wr=full*.42,cc=AC('chair','#3a8fd0'),legs='#34495e';let chairB='',legsG='',chair='';
+ if(sit){chairB=`<path d="M${cx-54*k} ${sy+12*k}V${sy-full*.62}h-${12*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="${cx-60*k}" y="${sy-full*.56}" width="${14*k}" height="${full*.56}" rx="${5*k}" fill="${cc}"/>`;
+  legsG=`<rect x="${cx-24*k}" y="${sy-12*k}" width="${78*k}" height="${28*k}" rx="${14*k}" fill="${legs}"/><rect x="${cx+32*k}" y="${sy}" width="${22*k}" height="${base-12*k-sy}" rx="${10*k}" fill="${legs}"/><ellipse cx="${cx+50*k}" cy="${base-11*k}" rx="${17*k}" ry="${8*k}" fill="#18202b"/>`;
+  chair=`<path d="M${cx-56*k} ${sy+16*k}H${cx+34*k}L${cx+46*k} ${base-2*k}h${22*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr}" fill="none" stroke="${G}" stroke-width="${W}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr-8*k}" fill="none" stroke="#9aa6b2" stroke-width="${2.5*k}"/><path d="M${cx-12*k-wr+7*k} ${base-wr}h${2*wr-14*k}M${cx-12*k} ${base-2*wr+7*k}v${2*wr-14*k}" stroke="#9aa6b2" stroke-width="${2*k}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${5*k}" fill="${G}"/><circle cx="${cx+62*k}" cy="${base-7*k}" r="${7*k}" fill="${G}"/>`}
+ const wk=+Lk.walker&&!sit?`<g stroke="${AC('walker','#9aa6b2')}" stroke-width="${6*k}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${cx-56*k} ${base}V${base-full*.62}H${cx+56*k}V${base}"/><path d="M${cx-56*k} ${base-full*.3}h${10*k}M${cx+56*k} ${base-full*.3}h-${10*k}"/></g>`:'';
+ const aac=+Lk.aac?`<g transform="translate(${cx} ${sit?sy+2*k:base-bh*.28}) scale(${.62*k})">${PROPS.aac.d.split('#18202b').join(AC('aac','#18202b'))}</g>`:'';
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/>${back}${chairB}<rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}${chair}${wk}${aac}<circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${hair}${face(p.mood,cx,hy,r)}${top}${p.name?`<text x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
 function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split(':').map(y=>y.trim());let look={};if(parts.length>3&&/=/.test(parts[parts.length-1]))look=parseLook(parts.pop());const [role='student',mood='calm',...n]=parts;return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':'),look}})}
 
 
@@ -339,40 +365,40 @@ const PC=['#ffd24a','#3a8fd0','#2f9e6b','#e2463a','#f0a35e','#8e5cc4'];
 const grid=(x0,y0,cols,rows,w,h,g)=>{let o='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)o+=`<rect x="${x0+c*(w+g)}" y="${y0+r*(h+g)}" width="${w}" height="${h}" rx="2" fill="${PC[(r*cols+c)%6]}"/>`;return o};
 const TX=(x,y,s,txt,fill='#18202b')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${s}" fill="${fill}">${txt}</text>`;
 const PROPS={
-aac:{n:'AAC device',g:'Communication',y:410,l:'f',w:92,h:74,d:`<path d="M-22 0l8-12h28l8 12z" fill="#5b6573"/><rect x="-46" y="-74" width="92" height="64" rx="9" fill="#18202b"/><rect x="-40" y="-68" width="80" height="52" rx="3" fill="#fff"/>${grid(-37,-65,4,3,17,14,2)}`},
-switch:{n:'Big button switch',g:'Communication',y:410,l:'f',w:58,h:26,d:`<ellipse cy="-9" rx="29" ry="10" fill="#5b6573"/><ellipse cy="-15" rx="23" ry="9" fill="#e2463a"/><ellipse cx="-6" cy="-18" rx="8" ry="3" fill="#fff" opacity=".4"/>`},
+aac:{c:'#18202b',n:'AAC device',g:'Communication',y:410,l:'f',w:92,h:74,d:`<path d="M-22 0l8-12h28l8 12z" fill="#5b6573"/><rect x="-46" y="-74" width="92" height="64" rx="9" fill="#18202b"/><rect x="-40" y="-68" width="80" height="52" rx="3" fill="#fff"/>${grid(-37,-65,4,3,17,14,2)}`},
+switch:{c:'#e2463a',n:'Big button switch',g:'Communication',y:410,l:'f',w:58,h:26,d:`<ellipse cy="-9" rx="29" ry="10" fill="#5b6573"/><ellipse cy="-15" rx="23" ry="9" fill="#e2463a"/><ellipse cx="-6" cy="-18" rx="8" ry="3" fill="#fff" opacity=".4"/>`},
 choiceboard:{n:'Choice board',g:'Communication',y:250,l:'b',w:110,h:110,d:`<rect x="-55" y="-110" width="110" height="110" rx="8" fill="#fff" stroke="#3d4a5c" stroke-width="3"/>${grid(-46,-101,2,2,43,43,6)}`},
 pecs:{n:'Picture cards',g:'Communication',y:410,l:'f',w:80,h:40,d:`<rect x="-40" y="-40" width="80" height="40" rx="5" fill="#fff" stroke="#3d4a5c" stroke-width="2"/>${grid(-35,-34,3,1,20,28,5)}`},
 schedule:{n:'Visual schedule',g:'Visual supports',y:300,l:'b',w:64,h:196,d:`<rect x="-32" y="-196" width="64" height="196" rx="6" fill="#fff" stroke="#3d4a5c" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<rect x="-24" y="${-188+i*38}" width="48" height="32" rx="4" fill="${PC[i]}"/>`).join('')}${[0,1].map(i=>`<path d="M-11 ${-172+i*38}l7 7 15-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`},
 firstthen:{n:'First / Then board',g:'Visual supports',y:250,l:'b',w:150,h:84,d:`<rect x="-75" y="-84" width="150" height="84" rx="8" fill="#fff" stroke="#3d4a5c" stroke-width="3"/><path d="M0 -78v72" stroke="#3d4a5c" stroke-width="2"/>${TX(-37,-63,15,'First')}${TX(37,-63,15,'Then')}<rect x="-60" y="-54" width="46" height="42" rx="5" fill="#3a8fd0"/><rect x="14" y="-54" width="46" height="42" rx="5" fill="#ffd24a"/>`},
 tokens:{n:'Token board',g:'Visual supports',y:250,l:'b',w:164,h:58,d:`<rect x="-82" y="-58" width="164" height="58" rx="8" fill="#fff" stroke="#3d4a5c" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<circle cx="${-60+i*30}" cy="-29" r="12" fill="${i<3?'#ffd24a':'#fff'}" stroke="#c9a227" stroke-width="3"/>`).join('')}`},
 timer:{n:'Visual timer',g:'Visual supports',y:410,l:'f',w:76,h:80,d:`<rect x="-38" y="-80" width="76" height="80" rx="10" fill="#fff" stroke="#3d4a5c" stroke-width="3"/><circle cy="-40" r="28" fill="#eef1f5"/><path d="M0 -40V-68A28 28 0 1 1 -24.2 -54z" fill="#e2463a"/>`},
-breakcard:{n:'Break card',g:'Visual supports',y:410,l:'f',w:74,h:48,d:`<rect x="-37" y="-48" width="74" height="48" rx="7" fill="#2f9e6b" stroke="#1d6b47" stroke-width="3"/>${TX(0,-18,17,'BREAK','#fff')}`},
+breakcard:{c:'#2f9e6b',n:'Break card',g:'Visual supports',y:410,l:'f',w:74,h:48,d:`<rect x="-37" y="-48" width="74" height="48" rx="7" fill="#2f9e6b" stroke="#1d6b47" stroke-width="3"/>${TX(0,-18,17,'BREAK','#fff')}`},
 stop:{n:'Stop sign',g:'Visual supports',y:250,l:'b',w:80,h:80,d:`<path d="M-17 -80h34l23 23v34l-23 23h-34l-23-23v-34z" fill="#e2463a" stroke="#fff" stroke-width="4"/>${TX(0,-33,20,'STOP','#fff')}`},
-wheelchair:{n:'Wheelchair',g:'Mobility & seating',y:430,l:'b',w:120,h:132,d:`<rect x="-47" y="-128" width="13" height="72" rx="4" fill="#3a8fd0"/><path d="M-40 -130v74h70l12 46" stroke="#2b3440" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-52 -130h12" stroke="#2b3440" stroke-width="7" stroke-linecap="round"/><path d="M-36 -62h58" stroke="#3a8fd0" stroke-width="11" stroke-linecap="round"/><circle cx="-14" cy="-46" r="44" fill="none" stroke="#2b3440" stroke-width="7"/><circle cx="-14" cy="-46" r="36" fill="none" stroke="#9aa6b2" stroke-width="2.5"/><path d="M-50 -46h72M-14 -82v72" stroke="#9aa6b2" stroke-width="2"/><circle cx="-14" cy="-46" r="5" fill="#2b3440"/><circle cx="46" cy="-8" r="8" fill="#2b3440"/>`},
-walker:{n:'Walker',g:'Mobility & seating',y:430,l:'b',w:92,h:112,d:`<g stroke="#9aa6b2" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-36 -2V-104h72V-2"/><path d="M-36 -60h72"/></g><g fill="#2b3440"><rect x="-46" y="-112" width="18" height="14" rx="4"/><rect x="28" y="-112" width="18" height="14" rx="4"/><circle cx="-36" cy="-6" r="7"/><circle cx="36" cy="-6" r="7"/></g>`},
-chair:{n:'Chair',g:'Mobility & seating',y:430,l:'b',w:70,h:120,d:`<g fill="#e2463a"><rect x="-30" y="-120" width="60" height="50" rx="10"/><rect x="-34" y="-62" width="68" height="12" rx="5"/></g><path d="M-26 -70v20M26 -70v20M-28 -50V0M28 -50V0" stroke="#5b6573" stroke-width="6" stroke-linecap="round"/>`},
-wiggle:{n:'Wiggle seat',g:'Mobility & seating',y:430,l:'f',w:80,h:22,d:`<ellipse cy="-11" rx="40" ry="11" fill="#3a8fd0"/>${[-24,-8,8,24].map(x=>`<circle cx="${x}" cy="-14" r="3" fill="#fff" opacity=".6"/>`).join('')}`},
-beanbag:{n:'Bean bag',g:'Mobility & seating',y:430,l:'b',w:160,h:80,d:`<path d="M-78 0q-6-60 40-74q38-12 70 6q44 22 46 68z" fill="#8e5cc4"/><path d="M-40 -60q30 -12 56 4" stroke="#fff" stroke-opacity=".3" stroke-width="6" fill="none" stroke-linecap="round"/>`},
+wheelchair:{c:'#3a8fd0',n:'Wheelchair',g:'Mobility & seating',y:430,l:'b',w:120,h:132,d:`<rect x="-47" y="-128" width="13" height="72" rx="4" fill="#3a8fd0"/><path d="M-40 -130v74h70l12 46" stroke="#2b3440" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-52 -130h12" stroke="#2b3440" stroke-width="7" stroke-linecap="round"/><path d="M-36 -62h58" stroke="#3a8fd0" stroke-width="11" stroke-linecap="round"/><circle cx="-14" cy="-46" r="44" fill="none" stroke="#2b3440" stroke-width="7"/><circle cx="-14" cy="-46" r="36" fill="none" stroke="#9aa6b2" stroke-width="2.5"/><path d="M-50 -46h72M-14 -82v72" stroke="#9aa6b2" stroke-width="2"/><circle cx="-14" cy="-46" r="5" fill="#2b3440"/><circle cx="46" cy="-8" r="8" fill="#2b3440"/>`},
+walker:{c:'#9aa6b2',n:'Walker',g:'Mobility & seating',y:430,l:'b',w:92,h:112,d:`<g stroke="#9aa6b2" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-36 -2V-104h72V-2"/><path d="M-36 -60h72"/></g><g fill="#2b3440"><rect x="-46" y="-112" width="18" height="14" rx="4"/><rect x="28" y="-112" width="18" height="14" rx="4"/><circle cx="-36" cy="-6" r="7"/><circle cx="36" cy="-6" r="7"/></g>`},
+chair:{c:'#e2463a',n:'Chair',g:'Mobility & seating',y:430,l:'b',w:70,h:120,d:`<g fill="#e2463a"><rect x="-30" y="-120" width="60" height="50" rx="10"/><rect x="-34" y="-62" width="68" height="12" rx="5"/></g><path d="M-26 -70v20M26 -70v20M-28 -50V0M28 -50V0" stroke="#5b6573" stroke-width="6" stroke-linecap="round"/>`},
+wiggle:{c:'#3a8fd0',n:'Wiggle seat',g:'Mobility & seating',y:430,l:'f',w:80,h:22,d:`<ellipse cy="-11" rx="40" ry="11" fill="#3a8fd0"/>${[-24,-8,8,24].map(x=>`<circle cx="${x}" cy="-14" r="3" fill="#fff" opacity=".6"/>`).join('')}`},
+beanbag:{c:'#8e5cc4',n:'Bean bag',g:'Mobility & seating',y:430,l:'b',w:160,h:80,d:`<path d="M-78 0q-6-60 40-74q38-12 70 6q44 22 46 68z" fill="#8e5cc4"/><path d="M-40 -60q30 -12 56 4" stroke="#fff" stroke-opacity=".3" stroke-width="6" fill="none" stroke-linecap="round"/>`},
 desk:{n:'Student desk',g:'Furniture',y:445,l:'f',w:170,h:104,d:`<rect x="-30" y="-104" width="54" height="10" rx="2" fill="#fff" transform="rotate(-4)"/><rect x="-85" y="-96" width="170" height="16" rx="4" fill="#b07a4c"/><rect x="-85" y="-80" width="170" height="40" fill="#9c6b47"/><path d="M-74 -40V0M74 -40V0" stroke="#5b6573" stroke-width="8"/>`},
 table:{n:'Table',g:'Furniture',y:445,l:'f',w:280,h:80,d:`<rect x="-140" y="-80" width="280" height="18" rx="9" fill="#b07a4c"/><path d="M-116 -62V0M116 -62V0" stroke="#5b6573" stroke-width="9" stroke-linecap="round"/>`},
-rug:{n:'Rug',g:'Furniture',y:445,l:'b',w:320,h:60,d:`<ellipse cy="-30" rx="160" ry="30" fill="#e2463a" opacity=".85"/><ellipse cy="-30" rx="128" ry="19" fill="none" stroke="#ffd24a" stroke-width="6"/>`},
-door:{n:'Door',g:'Furniture',y:330,l:'b',w:120,h:230,d:`<rect x="-60" y="-230" width="120" height="230" rx="4" fill="#9c6b47" stroke="#6e4a2f" stroke-width="6"/><rect x="-42" y="-208" width="84" height="70" rx="4" fill="#bfe3f5"/><circle cx="40" cy="-110" r="7" fill="#ffd24a"/>`},
-bin:{n:'Bin / basket',g:'Furniture',y:430,l:'f',w:84,h:70,d:`<path d="M-42 -62h84l-8 62h-68z" fill="#2f9e6b"/><rect x="-46" y="-70" width="92" height="12" rx="5" fill="#1d7f54"/>`},
+rug:{c:'#e2463a',n:'Rug',g:'Furniture',y:445,l:'b',w:320,h:60,d:`<ellipse cy="-30" rx="160" ry="30" fill="#e2463a" opacity=".85"/><ellipse cy="-30" rx="128" ry="19" fill="none" stroke="#ffd24a" stroke-width="6"/>`},
+door:{c:'#9c6b47',n:'Door',g:'Furniture',y:330,l:'b',w:120,h:230,d:`<rect x="-60" y="-230" width="120" height="230" rx="4" fill="#9c6b47" stroke="#6e4a2f" stroke-width="6"/><rect x="-42" y="-208" width="84" height="70" rx="4" fill="#bfe3f5"/><circle cx="40" cy="-110" r="7" fill="#ffd24a"/>`},
+bin:{c:'#2f9e6b',n:'Bin / basket',g:'Furniture',y:430,l:'f',w:84,h:70,d:`<path d="M-42 -62h84l-8 62h-68z" fill="#2f9e6b"/><rect x="-46" y="-70" width="92" height="12" rx="5" fill="#1d7f54"/>`},
 plant:{n:'Plant',g:'Furniture',y:430,l:'b',w:70,h:120,d:`<path d="M0 -50C-30 -70 -34 -110 -10 -118C-6 -90 0 -70 0 -50ZM0 -50C24 -80 40 -100 28 -120C10 -100 4 -80 0 -50ZM0 -50C-14 -84 -40 -80 -34 -60C-20 -56 -10 -54 0 -50Z" fill="#2f9e6b"/><path d="M-22 -50h44l-6 50h-32z" fill="#e07a45"/>`},
-headphones:{n:'Headphones',g:'Sensory & calm',y:410,l:'f',w:66,h:52,d:`<path d="M-24 -12v-16a24 24 0 0 1 48 0v16" stroke="#18202b" stroke-width="7" fill="none"/><rect x="-33" y="-28" width="17" height="28" rx="6" fill="#3a8fd0"/><rect x="16" y="-28" width="17" height="28" rx="6" fill="#3a8fd0"/>`},
-fidget:{n:'Fidget (pop-it)',g:'Sensory & calm',y:410,l:'f',w:66,h:46,d:`<rect x="-33" y="-46" width="66" height="46" rx="14" fill="#ffd24a"/>${[0,1,2].map(c=>[0,1].map(r=>`<circle cx="${-18+c*18}" cy="${-32+r*18}" r="7" fill="${PC[(c+r*3+1)%6]}"/>`).join('')).join('')}`},
-calmbottle:{n:'Calm-down bottle',g:'Sensory & calm',y:410,l:'f',w:34,h:84,d:`<rect x="-9" y="-84" width="18" height="12" rx="3" fill="#8e5cc4"/><rect x="-17" y="-74" width="34" height="74" rx="10" fill="#bfe3f5" stroke="#8e5cc4" stroke-width="3"/>${[[-6,-20],[5,-30],[-3,-44],[7,-12],[-8,-56],[4,-60]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="${PC[i]}"/>`).join('')}`},
-tablet:{n:'iPad / tablet',g:'Sensory & calm',y:410,l:'f',w:84,h:60,d:`<rect x="-42" y="-60" width="84" height="60" rx="8" fill="#18202b"/><rect x="-36" y="-54" width="72" height="48" rx="3" fill="#7fc4ea"/><circle cx="-14" cy="-38" r="8" fill="#ffd24a"/><path d="M-36 -6v-8l18-14 14 10 12-8 28 20v0z" fill="#2f9e6b"/>`},
+headphones:{c:'#3a8fd0',n:'Headphones',g:'Sensory & calm',y:410,l:'f',w:66,h:52,d:`<path d="M-24 -12v-16a24 24 0 0 1 48 0v16" stroke="#18202b" stroke-width="7" fill="none"/><rect x="-33" y="-28" width="17" height="28" rx="6" fill="#3a8fd0"/><rect x="16" y="-28" width="17" height="28" rx="6" fill="#3a8fd0"/>`},
+fidget:{c:'#ffd24a',n:'Fidget (pop-it)',g:'Sensory & calm',y:410,l:'f',w:66,h:46,d:`<rect x="-33" y="-46" width="66" height="46" rx="14" fill="#ffd24a"/>${[0,1,2].map(c=>[0,1].map(r=>`<circle cx="${-18+c*18}" cy="${-32+r*18}" r="7" fill="${PC[(c+r*3+1)%6]}"/>`).join('')).join('')}`},
+calmbottle:{c:'#8e5cc4',n:'Calm-down bottle',g:'Sensory & calm',y:410,l:'f',w:34,h:84,d:`<rect x="-9" y="-84" width="18" height="12" rx="3" fill="#8e5cc4"/><rect x="-17" y="-74" width="34" height="74" rx="10" fill="#bfe3f5" stroke="#8e5cc4" stroke-width="3"/>${[[-6,-20],[5,-30],[-3,-44],[7,-12],[-8,-56],[4,-60]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="${PC[i]}"/>`).join('')}`},
+tablet:{c:'#18202b',n:'iPad / tablet',g:'Sensory & calm',y:410,l:'f',w:84,h:60,d:`<rect x="-42" y="-60" width="84" height="60" rx="8" fill="#18202b"/><rect x="-36" y="-54" width="72" height="48" rx="3" fill="#7fc4ea"/><circle cx="-14" cy="-38" r="8" fill="#ffd24a"/><path d="M-36 -6v-8l18-14 14 10 12-8 28 20v0z" fill="#2f9e6b"/>`},
 books:{n:'Books',g:'Work & play',y:410,l:'f',w:80,h:52,d:`<rect x="-38" y="-18" width="76" height="18" rx="3" fill="#3a8fd0"/><rect x="-32" y="-35" width="66" height="17" rx="3" fill="#e2463a"/><rect x="-36" y="-52" width="70" height="17" rx="3" fill="#2f9e6b"/><path d="M-30 -9h56M-24 -26h48M-28 -43h50" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`},
 worksheet:{n:'Worksheet + pencil',g:'Work & play',y:410,l:'f',w:84,h:30,d:`<path d="M-40 0l8-28h66l-8 28z" fill="#fff" stroke="#c4ccd6" stroke-width="2"/><path d="M-24 -8h44M-20 -16h40" stroke="#9aa6b2" stroke-width="3"/><path d="M14 -4l30 -18" stroke="#ffd24a" stroke-width="7" stroke-linecap="round"/>`},
 blocks:{n:'Blocks',g:'Work & play',y:430,l:'f',w:100,h:70,d:`<rect x="-48" y="-34" width="34" height="34" rx="3" fill="#e2463a"/><rect x="-10" y="-34" width="34" height="34" rx="3" fill="#3a8fd0"/><rect x="-30" y="-70" width="34" height="34" rx="3" fill="#ffd24a"/><rect x="30" y="-24" width="24" height="24" rx="3" fill="#2f9e6b"/>`},
-ball:{n:'Ball',g:'Work & play',y:430,l:'f',w:60,h:60,d:`<circle cy="-30" r="30" fill="#e2463a"/><path d="M-28 -40q28 14 56 0M-22 -12q22 -10 44 0" stroke="#fff" stroke-width="4" fill="none"/>`},
+ball:{c:'#e2463a',n:'Ball',g:'Work & play',y:430,l:'f',w:60,h:60,d:`<circle cy="-30" r="30" fill="#e2463a"/><path d="M-28 -40q28 14 56 0M-22 -12q22 -10 44 0" stroke="#fff" stroke-width="4" fill="none"/>`},
 snack:{n:'Snack + water',g:'Work & play',y:410,l:'f',w:92,h:76,d:`<path d="M-46 -24h52q0 24 -26 24q-26 0 -26 -24z" fill="#f0a35e"/>${[-34,-20,-6].map(x=>`<circle cx="${x}" cy="-26" r="6" fill="#e0b65a"/>`).join('')}<rect x="18" y="-68" width="24" height="68" rx="8" fill="#7fc4ea" fill-opacity=".85" stroke="#3a8fd0" stroke-width="2"/><rect x="22" y="-76" width="16" height="10" rx="3" fill="#3a8fd0"/>`}
 };
-function parseProps(t){return String(t||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [id,X,Y,S,Lr]=x.split(':');const P=PROPS[id];return P?{id,x:isFinite(+X)&&X!==''?+X:400,y:isFinite(+Y)&&Y!==''?+Y:P.y,s:+S||1,l:Lr==='f'||Lr==='b'?Lr:P.l}:null}).filter(Boolean)}
-const serProps=a=>a.map(p=>[p.id,Math.round(p.x),Math.round(p.y),p.s,p.l].join(':')).join(', ');
-const propG=(p,i)=>{const P=PROPS[p.id];return `<g data-pi="${i}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><rect x="${-P.w/2}" y="${-P.h}" width="${P.w}" height="${P.h}" fill="transparent"/>${P.d}</g>`};
+function parseProps(t){return String(t||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [id,X,Y,S,Lr,Cl]=x.split(':');const P=PROPS[id];return P?{id,x:isFinite(+X)&&X!==''?+X:400,y:isFinite(+Y)&&Y!==''?+Y:P.y,s:+S||1,l:Lr==='f'||Lr==='b'?Lr:P.l,c:/^#[0-9a-f]{3,8}$/i.test(Cl||'')?Cl:''}:null}).filter(Boolean)}
+const serProps=a=>a.map(p=>[p.id,Math.round(p.x),Math.round(p.y),p.s,p.l,...(p.c?[p.c]:[])].join(':')).join(', ');
+const propG=(p,i)=>{const P=PROPS[p.id];return `<g data-pi="${i}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><rect x="${-P.w/2}" y="${-P.h}" width="${P.w}" height="${P.h}" fill="transparent"/>${p.c&&P.c?P.d.split(P.c).join(p.c):P.d}</g>`};
 const propThumb=id=>{const P=PROPS[id];return `<svg viewBox="${-P.w/2-6} ${-P.h-6} ${P.w+12} ${P.h+12}" aria-hidden="true">${P.d}</svg>`};
 
 function paintStage(st,s){const ps=people(s);
@@ -380,7 +406,7 @@ function paintStage(st,s){const ps=people(s);
  if(s.type==='end'){st.innerHTML=`<div class="textcard">Ending: the score, this debrief and the certificate show here.</div>`;return}
  if(s.type==='image'&&s.image){st.innerHTML=`<img src="${esc(s.image)}" alt="${esc(s.caption||'Scene')}">`;return}
  if(s.type==='text'||s.type==='image'||(!ps.length&&!SET[s.setting])){st.innerHTML=`<div class="textcard">${esc(s.speech||s.caption||'')}</div>`;return}
- const n=ps.length;st.innerHTML=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(s.caption||'Scene')}">${SET[s.setting]||SET.classroom}${(()=>{const pr=parseProps(s.props).map((p,i)=>[p,i]);return pr.filter(([p])=>p.l==='b').map(([p,i])=>propG(p,i)).join('')+ps.map((p,i)=>person(p,800*(i+1)/(n+1))).join('')+pr.filter(([p])=>p.l==='f').map(([p,i])=>propG(p,i)).join('')})()}</svg>`;
+ const n=ps.length;st.innerHTML=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(s.caption||'Scene')}">${SET[s.setting]||SET.classroom}${(()=>{const pr=parseProps(s.props).map((p,i)=>[p,i]);return pr.filter(([p])=>p.l==='b').map(([p,i])=>propG(p,i)).join('')+ps.map((p,i)=>`<g data-person="${i}">${person(p,800*(i+1)/(n+1))}</g>`).join('')+pr.filter(([p])=>p.l==='f').map(([p,i])=>propG(p,i)).join('')})()}</svg>`;
  if(s.speech){const m=s.speech.match(/^([^:]{1,30}):\s*(.+)$/);const who=m?ps.findIndex(p=>p.name.toLowerCase()===m[1].trim().toLowerCase()):-1;const i=who<0?0:who;const b=document.createElement('div');b.className='bubble';b.textContent=m&&who>=0?m[2]:s.speech;b.style.left=Math.min(78,Math.max(22,100*(i+1)/(n+1)))+'%';st.appendChild(b)}}
 
 /* ---------- Video (YouTube) ---------- */
@@ -392,10 +418,11 @@ function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(ytP)return
 let G=null,tick=null;
 const show=v=>['start','play','end','build'].forEach(x=>$(x).classList.toggle('hide',x!==v));
 function meter(){if(!G){$('ct').textContent='';$('mStep').textContent='';$('mScore').textContent='';$('bar').style.width='0';return}
- const total=G.c.scenes.filter(s=>s.choices&&s.choices.length).length||1,done=G.hist.length;
+ const total=G.c.scenes.filter(isDecision).length||1,done=G.hist.length;
  $('ct').textContent=G.c.title;$('mStep').textContent=`Decision ${Math.min(done+1,total)} of ~${total}`;$('mScore').textContent=`${G.earned} pts`;$('bar').style.width=Math.min(100,done/total*100)+'%'}
-function start(fromB,first){const c=courses[pick];if(!c||!c.scenes.length)return;G={c,fromB:!!fromB,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);show('play');window.scrollTo(0,0);go(first&&G.map[first]?first:c.scenes[0].id)}
+function start(fromB,first){$('stage').classList.remove('explore','hint');const c=courses[pick];if(!c||!c.scenes.length)return;G={c,fromB:!!fromB,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);show('play');window.scrollTo(0,0);go(first&&G.map[first]?first:c.scenes[0].id)}
 function stopTimer(){clearInterval(tick);tick=null;$('clock').classList.add('hide')}
+const drawn=t=>t==='illustrated'||t==='explore',isDecision=s=>(s.choices&&s.choices.length)||s.type==='explore';
 function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catch(e){}player=null}
  const s=G.map[id];if(!s||s.type==='end'){finish(s);return}
  G.s=s;G.timedOut=false;$('note').classList.add('hide');meter();
@@ -407,7 +434,36 @@ function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catc
  }else paintStage(st,s);
  $('cap').textContent=s.type==='text'&&!s.speech?'':(s.caption||'');$('cap').classList.toggle('hide',!$('cap').textContent);
  $('prompt').textContent=s.prompt||'';G.revealed=false;
+ if(s.type==='explore'){explore(s);return}
  if(s.type==='video'){$('area').innerHTML=`<button class="btn go" id="vskip">I watched it — show the choices</button>`;$('vskip').onclick=reveal}else reveal()}
+
+/* ---------- Interactive scenes: tap people and things, many helpful moves ---------- */
+const rateX=(p,best)=>best>0&&p>=best?['good','Helpful']:p>0?['mid','Okay']:['bad','Not helpful'];
+const hotName=(s,key,live)=>{const n=+key.slice(1);if(key[0]==='p'){const q=(live||people(s))[n];return q?(q.name||cap1(q.role)):'Person'}const r=parseProps(s.props)[n];return r?PROPS[r.id].n:'Item'};
+function explore(s){const H=s.hot||{goal:1,items:{}},acts=Object.values(H.items||{}).flat(),best=Math.max(0,...acts.map(a=>+a.pts||0)),helpful=acts.filter(a=>+a.pts>0).length;
+ G.ex={s,live:people(s),used:new Set(),found:0,earned:0,best,goal:Math.max(1,Math.min(+H.goal||1,helpful||1)),hint:false};
+ G.revealed=true;exPaint();exArea('')}
+function exPaint(){const s=G.ex.s,st=$('stage');paintStage(st,{...s,characters:serP(G.ex.live)});st.classList.add('explore');st.classList.toggle('hint',G.ex.hint);
+ Object.entries(s.hot&&s.hot.items||{}).forEach(([key,acts])=>{if(!acts||!acts.length)return;const el=st.querySelector(key[0]==='p'?`[data-person="${+key.slice(1)}"]`:`[data-pi="${+key.slice(1)}"]`);if(!el)return;
+  el.classList.add('hot');el.dataset.key=key;el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',hotName(s,key,G.ex.live))})}
+function exArea(msg,next){const X=G.ex;
+ $('area').innerHTML=`${msg}<div class="exbar"><span>Helpful moves: <b>${X.found}</b> of ${X.goal}</span><button class="btn sm" id="exHint" aria-pressed="${X.hint}">${X.hint?'Hide':'Show'} what I can tap</button>${next?'':`<button class="btn sm" id="exDone">I’m done here</button>`}</div>${msg?'':'<p class="small">Tap a person or thing in the scene to see what you could do. There’s more than one good move.</p>'}`;
+ $('exHint').onclick=()=>{X.hint=!X.hint;$('stage').classList.toggle('hint',X.hint);exArea(msg,next)};
+ if($('exDone'))$('exDone').onclick=()=>exLeave(X.s.next)}
+function exOpen(key){const X=G.ex,acts=X.s.hot.items[key]||[];if(!acts.length)return;
+ $('area').innerHTML=`<div class="exask"><b>${esc(hotName(X.s,key,X.live))}</b>: what do you do?</div><div class="choices">${acts.map((a,j)=>{const u=X.used.has(key+j);return `<button class="choice actb" data-key="${esc(key)}" data-j="${j}" ${u?'disabled':''}><i>${u?'✓':'ABCD'[j]}</i><span>${esc(a.label||'')}</span></button>`}).join('')}</div><div class="under"><button class="btn sm" id="exBack">Never mind</button></div>`;
+ $('exBack').onclick=()=>exArea('');const f=$('area').querySelector('.actb:not([disabled])');if(f)f.focus()}
+function exDo(key,j){const X=G.ex,a=X.s.hot.items[key][j];if(!a||X.used.has(key+j))return;X.used.add(key+j);
+ const p=+a.pts||0,[cl,lb]=rateX(p,X.best),who=hotName(X.s,key,X.live);X.earned+=p;G.earned+=p;if(p>0)X.found++;
+ G.hist.push({q:`${X.s.prompt||'In the moment'} · ${who}`,a:a.label,fb:a.fb,p,max:X.best});meter();
+ let ch='';const m=String(a.mood||'').match(/^p(\d+)=(\w+)$/);if(m&&X.live[+m[1]]){X.live[+m[1]].mood=m[2];exPaint();ch=`<p class="small"><b>${esc(X.live[+m[1]].name||cap1(X.live[+m[1]].role))}</b> now looks ${esc(m[2])}.</p>`}
+ const done=X.found>=X.goal,nxt=a.next||(done?X.s.next:'');
+ const fb=`<div class="fb ${cl}" role="status"><span class="tag">${lb} · +${p}</span><p class="pick">You: ${esc(a.label||'')}</p><p>${esc(a.fb||'')}</p>${ch}${done&&!a.next?`<p><b>Nice work. You found ${X.found} helpful move${X.found>1?'s':''}.</b></p>`:''}${nxt||done?`<button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button>`:''}</div>`;
+ exArea(fb,!!(nxt||done));if($('cont')){$('cont').onclick=()=>exLeave(nxt);$('cont').focus()}}
+function exLeave(to){const X=G.ex;if(!X)return;const cap=X.goal*X.best;G.possible+=cap;if(X.earned>cap)G.earned-=X.earned-cap;G.ex=null;$('stage').classList.remove('explore','hint');go(to)}
+$('stage').addEventListener('click',e=>{if(!G||!G.ex)return;const g=e.target.closest('.hot');if(g)exOpen(g.dataset.key)});
+$('stage').addEventListener('keydown',e=>{if(!G||!G.ex||(e.key!=='Enter'&&e.key!==' '))return;const g=e.target.closest('.hot');if(g){e.preventDefault();exOpen(g.dataset.key)}});
+
 const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 function reveal(){const s=G.s;G.revealed=true;
  if(!s.choices.length){$('area').innerHTML=`<button class="btn go" id="cont">Continue</button>`;$('cont').onclick=()=>go(s.next);$('cont').focus();return}
@@ -433,27 +489,47 @@ function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.ear
 
 /* ---------- Builder: write scenes on the page, saved on this device, copy to the Sheet when ready ---------- */
 const MOODS=['calm','happy','sad','upset','angry','worried','surprised'],ROLES=['student','peer','you','teacher','para','parent','bcba','admin'];
-const TYPES=[['illustrated','Drawn scene'],['video','YouTube clip'],['image','Picture link'],['text','Text card'],['end','Ending (score + debrief)']];
+const TYPES=[['illustrated','Drawn scene'],['explore','Interactive: tap things to act'],['video','YouTube clip'],['image','Picture link'],['text','Text card'],['end','Ending (score + debrief)']];
 const tName=t=>(TYPES.find(x=>x[0]===t)||['','Scene'])[1];
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g,' ');
 let drafts=[];try{drafts=JSON.parse(store.get('bsim.drafts')||'[]');if(!Array.isArray(drafts))drafts=[]}catch(e){drafts=[]}
 let sheetCourses=[],D=0,S=0;
 const saveD=()=>store.set('bsim.drafts',JSON.stringify(drafts));
-const blankScene=(id,type='illustrated')=>({id,type,setting:'classroom',characters:'student:calm:Student, you:calm:You',speech:'',caption:'',image:'',video:'',start:0,end:0,props:'',prompt:type==='end'?'':'What do you do?',timer:0,next:'',timeout_next:'',choices:type==='end'?[]:[C('','','',10),C('','','',0)]});
+const blankScene=(id,type='illustrated')=>({id,type,setting:'classroom',characters:'student:calm:Student, you:calm:You',speech:'',caption:'',image:'',video:'',start:0,end:0,props:'',hot:{goal:2,items:{}},prompt:type==='end'?'':'What do you do?',timer:0,next:'',timeout_next:'',choices:type==='end'?[]:[C('','','',10),C('','','',0)]});
 const newDraft=()=>({title:'New scenario',blurb:'',scenes:[blankScene('s1'),blankScene('debrief','end')]});
 const cur=()=>drafts[D],sc=()=>cur().scenes[S];
 const playable=d=>({title:d.title||'Untitled scenario',blurb:d.blurb,draft:true,scenes:d.scenes.map(s=>({...s,start:+s.start||0,end:+s.end||0,timer:+s.timer||0,choices:(s.choices||[]).filter(c=>String(c.text||'').trim()).map(c=>({...c,pts:+c.pts||0}))}))});
-function rebuild(keep){const t=keep??(courses[pick]&&courses[pick].title);courses=[DEMO,...drafts.map(playable),...sheetCourses];const i=courses.findIndex(c=>c.title===t);pick=i<0?0:i;drawCourses()}
+function rebuild(keep){const t=keep??(courses[pick]&&courses[pick].title);courses=[...SAMPLES,...drafts.map(playable),...sheetCourses];const i=courses.findIndex(c=>c.title===t);pick=i<0?0:i;drawCourses()}
 const freeId=b=>{const ids=new Set(cur().scenes.map(s=>s.id));if(!ids.has(b))return b;let i=2;while(ids.has(b+i))i++;return b+i};
 const serP=ps=>ps.map(p=>{const lk=serLook(p.look);return [p.role,p.mood,(p.name||'').replace(/[,]/g,' ')].join(':')+(lk?':'+lk:'')}).join(', ');
 const lookOpen=new Set();
+
+/* ---------- Builder: interactive tap targets ---------- */
+const hotOf=s=>{if(!s.hot||typeof s.hot!=='object')s.hot={goal:2,items:{}};if(!s.hot.items)s.hot.items={};return s.hot};
+const blankAct=()=>({label:'',pts:10,fb:'',mood:'',next:''});
+let hotFocus='';
+function hotBox(s){const H=hotOf(s),ps=people(s),pr=parseProps(s.props);
+ const targets=[...ps.map((p,i)=>['p'+i,p.name||cap1(p.role),'🙂']),...pr.map((p,i)=>['r'+i,PROPS[p.id].n,propThumb(p.id)])];
+ const moodOpts=a=>`<option value="">Nothing changes</option>`+ps.map((p,i)=>MOODS.map(m=>`<option value="p${i}=${m}" ${a.mood===`p${i}=${m}`?'selected':''}>${esc(p.name||cap1(p.role))} becomes ${m}</option>`).join('')).join('');
+ const nextOpts=a=>`<option value="">Stay here and keep trying</option>`+cur().scenes.filter(x=>x!==s).map(x=>`<option value="${esc(x.id)}" ${a.next===x.id?'selected':''}>Go to ${esc(x.id)}${x.type==='end'?' (ending)':''}</option>`).join('');
+ return `<fieldset class="fs" style="margin-top:12px"><legend>What can they tap?</legend><p class="small" style="margin:0 0 10px">Turn on the people and things learners can tap, then list what they could do with each. Mark as many moves “Helpful” as are truly good choices. Tip: tap someone or something in the picture above to jump to it.</p>
+ ${targets.length?targets.map(([key,name,ic])=>{const acts=H.items[key]||[];const on=acts.length>0;
+  return `<div class="ht${on?' on':''}${hotFocus===key?' focus':''}" id="ht-${key}"><div class="hth"><span class="pth">${ic}</span><b>${esc(name)}</b><button type="button" class="chip" data-act="hTog" data-k="${key}" aria-pressed="${on}">${on?'Tappable':'Not tappable'}</button></div>
+  ${on?acts.map((a,j)=>`<div class="hact"><div class="chh"><b>Move ${j+1}</b><button class="x" data-act="hDel" data-k="${key}" data-i="${j}" aria-label="Remove move">✕</button></div>
+   <label class="f">What they could do<input type="text" data-h="${key}" data-ha="${j}" data-hf="label" placeholder="${key[0]==='p'?'Get down to eye level and say…':'Offer the '+esc(name.toLowerCase())}"></label>
+   <div class="chips">${[[10,'Helpful'],[5,'Okay'],[0,'Not helpful']].map(([v,l])=>`<button type="button" class="chip" data-act="hRate" data-k="${key}" data-i="${j}" data-v="${v}" aria-pressed="${+a.pts===v}">${l}</button>`).join('')}</div>
+   <label class="f">Feedback they see<textarea rows="2" data-h="${key}" data-ha="${j}" data-hf="fb"></textarea></label>
+   <div class="two2"><label class="f">What changes in the scene<select data-h="${key}" data-ha="${j}" data-hf="mood">${moodOpts(a)}</select></label><label class="f">Then<select data-h="${key}" data-ha="${j}" data-hf="next">${nextOpts(a)}</select></label></div></div>`).join('')+(acts.length<4?`<button class="btn sm" data-act="hAdd" data-k="${key}">+ Add another move</button>`:''):''}</div>`}).join(''):'<p class="small">Add people or things above first.</p>'}</fieldset>`}
+function remapHot(s,pre,idx){const H=hotOf(s),out={};Object.entries(H.items).forEach(([k,v])=>{if(k[0]!==pre){out[k]=v;return}const n=+k.slice(1);if(n===idx)return;out[pre+(n>idx?n-1:n)]=v});
+ if(pre==='p')Object.values(out).flat().forEach(a=>{const m=String(a.mood||'').match(/^p(\d+)=(\w+)$/);if(m){const n=+m[1];a.mood=n===idx?'':`p${n>idx?n-1:n}=${m[2]}`}});H.items=out}
+
 let addOpen=false;
 function propsBox(s){const pr=parseProps(s.props),groups=[...new Set(Object.values(PROPS).map(P=>P.g))];
- return `<fieldset class="fs" style="margin-top:12px"><legend>Things in the scene</legend>${pr.length?`<p class="small" style="margin:0 0 8px">Drag things on the picture to move them.</p><div class="plist">${pr.map((p,i)=>`<div class="pitem"><span class="pth">${propThumb(p.id)}</span><b>${esc(PROPS[p.id].n)}</b><span class="chips">${[['.7','S'],['1','M'],['1.4','L'],['1.9','XL']].map(([v,l])=>`<button type="button" class="chip" data-act="prSize" data-i="${i}" data-v="${v}" aria-pressed="${+v===p.s}" aria-label="Size ${l}">${l}</button>`).join('')}<button type="button" class="chip" data-act="prLayer" data-i="${i}" aria-pressed="${p.l==='f'}">${p.l==='f'?'In front':'Behind'} people</button></span><button class="x" data-act="prDel" data-i="${i}" aria-label="Remove ${esc(PROPS[p.id].n)}">✕</button></div>`).join('')}</div>`:''}
+ return `<fieldset class="fs" style="margin-top:12px"><legend>Things in the scene</legend>${pr.length?`<p class="small" style="margin:0 0 8px">Drag things on the picture to move them.</p><div class="plist">${pr.map((p,i)=>`<div class="pitem"><span class="pth">${propThumb(p.id)}</span><b>${esc(PROPS[p.id].n)}</b><span class="chips">${[['.7','S'],['1','M'],['1.4','L'],['1.9','XL']].map(([v,l])=>`<button type="button" class="chip" data-act="prSize" data-i="${i}" data-v="${v}" aria-pressed="${+v===p.s}" aria-label="Size ${l}">${l}</button>`).join('')}<button type="button" class="chip" data-act="prLayer" data-i="${i}" aria-pressed="${p.l==='f'}">${p.l==='f'?'In front':'Behind'} people</button></span>${PROPS[p.id].c?`<span class="chips">${ACC.map(c=>`<button type="button" class="sw sm" style="background:${c}" data-act="prColor" data-i="${i}" data-v="${c}" aria-label="Color" aria-pressed="${p.c===c}"></button>`).join('')}<button type="button" class="chip" data-act="prColor" data-i="${i}" data-v="" aria-pressed="${!p.c}">Auto</button></span>`:''}<button class="x" data-act="prDel" data-i="${i}" aria-label="Remove ${esc(PROPS[p.id].n)}">✕</button></div>`).join('')}</div>`:''}
  <details class="padd" ${addOpen||!pr.length?'open':''}><summary class="btn sm">+ Add something</summary>${groups.map(g=>`<h4>${g}</h4><div class="pgrid">${Object.entries(PROPS).filter(([,P])=>P.g===g).map(([id,P])=>`<button type="button" class="pbtn" data-act="prAdd" data-k="${id}">${propThumb(id)}<span>${esc(P.n)}</span></button>`).join('')}</div>`).join('')}</details></fieldset>`}
 function lookPanel(p,i){const L=p.look||{},sw=(k,list)=>list.map((c,j)=>`<button type="button" class="sw" style="background:${c}" data-act="lk" data-i="${i}" data-k="${k}" data-v="${k==='shirt'?c:j}" aria-label="${k} color ${j+1}" aria-pressed="${k==='shirt'?L.shirt===c:L[k]===j}"></button>`).join('')+`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="" aria-pressed="${L[k]==null||L[k]===''}">Auto</button>`;
  const chips=(k,list)=>list.map(([v,l])=>`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="${v}" aria-pressed="${(L[k]||list[0][0])===v}">${l}</button>`).join('');
- return `<div class="look"><div class="lk"><span>Skin</span>${sw('skin',SKIN)}</div><div class="lk"><span>Hair</span>${sw('hair',HAIR)}</div><div class="lk"><span>Hair style</span>${chips('style',STYLES)}</div><div class="lk"><span>Shirt</span>${sw('shirt',SHIRT)}</div><div class="lk"><span>Size</span>${chips('size',[['','Auto'],['child','Kid'],['adult','Grown-up']])}</div><div class="lk"><span>Extras</span>${EXTRAS.map(([k,l])=>`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="tog" aria-pressed="${!!+L[k]}">${l}</button>`).join('')}</div>${p.name?`<p class="small" style="margin:0">Changes apply to ${esc(p.name)} in every scene of this scenario.</p>`:'<p class="small" style="margin:0">Give them a name to keep this look in every scene.</p>'}</div>`}
+ return `<div class="look"><div class="lk"><span>Skin</span>${sw('skin',SKIN)}</div><div class="lk"><span>Hair</span>${sw('hair',HAIR)}</div><div class="lk"><span>Hair style</span>${chips('style',STYLES)}</div><div class="lk"><span>Shirt</span>${sw('shirt',SHIRT)}</div><div class="lk"><span>Size</span>${chips('size',[['','Auto'],['child','Kid'],['adult','Grown-up']])}</div><div class="lk"><span>Extras</span>${EXTRAS.map(([k,l])=>`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="tog" aria-pressed="${!!+L[k]}">${l}</button>`).join('')}</div>${EXTRAS.filter(([k])=>+L[k]).map(([k,l])=>`<div class="lk"><span>${l} color</span>${ACC.map(c=>`<button type="button" class="sw" style="background:${c}" data-act="lk" data-i="${i}" data-k="${k}C" data-v="${c}" aria-label="${l} color" aria-pressed="${L[k+'C']===c}"></button>`).join('')}<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}C" data-v="" aria-pressed="${!L[k+'C']}">Auto</button></div>`).join('')}${p.name?`<p class="small" style="margin:0">Changes apply to ${esc(p.name)} in every scene of this scenario.</p>`:'<p class="small" style="margin:0">Give them a name to keep this look in every scene.</p>'}</div>`}
 
 function openBuilder(){if(!drafts.length){drafts.push(newDraft());saveD()}D=Math.min(D,drafts.length-1);S=Math.min(S,cur().scenes.length-1);G=null;meter();show('build');drawB();window.scrollTo(0,0)}
 function drawB(){const d=cur();
@@ -462,7 +538,12 @@ function drawB(){const d=cur();
  $('bTitle').value=d.title||'';$('bBlurb').value=d.blurb||'';drawList();drawEd()}
 function drawList(){const d=cur();$('sList').innerHTML=d.scenes.map((s,i)=>`<li><button class="sItem${s.type==='end'?' end':''}" data-i="${i}" aria-current="${i===S}"><b>${i===0?'▶ ':''}${esc(s.id)}</b><small>${esc(tName(s.type))}${s.choices&&s.choices.length?` · ${s.choices.length} choices`:''}${+s.timer?` · ${+s.timer}s timer`:''}</small><span>${esc(s.prompt||s.caption||'')}</span></button></li>`).join('');drawChecks()}
 function drawChecks(){const d=cur(),ids=new Set(d.scenes.map(s=>s.id)),out=[];
- d.scenes.forEach(s=>{if(s.type==='end')return;const ch=s.choices.filter(c=>String(c.text).trim());
+ d.scenes.forEach(s=>{if(s.type==='end')return;
+  if(s.type==='explore'){const H=hotOf(s),all=Object.entries(H.items).flatMap(([k,v])=>v.map(a=>[k,a])),good=all.filter(([,a])=>+a.pts>0).length;
+   if(!all.length)out.push(`${s.id}: make at least one person or thing tappable`);else if(good<(+H.goal||1))out.push(`${s.id}: needs ${H.goal} helpful moves (has ${good})`);
+   if(all.some(([,a])=>!String(a.label).trim()))out.push(`${s.id}: a move needs words`);if(all.some(([,a])=>!String(a.fb).trim()))out.push(`${s.id}: a move needs feedback`);
+   if(!s.next)out.push(`${s.id}: pick where it goes when they finish`);else if(!ids.has(s.next))out.push(`${s.id}: finish goes to a missing scene`);return}
+  const ch=s.choices.filter(c=>String(c.text).trim());
   if(s.type==='video'&&!ytId(s.video))out.push(`${s.id}: add a YouTube link`);
   if(!ch.length&&!s.next)out.push(`${s.id}: pick where “Continue” goes`);
   ch.forEach((c,i)=>{const L='ABCD'[s.choices.indexOf(c)];if(!c.next)out.push(`${s.id}: choice ${L} doesn’t go anywhere yet`);else if(!ids.has(c.next))out.push(`${s.id}: choice ${L} goes to a missing scene`);if(!String(c.fb||'').trim())out.push(`${s.id}: choice ${L} needs feedback`)});
@@ -475,17 +556,19 @@ function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  let h=`<div class="edTop"><h2>${esc(tName(t))}: ${esc(s.id)}</h2><button class="btn sm" data-act="up" ${S===0?'disabled':''} aria-label="Move scene up">↑</button><button class="btn sm" data-act="down" ${S===last?'disabled':''} aria-label="Move scene down">↓</button><button class="btn sm" data-act="dup">Duplicate</button><button class="x" data-act="del" aria-label="Delete scene">🗑</button></div>
  <div class="stage" id="pv"></div><div class="cap" id="pvCap"></div>
  <div class="fg"><label class="f">Scene name <small>(short, no spaces)</small><input type="text" data-f="id"></label><label class="f">What kind of scene?${sel('data-f="type"',TYPES,t)}</label>`;
- if(t==='illustrated')h+=`<label class="f">Setting${sel('data-f="setting"',Object.keys(SET).map(k=>[k,cap1(k)]),s.setting||'classroom')}</label>`;
+ if(drawn(t))h+=`<label class="f">Setting${sel('data-f="setting"',Object.keys(SET).map(k=>[k,cap1(k)]),s.setting||'classroom')}</label>`;
  if(t==='video')h+=`<label class="f wide">YouTube link<input type="text" data-f="video" placeholder="https://www.youtube.com/watch?v=…"></label><label class="f">Start at (seconds)<input type="number" min="0" data-f="start"></label><label class="f">Stop at (seconds, optional)<input type="number" min="0" data-f="end"></label>`;
  if(t==='image')h+=`<label class="f wide">Picture link (a web address that ends in .jpg or .png works best)<input type="text" data-f="image"></label>`;
  h+='</div>';
- if(t==='illustrated')h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="plook" data-i="${i}" aria-label="Customize look" aria-expanded="${lookOpen.has(S+':'+i)}" title="Customize look">🎨</button><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>${lookOpen.has(S+':'+i)?lookPanel(p,i):''}`).join('')}${ps.length<4?'<button class="btn sm" data-act="padd">+ Add person</button>':''}</fieldset>`+propsBox(s);
+ if(drawn(t))h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="plook" data-i="${i}" aria-label="Customize look" aria-expanded="${lookOpen.has(S+':'+i)}" title="Customize look">🎨</button><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>${lookOpen.has(S+':'+i)?lookPanel(p,i):''}`).join('')}${ps.length<4?'<button class="btn sm" data-act="padd">+ Add person</button>':''}</fieldset>`+propsBox(s);
  h+='<div class="fg">';
- if(t==='illustrated'||t==='text')h+=`<label class="f wide">${t==='text'?'Big text on the card':'Speech bubble'} <small>${t==='text'?'':'Start with a name to point the bubble at them, like “Jordan: I’m not doing it.”'}</small><input type="text" data-f="speech"></label>`;
+ if(drawn(t)||t==='text')h+=`<label class="f wide">${t==='text'?'Big text on the card':'Speech bubble'} <small>${t==='text'?'':'Start with a name to point the bubble at them, like “Jordan: I’m not doing it.”'}</small><input type="text" data-f="speech"></label>`;
  h+=`<label class="f wide">${t==='end'?'Debrief message (shown with the score)':'Caption: what is happening'}<textarea rows="2" data-f="caption"></textarea></label>`;
- if(t!=='end')h+=`<label class="f wide">Question to ask<input type="text" data-f="prompt"></label><label class="f">Timer in seconds <small>(0 = no timer)</small><input type="number" min="0" data-f="timer"></label>${+s.timer?`<label class="f">If time runs out${sel('data-f="timeout_next"',[['','Let them still choose (0 points)'],...cur().scenes.filter(x=>x!==s).map(x=>[x.id,'Go to '+x.id])],s.timeout_next||'')}</label>`:''}`;
+ if(t==='explore')h+=`<label class="f wide">Goal: what are they trying to do? <small>Shown above the scene.</small><input type="text" data-f="prompt" placeholder="Help Sam get calm. Tap people and things in the room."></label><label class="f">Helpful moves needed to finish<input type="number" min="1" max="9" data-hg="1"></label><label class="f">When they finish, go to<select data-f="next">${opts(s.next,'— pick the next scene —')}</select></label>`;
+ if(t!=='end'&&t!=='explore')h+=`<label class="f wide">Question to ask<input type="text" data-f="prompt"></label><label class="f">Timer in seconds <small>(0 = no timer)</small><input type="number" min="0" data-f="timer"></label>${+s.timer?`<label class="f">If time runs out${sel('data-f="timeout_next"',[['','Let them still choose (0 points)'],...cur().scenes.filter(x=>x!==s).map(x=>[x.id,'Go to '+x.id])],s.timeout_next||'')}</label>`:''}`;
  h+='</div>';
- if(t!=='end'){h+=`<h3>Choices</h3><p class="small" style="margin:4px 0 0">The choice with the most points is marked “Best choice”. Fewer points = “Partly there”, 0 = “Not recommended”.</p><div class="chs">${s.choices.map((c,i)=>`<div class="chc"><div class="chh"><i>${'ABCD'[i]}</i><b>Choice ${'ABCD'[i]}</b><button class="x" data-act="cdel" data-i="${i}" aria-label="Remove choice ${'ABCD'[i]}">✕</button></div>
+ if(t==='explore')h+=hotBox(s);
+ if(t!=='end'&&t!=='explore'){h+=`<h3>Choices</h3><p class="small" style="margin:4px 0 0">The choice with the most points is marked “Best choice”. Fewer points = “Partly there”, 0 = “Not recommended”.</p><div class="chs">${s.choices.map((c,i)=>`<div class="chc"><div class="chh"><i>${'ABCD'[i]}</i><b>Choice ${'ABCD'[i]}</b><button class="x" data-act="cdel" data-i="${i}" aria-label="Remove choice ${'ABCD'[i]}">✕</button></div>
   <label class="f">What staff could do<textarea rows="2" data-c="${i}" data-cf="text"></textarea></label>
   <div class="two"><label class="f">Points<input type="number" min="0" data-c="${i}" data-cf="pts"></label><label class="f">Then go to<select data-c="${i}" data-cf="next">${opts(c.next,'— pick the next scene —')}</select></label></div>
   <label class="f">Feedback they see<textarea rows="3" data-c="${i}" data-cf="fb"></textarea></label></div>`).join('')}</div>${s.choices.length<4?'<button class="btn sm" data-act="cadd">+ Add choice</button>':''}`;
@@ -494,6 +577,7 @@ function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  $('ed').querySelectorAll('[data-f]').forEach(el=>{if(el.tagName!=='SELECT'){const v=s[el.dataset.f];el.value=el.type==='number'?(+v||0):(v??'')}});
  $('ed').querySelectorAll('[data-c]').forEach(el=>{if(el.tagName!=='SELECT'){const v=s.choices[+el.dataset.c][el.dataset.cf];el.value=el.dataset.cf==='pts'?(+v||0):(v??'')}});
  $('ed').querySelectorAll('input[data-p]').forEach(el=>el.value=ps[+el.dataset.p].name||'');
+ if(t==='explore'){const H=hotOf(s);$('ed').querySelector('[data-hg]').value=H.goal||1;$('ed').querySelectorAll('[data-h]').forEach(el=>{if(el.tagName!=='SELECT')el.value=(H.items[el.dataset.h][+el.dataset.ha]||{})[el.dataset.hf]??''})}
  paintPv()}
 function paintPv(){const s=playable({scenes:[sc()]}).scenes[0];paintStage($('pv'),s);$('pvCap').textContent=s.caption||'(caption shows here)'}
 function changed(list){saveD();if(list)drawList();else drawChecks()}
@@ -501,34 +585,42 @@ function rename(el){const s=sc(),old=s.id;let v=el.value.trim().replace(/[\s,]+/
  s.id='';v=freeId(v);s.id=v;cur().scenes.forEach(x=>{if(x.next===old)x.next=v;if(x.timeout_next===old)x.timeout_next=v;x.choices.forEach(c=>{if(c.next===old)c.next=v})});changed(1);drawEd()}
 
 $('ed').addEventListener('input',e=>{const el=e.target,s=sc();
+ if(el.dataset.hg){hotOf(s).goal=Math.max(1,+el.value||1);changed();return}
+ if(el.dataset.h){const a=hotOf(s).items[el.dataset.h][+el.dataset.ha];a[el.dataset.hf]=el.value;changed(el.tagName==='SELECT');return}
  if(el.dataset.f){const f=el.dataset.f;if(f==='id')return;
   s[f]=el.type==='number'?Math.max(0,+el.value||0):el.value;
-  if(f==='type'){if(s.type==='end')s.choices=[];else if(!s.choices.length&&!s.next)s.choices=[C('','','',10),C('','','',0)];if(!s.characters&&s.type==='illustrated')s.characters='student:calm:Student, you:calm:You';changed(1);drawEd();return}
+  if(f==='type'){if(s.type==='explore'){s.choices=[];hotOf(s)}if(s.type==='end')s.choices=[];else if(s.type!=='explore'&&!s.choices.length&&!s.next)s.choices=[C('','','',10),C('','','',0)];if(!s.characters&&s.type==='illustrated')s.characters='student:calm:Student, you:calm:You';changed(1);drawEd();return}
   if(f==='timer'&&(!s.timer)!==!$('ed').querySelector('[data-f=timeout_next]')){if(!s.timer)s.timeout_next='';changed(1);const pos=el.selectionStart;drawEd();const t=$('ed').querySelector('[data-f=timer]');t.focus();return}
   changed(['prompt','caption','next'].includes(f));if(f!=='next'&&f!=='timeout_next')paintPv();return}
  if(el.dataset.c){const c=s.choices[+el.dataset.c];c[el.dataset.cf]=el.dataset.cf==='pts'?Math.max(0,+el.value||0):el.value;changed(el.dataset.cf!=='text');return}
  if(el.dataset.p){const ps=people(s);ps[+el.dataset.p][el.dataset.pf]=el.value;s.characters=serP(ps);changed();paintPv()}});
 $('ed').addEventListener('change',e=>{if(e.target.dataset.f==='id')rename(e.target)});
-$('ed').addEventListener('toggle',e=>{if(e.target.classList.contains('padd'))addOpen=e.target.open},true);
+$('ed').addEventListener('click',e=>{const su=e.target.closest('.padd>summary');if(su)addOpen=!su.parentElement.open});
 let drag=null;
 $('ed').addEventListener('pointerdown',e=>{const g=e.target.closest('#pv [data-pi]');if(!g)return;const svg=g.ownerSVGElement,m=svg.getScreenCTM();if(!m)return;
  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),pr=parseProps(sc().props),i=+g.dataset.pi;
- drag={g,svg,i,pr,dx:pr[i].x-pt.x,dy:pr[i].y-pt.y};svg.setPointerCapture(e.pointerId);e.preventDefault()});
+ drag={g,svg,i,pr,dx:pr[i].x-pt.x,dy:pr[i].y-pt.y,moved:false};svg.setPointerCapture(e.pointerId);e.preventDefault()});
 $('ed').addEventListener('pointermove',e=>{if(!drag)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.svg.getScreenCTM().inverse()),p=drag.pr[drag.i];
- p.x=Math.max(0,Math.min(800,pt.x+drag.dx));p.y=Math.max(40,Math.min(470,pt.y+drag.dy));drag.g.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.s})`)});
-const endDrag=()=>{if(!drag)return;sc().props=serProps(drag.pr);drag=null;saveD()};
+ drag.moved=true;p.x=Math.max(0,Math.min(800,pt.x+drag.dx));p.y=Math.max(40,Math.min(470,pt.y+drag.dy));drag.g.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.s})`)});
+const endDrag=()=>{if(!drag)return;const d0=drag;drag=null;if(d0.moved){sc().props=serProps(d0.pr);saveD()}else jumpHot('r'+d0.i)};
+function jumpHot(k){if(sc().type!=='explore')return;hotFocus=k;drawEd();const el=$('ht-'+k);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+$('ed').addEventListener('click',e=>{const g=e.target.closest('#pv [data-person]');if(g)jumpHot('p'+g.dataset.person)});
 $('ed').addEventListener('pointerup',endDrag);$('ed').addEventListener('pointercancel',endDrag);
 $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=cur(),s=sc(),a=b.dataset.act,i=+b.dataset.i;
  if(a==='up'||a==='down'){const j=a==='up'?S-1:S+1;if(j<0||j>=d.scenes.length)return;[d.scenes[S],d.scenes[j]]=[d.scenes[j],d.scenes[S]];S=j}
  else if(a==='dup'){const c=JSON.parse(JSON.stringify(s));c.id=freeId(s.id+'-copy');d.scenes.splice(S+1,0,c);S++}
  else if(a==='del'){if(d.scenes.length<2){$('bMsg').textContent='A scenario needs at least one scene.';return}if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='🗑'}},3000);return}d.scenes.splice(S,1);S=Math.max(0,S-1)}
  else if(a==='padd'){const ps=people(s);ps.push({role:'student',mood:'calm',name:''});s.characters=serP(ps)}
- else if(a==='pdel'){const ps=people(s);ps.splice(i,1);s.characters=serP(ps);lookOpen.clear()}
+ else if(a==='pdel'){const ps=people(s);ps.splice(i,1);s.characters=serP(ps);lookOpen.clear();remapHot(s,'p',i)}
  else if(a==='plook'){const key=S+':'+i;lookOpen.has(key)?lookOpen.delete(key):lookOpen.add(key);drawEd();return}
- else if(a==='prAdd'||a==='prSize'||a==='prLayer'||a==='prDel'){const pr=parseProps(s.props);
+ else if(a==='prAdd'||a==='prColor'||a==='prSize'||a==='prLayer'||a==='prDel'){const pr=parseProps(s.props);
   if(a==='prAdd'){const P=PROPS[b.dataset.k];pr.push({id:b.dataset.k,x:120+(pr.length*130)%560,y:P.y,s:1,l:P.l});addOpen=true}
-  if(a==='prSize')pr[i].s=+b.dataset.v;if(a==='prLayer')pr[i].l=pr[i].l==='f'?'b':'f';if(a==='prDel')pr.splice(i,1);
+  if(a==='prSize')pr[i].s=+b.dataset.v;if(a==='prColor')pr[i].c=b.dataset.v;if(a==='prLayer')pr[i].l=pr[i].l==='f'?'b':'f';if(a==='prDel'){pr.splice(i,1);remapHot(s,'r',i)}
   s.props=serProps(pr)}
+ else if(a==='hTog'){const H=hotOf(s),k=b.dataset.k;if(H.items[k]&&H.items[k].length)delete H.items[k];else{H.items[k]=[blankAct()];hotFocus=k}}
+ else if(a==='hAdd')hotOf(s).items[b.dataset.k].push(blankAct());
+ else if(a==='hDel'){const H=hotOf(s);H.items[b.dataset.k].splice(i,1);if(!H.items[b.dataset.k].length)delete H.items[b.dataset.k]}
+ else if(a==='hRate')hotOf(s).items[b.dataset.k][i].pts=+b.dataset.v;
  else if(a==='lk'){const ps=people(s),p=ps[i],L={...(p.look||{})},k=b.dataset.k,v=b.dataset.v;
   if(v==='tog')L[k]=+L[k]?0:1;else if(v==='')delete L[k];else L[k]=(k==='skin'||k==='hair')?+v:v;
   p.look=L;s.characters=serP(ps);const nm=(p.name||'').trim().toLowerCase();
@@ -550,15 +642,15 @@ $('fromPick').onchange=()=>{const c=courses[+$('fromPick').value];if(!c)return;
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent=`Copied “${c.title}”. Edit away. The original isn’t changed.`};
 $('dDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.armed;b.textContent='Delete scenario'},3000);return}
  delete b.dataset.armed;b.textContent='Delete scenario';drafts.splice(D,1);if(!drafts.length)drafts.push(newDraft());D=Math.max(0,D-1);S=0;saveD();drawB()};
-function playDraft(here){const d=cur();saveD();rebuild();pick=1+D;$('bMsg').textContent='';start(true,here?sc().id:'')}
+function playDraft(here){const d=cur();saveD();rebuild();pick=SAMPLES.length+D;$('bMsg').textContent='';start(true,here?sc().id:'')}
 $('bPlay').onclick=()=>playDraft(false);
 $('bPlayHere').onclick=()=>playDraft(true);
 $('bBack').onclick=()=>{rebuild();show('start');window.scrollTo(0,0)};
 $('toBuild').onclick=openBuilder;
-const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes','props'];
+const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes','props','hotspots'];
 const HEAD=COLS.map(k=>k.replace(/_/g,' ').replace(/\bid\b/,'ID').replace(/\burl\b/,'URL').replace(/^./,c=>c.toUpperCase()));
 function sheetRows(d){const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(["=+\-@])/,' $1');
- return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:s.type==='illustrated'?s.setting:'',characters:s.type==='illustrated'?s.characters:'',props:s.type==='illustrated'?(s.props||''):'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:''};
+ return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:drawn(s.type)?s.setting:'',characters:drawn(s.type)?s.characters:'',props:drawn(s.type)?(s.props||''):'',hotspots:s.type==='explore'&&s.hot?JSON.stringify(s.hot):'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:''};
   s.choices.filter(c=>String(c.text).trim()).forEach((c,j)=>{const k='abcd'[j];o[k]=c.text;o[k+'_next']=c.next;o[k+'_feedback']=c.fb;o[k+'_points']=+c.pts||0});return COLS.map(k=>cl(o[k])).join('\t')})}
 $('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').checked?[HEAD.join('\t'),...rows]:rows).join('\n');
  const how=$('bHdr').checked?'Click cell A1 of an empty tab named Scenes and paste.':'In your Scenes tab, click column A of the first empty row and paste.';
@@ -573,9 +665,9 @@ $('bOpen').onchange=async()=>{const f=$('bOpen').files[0];if(!f)return;try{const
 /* ---------- Events ---------- */
 $('courses').onclick=e=>{const b=e.target.closest('.course');if(!b)return;pick=+b.dataset.i;drawCourses()};
 $('begin').onclick=()=>start();
-$('area').onclick=e=>{const b=e.target.closest('.choice');if(b)choose(+b.dataset.i)};
-document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice'))choose(i%4)});
-$('quit').onclick=()=>{stopTimer();const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
+$('area').onclick=e=>{const x=e.target.closest('.actb');if(x){exDo(x.dataset.key,+x.dataset.j);return}const b=e.target.closest('.choice');if(b)choose(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice:not(.actb)'))choose(i%4)});
+$('quit').onclick=()=>{stopTimer();if(G)G.ex=null;$('stage').classList.remove('explore','hint');const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('again').onclick=()=>{const b=G.fromB;pick=courses.indexOf(G.c);start(b)};
 $('home').onclick=()=>{const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('print').onclick=()=>{try{window.print();$('printMsg').textContent='If nothing opened, printing works from your GitHub site.'}catch(e){$('printMsg').textContent='Printing works from your GitHub site.'}};
