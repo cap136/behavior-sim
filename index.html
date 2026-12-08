@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 .btn{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
 .btn.go{background:var(--red);border-color:var(--red);color:#fff}
 .btn:focus-visible,.choice:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -64,6 +64,7 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
   <div class="row">
     <label class="f">Your name (for the certificate)<input type="text" id="who" autocomplete="name" placeholder="First and last name"></label>
     <button class="btn go" id="begin">Start scenario</button>
+    <button class="btn" id="toBuild">✎ Build or edit a scenario</button>
   </div>
   <details class="own" id="own">
     <summary>Use your own scenes from a Google Sheet</summary>
@@ -141,6 +142,81 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
   </div>
   <div class="cert" id="cert"></div>
 </section>
+
+<style>
+#build{padding-block:24px 0}
+#build h1{font-size:clamp(28px,4vw,40px)}
+.bhead{display:grid;gap:12px}
+.bhead .row label.f{flex:1 1 220px}
+select,textarea,input[type=number]{min-height:44px;font-size:16px;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);width:100%}
+textarea{resize:vertical;line-height:1.4}
+.f input,.f select,.f textarea{font-weight:400}
+.f small{font-weight:400;color:var(--mute)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin:18px 0 0}
+.bgrid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}
+.side h3{margin-bottom:8px}
+.slist{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
+.sItem{display:grid;gap:2px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.sItem[aria-current=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
+.sItem small{color:var(--mute)}.sItem span{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sItem.end{border-style:dashed}
+.checks{margin-top:14px;padding:12px;border-radius:12px;background:var(--sky);font-size:14px}
+.checks ul{margin:6px 0 0;padding-left:18px}.checks .ok{color:var(--good)}
+.edTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.edTop h2{flex:1}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
+.f.wide{grid-column:1/-1}
+fieldset.fs{border:2px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0}
+fieldset.fs legend{font-weight:700;padding:0 6px}
+.prow{display:grid;grid-template-columns:1fr 1fr 1.3fr 44px;gap:8px;margin-bottom:8px}
+.x{width:44px;height:44px;flex:none;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.x[data-armed]{background:var(--red);color:#fff;border-color:var(--red);width:auto;padding:0 10px}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:10px 0}
+.chc{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);display:grid;gap:10px}
+.chh{display:flex;align-items:center;gap:10px}.chh b{flex:1}
+.chh i{font:600 16px Fredoka,sans-serif;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff}
+.chc .two{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.bbar{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:2px solid var(--line);margin-top:28px;padding:12px 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bbar label{display:flex;gap:6px;align-items:center;font-size:14px}
+#bMsg{flex-basis:100%;margin:0}
+#bMsg textarea{margin-top:8px;font-size:13px;height:90px}
+@media(max-width:820px){.bbar{position:static}.bgrid,.meta{grid-template-columns:1fr}.prow{grid-template-columns:1fr 1fr 44px}.prow input{grid-column:1/3}}
+</style>
+<section id="build" class="wrap hide">
+  <div class="bhead">
+    <h1>Scenario builder</h1>
+    <div class="row">
+      <label class="f">Editing<select id="dPick"></select></label>
+      <button class="btn sm" id="dNew">+ New scenario</button>
+      <label class="f">Start from a copy<select id="fromPick"></select></label>
+      <button class="btn sm" id="dDel">Delete scenario</button>
+    </div>
+  </div>
+  <div class="meta">
+    <label class="f">Scenario title<input type="text" id="bTitle"></label>
+    <label class="f">Short description (shows on the scenario card)<input type="text" id="bBlurb"></label>
+  </div>
+  <div class="bgrid">
+    <aside class="side">
+      <h3>Scenes</h3>
+      <p class="small" style="margin:0 0 8px">The first scene is where it starts. Tap a scene to edit it.</p>
+      <ol class="slist" id="sList"></ol>
+      <div class="row"><button class="btn sm" id="sAdd">+ Scene</button><button class="btn sm" id="eAdd">+ Ending</button></div>
+      <div class="checks" id="checks" role="status"></div>
+    </aside>
+    <div id="ed"></div>
+  </div>
+  <div class="bbar">
+    <button class="btn go" id="bPlay">▶ Play from the start</button>
+    <button class="btn" id="bPlayHere">Play from this scene</button>
+    <button class="btn" id="bCopy">Copy rows for Google Sheet</button>
+    <label><input type="checkbox" id="bHdr" checked> include header row</label>
+    <button class="btn" id="bSave">Download backup</button>
+    <button class="btn" id="bOpenBtn">Open backup</button><input type="file" id="bOpen" accept=".json,application/json" class="hide">
+    <button class="btn" id="bBack">Done</button>
+    <div class="small" id="bMsg" role="status">Saved automatically on this device.</div>
+  </div>
+</section>
 </main>
 
 <script>
@@ -187,11 +263,11 @@ function toCourses(rows){const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase(
  return Object.keys(by).map(t=>({title:t,blurb:info[t],scenes:by[t]}))}
 
 let courses=[DEMO],pick=0;
-function drawCourses(){$('courses').innerHTML=courses.map((c,i)=>`<button class="course" data-i="${i}" aria-pressed="${i===pick}"><span class="tag">${c.sample?'Sample scenario':'From your Sheet'}</span><b>${esc(c.title)}</b><small>${esc(c.blurb||'')} ${c.scenes.filter(s=>s.choices&&s.choices.length).length} decisions</small></button>`).join('')}
+function drawCourses(){$('courses').innerHTML=courses.map((c,i)=>`<button class="course" data-i="${i}" aria-pressed="${i===pick}"><span class="tag">${c.sample?'Sample scenario':c.draft?'Your draft (this device)':'From your Sheet'}</span><b>${esc(c.title)}</b><small>${esc(c.blurb||'')} ${c.scenes.filter(s=>s.choices&&s.choices.length).length} decisions</small></button>`).join('')}
 async function loadSheet(src,quiet){const url=csvURL(src);const msg=$('sheetMsg');if(!url){msg.textContent='That doesn’t look like a Google Sheet link.';return}
  msg.textContent='Loading scenes…';
  try{const res=await fetch(url);if(!res.ok)throw 0;const txt=await res.text();if(/^\s*</.test(txt))throw 0;const got=toCourses(parseCSV(txt));if(!got.length)throw 1;
-  courses=[DEMO,...got];store.set('bsim.sheet',src);const want=new URLSearchParams(location.search).get('course');pick=Math.max(0,courses.findIndex(c=>c.title===want));if(pick===0&&!want)pick=1;drawCourses();msg.textContent=`Loaded ${got.length} scenario${got.length>1?'s':''} from your Sheet.`;$('own').open=!quiet&&$('own').open}
+  sheetCourses=got;courses=[DEMO,...drafts.map(playable),...got];store.set('bsim.sheet',src);const want=new URLSearchParams(location.search).get('course');pick=Math.max(0,courses.findIndex(c=>c.title===want));if(pick===0&&!want)pick=1+drafts.length;drawCourses();msg.textContent=`Loaded ${got.length} scenario${got.length>1?'s':''} from your Sheet.`;$('own').open=!quiet&&$('own').open}
  catch(e){msg.textContent=e===1?'The Sheet loaded, but no rows had a scene_id.':'Couldn’t read the Sheet. Check that it is shared as “Anyone with the link can view” and has a tab named Scenes. (Loading Sheets works on your GitHub site, not inside a Claude preview.)'}}
 
 /* ---------- Scene drawing ---------- */
@@ -220,6 +296,14 @@ function person(p,cx){const adult=/teacher|staff|adult|para|aide|parent|bcba|rbt
  return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><rect x="${cx-46*k}" y="${base-bh}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${base-bh}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/><circle cx="${cx}" cy="${hy}" r="${r}" fill="${SKIN[h%SKIN.length]}"/><path d="M${cx-r} ${hy-4}a${r} ${r} 0 0 1 ${2*r} 0q-${r} -${r*.5} -${2*r} 0z" fill="${HAIR[h%HAIR.length]}"/>${face(p.mood,cx,hy,r)}${p.name?`<text x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
 function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [role='student',mood='calm',...n]=x.split(':').map(y=>y.trim());return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':')}})}
 
+function paintStage(st,s){const ps=people(s);
+ if(s.type==='video'){const v=ytId(s.video);st.innerHTML=v?`<img src="https://img.youtube.com/vi/${v}/hqdefault.jpg" alt="Video preview">`:`<div class="vmsg"><b>Paste a YouTube link to preview the clip.</b></div>`;return}
+ if(s.type==='end'){st.innerHTML=`<div class="textcard">Ending: the score, this debrief and the certificate show here.</div>`;return}
+ if(s.type==='image'&&s.image){st.innerHTML=`<img src="${esc(s.image)}" alt="${esc(s.caption||'Scene')}">`;return}
+ if(s.type==='text'||s.type==='image'||(!ps.length&&!SET[s.setting])){st.innerHTML=`<div class="textcard">${esc(s.speech||s.caption||'')}</div>`;return}
+ const n=ps.length;st.innerHTML=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(s.caption||'Scene')}">${SET[s.setting]||SET.classroom}${ps.map((p,i)=>person(p,800*(i+1)/(n+1))).join('')}</svg>`;
+ if(s.speech){const m=s.speech.match(/^([^:]{1,30}):\s*(.+)$/);const who=m?ps.findIndex(p=>p.name.toLowerCase()===m[1].trim().toLowerCase()):-1;const i=who<0?0:who;const b=document.createElement('div');b.className='bubble';b.textContent=m&&who>=0?m[2]:s.speech;b.style.left=Math.min(78,Math.max(22,100*(i+1)/(n+1)))+'%';st.appendChild(b)}}
+
 /* ---------- Video (YouTube) ---------- */
 let ytP=null,player=null;
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||String(u||'').match(/^([\w-]{11})$/);return m?m[1]:''};
@@ -227,24 +311,21 @@ function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(ytP)return
 
 /* ---------- Engine ---------- */
 let G=null,tick=null;
-const show=v=>['start','play','end'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const show=v=>['start','play','end','build'].forEach(x=>$(x).classList.toggle('hide',x!==v));
 function meter(){if(!G){$('ct').textContent='';$('mStep').textContent='';$('mScore').textContent='';$('bar').style.width='0';return}
  const total=G.c.scenes.filter(s=>s.choices&&s.choices.length).length||1,done=G.hist.length;
  $('ct').textContent=G.c.title;$('mStep').textContent=`Decision ${Math.min(done+1,total)} of ~${total}`;$('mScore').textContent=`${G.earned} pts`;$('bar').style.width=Math.min(100,done/total*100)+'%'}
-function start(){const c=courses[pick];if(!c||!c.scenes.length)return;G={c,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);show('play');go(c.scenes[0].id)}
+function start(fromB,first){const c=courses[pick];if(!c||!c.scenes.length)return;G={c,fromB:!!fromB,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);show('play');window.scrollTo(0,0);go(first&&G.map[first]?first:c.scenes[0].id)}
 function stopTimer(){clearInterval(tick);tick=null;$('clock').classList.add('hide')}
 function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catch(e){}player=null}
  const s=G.map[id];if(!s||s.type==='end'){finish(s);return}
  G.s=s;G.timedOut=false;$('note').classList.add('hide');meter();
- const st=$('stage'),ps=people(s);
+ const st=$('stage');
  if(s.type==='video'){const vid=ytId(s.video);
   st.innerHTML=`<div class="vid"><div id="ytp"></div></div>`;
   const fallback=()=>{st.innerHTML=`<div class="vmsg">${vid?`<b>Watch the clip, then come back to decide.</b><a href="https://www.youtube.com/watch?v=${vid}&t=${s.start||0}s" target="_blank" rel="noopener">Open clip on YouTube${s.end?` (watch to ${fmt(s.end)})`:''}</a>`:'<b>Add a YouTube link in the video_url column.</b>'}</div>`};
   if(!vid)fallback();else loadYT().then(()=>{if(G.s!==s)return;const pv={rel:0,playsinline:1,start:s.start||0};if(s.end)pv.end=s.end;player=new YT.Player('ytp',{videoId:vid,width:'100%',height:'100%',playerVars:pv,events:{onStateChange:e=>{if(e.data===0&&G.s===s&&!G.revealed)reveal()}}})}).catch(fallback);
- }else if(s.type==='image'&&s.image){st.innerHTML=`<img src="${esc(s.image)}" alt="${esc(s.caption||'Scene')}">`}
- else if(s.type==='text'||(!ps.length&&!SET[s.setting])){st.innerHTML=`<div class="textcard">${esc(s.speech||s.caption||'')}</div>`}
- else{const n=ps.length;st.innerHTML=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(s.caption||'Scene')}">${SET[s.setting]||SET.classroom}${ps.map((p,i)=>person(p,800*(i+1)/(n+1))).join('')}</svg>`;
-  if(s.speech){const m=s.speech.match(/^([^:]{1,30}):\s*(.+)$/);const who=m?ps.findIndex(p=>p.name.toLowerCase()===m[1].trim().toLowerCase()):-1;const i=who<0?0:who;const b=document.createElement('div');b.className='bubble';b.textContent=m&&who>=0?m[2]:s.speech;b.style.left=Math.min(78,Math.max(22,100*(i+1)/(n+1)))+'%';st.appendChild(b)}}
+ }else paintStage(st,s);
  $('cap').textContent=s.type==='text'&&!s.speech?'':(s.caption||'');$('cap').classList.toggle('hide',!$('cap').textContent);
  $('prompt').textContent=s.prompt||'';G.revealed=false;
  if(s.type==='video'){$('area').innerHTML=`<button class="btn go" id="vskip">I watched it — show the choices</button>`;$('vskip').onclick=reveal}else reveal()}
@@ -271,21 +352,133 @@ function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.ear
  $('cert').innerHTML=`<div class="small">Certificate of completion</div><h3>${esc(G.c.title)}</h3><div class="nm">${esc(G.name||'Participant')}</div><p>completed this behavior intervention scenario with a score of <b>${pct}%</b> on ${esc(d)}.</p>`;
  $('mStep').textContent='Done';window.scrollTo(0,0)}
 
+/* ---------- Builder: write scenes on the page, saved on this device, copy to the Sheet when ready ---------- */
+const MOODS=['calm','happy','sad','upset','angry','worried','surprised'],ROLES=['student','peer','you','teacher','para','parent','bcba','admin'];
+const TYPES=[['illustrated','Drawn scene'],['video','YouTube clip'],['image','Picture link'],['text','Text card'],['end','Ending (score + debrief)']];
+const tName=t=>(TYPES.find(x=>x[0]===t)||['','Scene'])[1];
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g,' ');
+let drafts=[];try{drafts=JSON.parse(store.get('bsim.drafts')||'[]');if(!Array.isArray(drafts))drafts=[]}catch(e){drafts=[]}
+let sheetCourses=[],D=0,S=0;
+const saveD=()=>store.set('bsim.drafts',JSON.stringify(drafts));
+const blankScene=(id,type='illustrated')=>({id,type,setting:'classroom',characters:'student:calm:Student, you:calm:You',speech:'',caption:'',image:'',video:'',start:0,end:0,prompt:type==='end'?'':'What do you do?',timer:0,next:'',timeout_next:'',choices:type==='end'?[]:[C('','','',10),C('','','',0)]});
+const newDraft=()=>({title:'New scenario',blurb:'',scenes:[blankScene('s1'),blankScene('debrief','end')]});
+const cur=()=>drafts[D],sc=()=>cur().scenes[S];
+const playable=d=>({title:d.title||'Untitled scenario',blurb:d.blurb,draft:true,scenes:d.scenes.map(s=>({...s,start:+s.start||0,end:+s.end||0,timer:+s.timer||0,choices:(s.choices||[]).filter(c=>String(c.text||'').trim()).map(c=>({...c,pts:+c.pts||0}))}))});
+function rebuild(keep){const t=keep??(courses[pick]&&courses[pick].title);courses=[DEMO,...drafts.map(playable),...sheetCourses];const i=courses.findIndex(c=>c.title===t);pick=i<0?0:i;drawCourses()}
+const freeId=b=>{const ids=new Set(cur().scenes.map(s=>s.id));if(!ids.has(b))return b;let i=2;while(ids.has(b+i))i++;return b+i};
+const serP=ps=>ps.map(p=>[p.role,p.mood,(p.name||'').replace(/,/g,' ')].join(':')).join(', ');
+
+function openBuilder(){if(!drafts.length){drafts.push(newDraft());saveD()}D=Math.min(D,drafts.length-1);S=Math.min(S,cur().scenes.length-1);G=null;meter();show('build');drawB();window.scrollTo(0,0)}
+function drawB(){const d=cur();
+ $('dPick').innerHTML=drafts.map((x,i)=>`<option value="${i}" ${i===D?'selected':''}>${esc(x.title||'Untitled')}</option>`).join('');
+ $('fromPick').innerHTML='<option value="">Pick a scenario to copy…</option>'+courses.map((c,i)=>`<option value="${i}">${esc(c.title)}</option>`).join('');
+ $('bTitle').value=d.title||'';$('bBlurb').value=d.blurb||'';drawList();drawEd()}
+function drawList(){const d=cur();$('sList').innerHTML=d.scenes.map((s,i)=>`<li><button class="sItem${s.type==='end'?' end':''}" data-i="${i}" aria-current="${i===S}"><b>${i===0?'▶ ':''}${esc(s.id)}</b><small>${esc(tName(s.type))}${s.choices&&s.choices.length?` · ${s.choices.length} choices`:''}${+s.timer?` · ${+s.timer}s timer`:''}</small><span>${esc(s.prompt||s.caption||'')}</span></button></li>`).join('');drawChecks()}
+function drawChecks(){const d=cur(),ids=new Set(d.scenes.map(s=>s.id)),out=[];
+ d.scenes.forEach(s=>{if(s.type==='end')return;const ch=s.choices.filter(c=>String(c.text).trim());
+  if(s.type==='video'&&!ytId(s.video))out.push(`${s.id}: add a YouTube link`);
+  if(!ch.length&&!s.next)out.push(`${s.id}: pick where “Continue” goes`);
+  ch.forEach((c,i)=>{const L='ABCD'[s.choices.indexOf(c)];if(!c.next)out.push(`${s.id}: choice ${L} doesn’t go anywhere yet`);else if(!ids.has(c.next))out.push(`${s.id}: choice ${L} goes to a missing scene`);if(!String(c.fb||'').trim())out.push(`${s.id}: choice ${L} needs feedback`)});
+  if(ch.length&&ch.every(c=>!(+c.pts)))out.push(`${s.id}: give the best choice some points`)});
+ if(!d.scenes.some(s=>s.type==='end'))out.push('Add an ending so people see their score');
+ $('checks').innerHTML=out.length?`<b>Still to finish</b><ul>${out.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${out.length>8?`<small>…and ${out.length-8} more</small>`:''}`:'<b class="ok">✓ Every path is finished</b>'}
+function opts(v,none){return `<option value="">${esc(none)}</option>`+cur().scenes.map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(s.id)}${s.type==='end'?' (ending)':''}</option>`).join('')}
+const sel=(attr,list,v)=>`<select ${attr}>${list.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
+ let h=`<div class="edTop"><h2>${esc(tName(t))}: ${esc(s.id)}</h2><button class="btn sm" data-act="up" ${S===0?'disabled':''} aria-label="Move scene up">↑</button><button class="btn sm" data-act="down" ${S===last?'disabled':''} aria-label="Move scene down">↓</button><button class="btn sm" data-act="dup">Duplicate</button><button class="x" data-act="del" aria-label="Delete scene">🗑</button></div>
+ <div class="stage" id="pv"></div><div class="cap" id="pvCap"></div>
+ <div class="fg"><label class="f">Scene name <small>(short, no spaces)</small><input type="text" data-f="id"></label><label class="f">What kind of scene?${sel('data-f="type"',TYPES,t)}</label>`;
+ if(t==='illustrated')h+=`<label class="f">Setting${sel('data-f="setting"',Object.keys(SET).map(k=>[k,cap1(k)]),s.setting||'classroom')}</label>`;
+ if(t==='video')h+=`<label class="f wide">YouTube link<input type="text" data-f="video" placeholder="https://www.youtube.com/watch?v=…"></label><label class="f">Start at (seconds)<input type="number" min="0" data-f="start"></label><label class="f">Stop at (seconds, optional)<input type="number" min="0" data-f="end"></label>`;
+ if(t==='image')h+=`<label class="f wide">Picture link (a web address that ends in .jpg or .png works best)<input type="text" data-f="image"></label>`;
+ h+='</div>';
+ if(t==='illustrated')h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>`).join('')}${ps.length<4?'<button class="btn sm" data-act="padd">+ Add person</button>':''}</fieldset>`;
+ h+='<div class="fg">';
+ if(t==='illustrated'||t==='text')h+=`<label class="f wide">${t==='text'?'Big text on the card':'Speech bubble'} <small>${t==='text'?'':'Start with a name to point the bubble at them, like “Jordan: I’m not doing it.”'}</small><input type="text" data-f="speech"></label>`;
+ h+=`<label class="f wide">${t==='end'?'Debrief message (shown with the score)':'Caption: what is happening'}<textarea rows="2" data-f="caption"></textarea></label>`;
+ if(t!=='end')h+=`<label class="f wide">Question to ask<input type="text" data-f="prompt"></label><label class="f">Timer in seconds <small>(0 = no timer)</small><input type="number" min="0" data-f="timer"></label>${+s.timer?`<label class="f">If time runs out${sel('data-f="timeout_next"',[['','Let them still choose (0 points)'],...cur().scenes.filter(x=>x!==s).map(x=>[x.id,'Go to '+x.id])],s.timeout_next||'')}</label>`:''}`;
+ h+='</div>';
+ if(t!=='end'){h+=`<h3>Choices</h3><p class="small" style="margin:4px 0 0">The choice with the most points is marked “Best choice”. Fewer points = “Partly there”, 0 = “Not recommended”.</p><div class="chs">${s.choices.map((c,i)=>`<div class="chc"><div class="chh"><i>${'ABCD'[i]}</i><b>Choice ${'ABCD'[i]}</b><button class="x" data-act="cdel" data-i="${i}" aria-label="Remove choice ${'ABCD'[i]}">✕</button></div>
+  <label class="f">What staff could do<textarea rows="2" data-c="${i}" data-cf="text"></textarea></label>
+  <div class="two"><label class="f">Points<input type="number" min="0" data-c="${i}" data-cf="pts"></label><label class="f">Then go to<select data-c="${i}" data-cf="next">${opts(c.next,'— pick the next scene —')}</select></label></div>
+  <label class="f">Feedback they see<textarea rows="3" data-c="${i}" data-cf="fb"></textarea></label></div>`).join('')}</div>${s.choices.length<4?'<button class="btn sm" data-act="cadd">+ Add choice</button>':''}`;
+  if(!s.choices.length)h+=`<div class="fg"><label class="f">No choices here, so “Continue” goes to<select data-f="next">${opts(s.next,'— pick the next scene —')}</select></label></div>`}
+ $('ed').innerHTML=h;
+ $('ed').querySelectorAll('[data-f]').forEach(el=>{if(el.tagName!=='SELECT'){const v=s[el.dataset.f];el.value=el.type==='number'?(+v||0):(v??'')}});
+ $('ed').querySelectorAll('[data-c]').forEach(el=>{if(el.tagName!=='SELECT'){const v=s.choices[+el.dataset.c][el.dataset.cf];el.value=el.dataset.cf==='pts'?(+v||0):(v??'')}});
+ $('ed').querySelectorAll('input[data-p]').forEach(el=>el.value=ps[+el.dataset.p].name||'');
+ paintPv()}
+function paintPv(){const s=playable({scenes:[sc()]}).scenes[0];paintStage($('pv'),s);$('pvCap').textContent=s.caption||'(caption shows here)'}
+function changed(list){saveD();if(list)drawList();else drawChecks()}
+function rename(el){const s=sc(),old=s.id;let v=el.value.trim().replace(/[\s,]+/g,'-');if(!v||v===old){el.value=old;return}
+ s.id='';v=freeId(v);s.id=v;cur().scenes.forEach(x=>{if(x.next===old)x.next=v;if(x.timeout_next===old)x.timeout_next=v;x.choices.forEach(c=>{if(c.next===old)c.next=v})});changed(1);drawEd()}
+
+$('ed').addEventListener('input',e=>{const el=e.target,s=sc();
+ if(el.dataset.f){const f=el.dataset.f;if(f==='id')return;
+  s[f]=el.type==='number'?Math.max(0,+el.value||0):el.value;
+  if(f==='type'){if(s.type==='end')s.choices=[];else if(!s.choices.length&&!s.next)s.choices=[C('','','',10),C('','','',0)];if(!s.characters&&s.type==='illustrated')s.characters='student:calm:Student, you:calm:You';changed(1);drawEd();return}
+  if(f==='timer'&&(!s.timer)!==!$('ed').querySelector('[data-f=timeout_next]')){if(!s.timer)s.timeout_next='';changed(1);const pos=el.selectionStart;drawEd();const t=$('ed').querySelector('[data-f=timer]');t.focus();return}
+  changed(['prompt','caption','next'].includes(f));if(f!=='next'&&f!=='timeout_next')paintPv();return}
+ if(el.dataset.c){const c=s.choices[+el.dataset.c];c[el.dataset.cf]=el.dataset.cf==='pts'?Math.max(0,+el.value||0):el.value;changed(el.dataset.cf!=='text');return}
+ if(el.dataset.p){const ps=people(s);ps[+el.dataset.p][el.dataset.pf]=el.value;s.characters=serP(ps);changed();paintPv()}});
+$('ed').addEventListener('change',e=>{if(e.target.dataset.f==='id')rename(e.target)});
+$('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=cur(),s=sc(),a=b.dataset.act,i=+b.dataset.i;
+ if(a==='up'||a==='down'){const j=a==='up'?S-1:S+1;if(j<0||j>=d.scenes.length)return;[d.scenes[S],d.scenes[j]]=[d.scenes[j],d.scenes[S]];S=j}
+ else if(a==='dup'){const c=JSON.parse(JSON.stringify(s));c.id=freeId(s.id+'-copy');d.scenes.splice(S+1,0,c);S++}
+ else if(a==='del'){if(d.scenes.length<2){$('bMsg').textContent='A scenario needs at least one scene.';return}if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='🗑'}},3000);return}d.scenes.splice(S,1);S=Math.max(0,S-1)}
+ else if(a==='padd'){const ps=people(s);ps.push({role:'student',mood:'calm',name:''});s.characters=serP(ps)}
+ else if(a==='pdel'){const ps=people(s);ps.splice(i,1);s.characters=serP(ps)}
+ else if(a==='cadd')s.choices.push(C('','','',0));
+ else if(a==='cdel')s.choices.splice(i,1);
+ changed(1);drawEd()});
+$('sList').onclick=e=>{const b=e.target.closest('.sItem');if(!b)return;S=+b.dataset.i;drawList();drawEd();if(innerWidth<820)$('ed').scrollIntoView({behavior:'smooth'})};
+$('sAdd').onclick=()=>{const d=cur(),n=d.scenes.filter(s=>s.type!=='end').length,at=d.scenes.findIndex(s=>s.type==='end');const s=blankScene(freeId('s'+(n+1)));
+ const prev=d.scenes[S];if(prev&&prev.type!=='end')s.characters=prev.characters,s.setting=prev.setting;
+ if(at<0){d.scenes.push(s);S=d.scenes.length-1}else{d.scenes.splice(at,0,s);S=at}changed(1);drawEd()};
+$('eAdd').onclick=()=>{const d=cur();d.scenes.push(blankScene(freeId('ending'),'end'));S=d.scenes.length-1;changed(1);drawEd()};
+$('bTitle').oninput=()=>{cur().title=$('bTitle').value;saveD();$('dPick').options[D].text=cur().title||'Untitled'};
+$('bBlurb').oninput=()=>{cur().blurb=$('bBlurb').value;saveD()};
+$('dPick').onchange=()=>{D=+$('dPick').value;S=0;drawB()};
+$('dNew').onclick=()=>{drafts.push(newDraft());D=drafts.length-1;S=0;saveD();drawB();$('bTitle').select()};
+$('fromPick').onchange=()=>{const c=courses[+$('fromPick').value];if(!c)return;
+ drafts.push({title:c.title+' (copy)',blurb:c.blurb||'',scenes:c.scenes.map(s=>({...blankScene(s.id,s.type),...JSON.parse(JSON.stringify(s)),characters:s.characters||'',choices:(s.choices||[]).map(x=>C(x.text||'',x.next||'',x.fb||'',+x.pts||0))}))});
+ D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent=`Copied “${c.title}”. Edit away. The original isn’t changed.`};
+$('dDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.armed;b.textContent='Delete scenario'},3000);return}
+ delete b.dataset.armed;b.textContent='Delete scenario';drafts.splice(D,1);if(!drafts.length)drafts.push(newDraft());D=Math.max(0,D-1);S=0;saveD();drawB()};
+function playDraft(here){const d=cur();saveD();rebuild();pick=1+D;$('bMsg').textContent='';start(true,here?sc().id:'')}
+$('bPlay').onclick=()=>playDraft(false);
+$('bPlayHere').onclick=()=>playDraft(true);
+$('bBack').onclick=()=>{rebuild();show('start');window.scrollTo(0,0)};
+$('toBuild').onclick=openBuilder;
+const COLS=['course','notes','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer','next','timeout_next',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points'])];
+function sheetRows(d){const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(["=+\-@])/,' $1');
+ return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:s.type==='illustrated'?s.setting:'',characters:s.type==='illustrated'?s.characters:'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:''};
+  s.choices.filter(c=>String(c.text).trim()).forEach((c,j)=>{const k='abcd'[j];o[k]=c.text;o[k+'_next']=c.next;o[k+'_feedback']=c.fb;o[k+'_points']=+c.pts||0});return COLS.map(k=>cl(o[k])).join('\t')})}
+$('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').checked?[COLS.join('\t'),...rows]:rows).join('\n');
+ const how=$('bHdr').checked?'Click cell A1 of an empty tab named Scenes and paste.':'Click the first empty row under your headers (column A) and paste. Your Scenes tab needs its columns in the same order as the header row.';
+ try{await navigator.clipboard.writeText(txt);$('bMsg').textContent=`Copied ${rows.length} rows. ${how}`}
+ catch(e){$('bMsg').innerHTML=`Select all of this and copy it, then: ${esc(how)}<textarea readonly>${esc(txt)}</textarea>`;$('bMsg').querySelector('textarea').select()}};
+$('bSave').onclick=()=>{const d=cur(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=(d.title||'scenario').replace(/[^\w -]+/g,'').trim()+'.json';document.body.appendChild(a);a.click();a.remove();$('bMsg').textContent='Backup downloaded. Use “Open backup” on any device to keep editing.'};
+$('bOpenBtn').onclick=()=>$('bOpen').click();
+$('bOpen').onchange=async()=>{const f=$('bOpen').files[0];if(!f)return;try{const j=JSON.parse(await f.text());const list=(Array.isArray(j)?j:[j]).filter(x=>x&&Array.isArray(x.scenes)&&x.scenes.length);if(!list.length)throw 0;
+ list.forEach(x=>drafts.push({title:x.title||'Opened scenario',blurb:x.blurb||'',scenes:x.scenes.map(s=>({...blankScene(s.id||'s1',s.type||'illustrated'),...s,choices:(s.choices||[]).map(c=>C(c.text||'',c.next||'',c.fb||'',+c.pts||0))}))}));
+ D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent='Backup opened.'}catch(e){$('bMsg').textContent='That file isn’t a Behavior Sim backup.'}$('bOpen').value=''};
+
 /* ---------- Events ---------- */
 $('courses').onclick=e=>{const b=e.target.closest('.course');if(!b)return;pick=+b.dataset.i;drawCourses()};
-$('begin').onclick=start;
+$('begin').onclick=()=>start();
 $('area').onclick=e=>{const b=e.target.closest('.choice');if(b)choose(+b.dataset.i)};
 document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice'))choose(i%4)});
-$('quit').onclick=()=>{stopTimer();G=null;meter();show('start')};
-$('again').onclick=()=>{pick=courses.indexOf(G.c);start()};
-$('home').onclick=()=>{G=null;meter();show('start')};
+$('quit').onclick=()=>{stopTimer();const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
+$('again').onclick=()=>{const b=G.fromB;pick=courses.indexOf(G.c);start(b)};
+$('home').onclick=()=>{const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('print').onclick=()=>{try{window.print();$('printMsg').textContent='If nothing opened, printing works from your GitHub site.'}catch(e){$('printMsg').textContent='Printing works from your GitHub site.'}};
 $('sheetLoad').onclick=()=>loadSheet($('sheetIn').value);
 $('shareBtn').onclick=async()=>{const src=$('sheetIn').value.trim();const u=location.origin+location.pathname+(src?`?sheet=${encodeURIComponent(src)}&course=${encodeURIComponent(courses[pick].title)}`:'');try{await navigator.clipboard.writeText(u);$('sheetMsg').textContent='Link copied. Anyone who opens it goes straight to this scenario.'}catch(e){$('sheetMsg').textContent=u}};
 
 $('who').value=store.get('bsim.who');
 const qs=new URLSearchParams(location.search),saved=qs.get('sheet')||store.get('bsim.sheet');
-drawCourses();show('start');meter();
+rebuild();show('start');meter();
 if(saved){$('sheetIn').value=saved;loadSheet(saved,true)}
 }
 </script>
