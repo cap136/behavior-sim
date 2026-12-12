@@ -218,6 +218,30 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 </style>
 
 <style>
+
+/* tap-to-edit picture */
+.pvhint{margin:0 0 8px;font-size:14px;color:var(--mute)}
+#pv [data-part],#pv [data-person] text{cursor:pointer}
+#pv [data-part]:hover{filter:drop-shadow(0 0 3px #ffd24a) drop-shadow(0 0 1px #d99a00)}
+#pv .sel{filter:drop-shadow(0 0 4px #d93d31) drop-shadow(0 0 1px #d93d31)}
+#pv svg>rect:first-child{cursor:pointer}
+#pv .bubble[contenteditable=true],#pvCap[contenteditable=true]{cursor:text;outline:none}
+#pv .bubble[contenteditable=true]:focus{box-shadow:0 0 0 4px #ffd24a}
+#pvCap[contenteditable=true]:hover,#pvCap[contenteditable=true]:focus{box-shadow:inset 0 0 0 3px #ffd24a}
+.pop{position:fixed;z-index:40;max-height:75vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);animation:popIn .16s ease-out}
+@keyframes popIn{from{transform:scale(.94);opacity:0}}
+.poph{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-bottom:2px solid var(--line);cursor:grab;touch-action:none;user-select:none}
+.poph b{flex:1;font:600 17px Fredoka,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grip{width:14px;height:20px;flex:none;background:radial-gradient(circle,var(--mute) 1.6px,transparent 2px) 0 0/7px 7px;opacity:.7}
+.x.sm2{width:36px;height:36px;border-radius:9px;font-size:18px;line-height:1}
+.popb{padding:10px 12px 12px;overflow:auto}
+.pop.min .popb{display:none}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1px dashed var(--line);margin-bottom:6px}
+.psec h5{margin:10px 0 6px;font:700 13px "Atkinson Hyperlegible",sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.psec h5.hl{color:var(--red)}
+.pgr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pthings .pbtn{width:84px;font-size:12px;padding:6px 4px}.pthings .pbtn svg{width:56px;height:36px}
+.btn.wide{width:100%;margin-top:12px}
 /* ---------- Sitcom mode ---------- */
 .fxbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .under .fxbar{margin:0 0 0 auto}
@@ -452,17 +476,17 @@ function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teach
  if(st==='buzz')hair=cap.replace('/>',' opacity=".45"/>');
  if(st==='bald')hair='';
  const gc=AC('glasses','#18202b'),hat=AC('hat',shirt),ph=AC('phones','#3a8fd0'),bw=AC('bow','#e86fa4');
- if(+Lk.glasses)top+=`<g fill="#fff" fill-opacity=".25" stroke="${gc}" stroke-width="3.5"><circle cx="${cx-e}" cy="${ey}" r="${r*.2}"/><circle cx="${cx+e}" cy="${ey}" r="${r*.2}"/></g><path d="M${cx-e+r*.2} ${ey}h${2*e-r*.4}" stroke="${gc}" stroke-width="3"/>`;
- if(+Lk.hat)top+=`<path d="M${cx-r*.82} ${hy-r*.38}a${r*.82} ${r*.78} 0 0 1 ${r*1.64} 0z" fill="${hat}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/><path d="M${cx-r*1.2} ${hy-r*.38}h${r*2.4}" stroke="${hat}" stroke-width="${r*.2}" stroke-linecap="round"/>`;
- if(+Lk.phones)top+=`<path d="M${cx-r*1.02} ${hy}a${r*1.02} ${r*1.12} 0 0 1 ${r*2.04} 0" stroke="#18202b" stroke-width="${r*.13}" fill="none"/><rect x="${cx-r*1.2}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/><rect x="${cx+r*.84}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/>`;
- if(+Lk.bow)top+=`<g transform="translate(${cx+r*.55} ${hy-r*.82})" fill="${bw}"><path d="M0 0l-${r*.32} -${r*.2}v${r*.4}zM0 0l${r*.32} -${r*.2}v${r*.4}z"/><circle r="${r*.1}"/></g>`;
+ if(+Lk.glasses)top+=`<g data-part="glasses"><g fill="#fff" fill-opacity=".25" stroke="${gc}" stroke-width="3.5"><circle cx="${cx-e}" cy="${ey}" r="${r*.2}"/><circle cx="${cx+e}" cy="${ey}" r="${r*.2}"/></g><path d="M${cx-e+r*.2} ${ey}h${2*e-r*.4}" stroke="${gc}" stroke-width="3"/></g>`;
+ if(+Lk.hat)top+=`<g data-part="hat"><path d="M${cx-r*.82} ${hy-r*.38}a${r*.82} ${r*.78} 0 0 1 ${r*1.64} 0z" fill="${hat}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/><path d="M${cx-r*1.2} ${hy-r*.38}h${r*2.4}" stroke="${hat}" stroke-width="${r*.2}" stroke-linecap="round"/></g>`;
+ if(+Lk.phones)top+=`<g data-part="phones"><path d="M${cx-r*1.02} ${hy}a${r*1.02} ${r*1.12} 0 0 1 ${r*2.04} 0" stroke="#18202b" stroke-width="${r*.13}" fill="none"/><rect x="${cx-r*1.2}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/><rect x="${cx+r*.84}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/></g>`;
+ if(+Lk.bow)top+=`<g data-part="bow"><g transform="translate(${cx+r*.55} ${hy-r*.82})" fill="${bw}"><path d="M0 0l-${r*.32} -${r*.2}v${r*.4}zM0 0l${r*.32} -${r*.2}v${r*.4}z"/><circle r="${r*.1}"/></g></g>`;
  const G='#2b3440',W=6*k,wr=full*.42,cc=AC('chair','#3a8fd0'),legs='#34495e';let chairB='',legsG='',chair='';
  if(sit){chairB=`<path d="M${cx-54*k} ${sy+12*k}V${sy-full*.62}h-${12*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="${cx-60*k}" y="${sy-full*.56}" width="${14*k}" height="${full*.56}" rx="${5*k}" fill="${cc}"/>`;
   legsG=`<rect x="${cx-24*k}" y="${sy-12*k}" width="${78*k}" height="${28*k}" rx="${14*k}" fill="${legs}"/><rect x="${cx+32*k}" y="${sy}" width="${22*k}" height="${base-12*k-sy}" rx="${10*k}" fill="${legs}"/><ellipse cx="${cx+50*k}" cy="${base-11*k}" rx="${17*k}" ry="${8*k}" fill="#18202b"/>`;
   chair=`<path d="M${cx-56*k} ${sy+16*k}H${cx+34*k}L${cx+46*k} ${base-2*k}h${22*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr}" fill="none" stroke="${G}" stroke-width="${W}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr-8*k}" fill="none" stroke="#9aa6b2" stroke-width="${2.5*k}"/><path d="M${cx-12*k-wr+7*k} ${base-wr}h${2*wr-14*k}M${cx-12*k} ${base-2*wr+7*k}v${2*wr-14*k}" stroke="#9aa6b2" stroke-width="${2*k}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${5*k}" fill="${G}"/><circle cx="${cx+62*k}" cy="${base-7*k}" r="${7*k}" fill="${G}"/>`}
  const wk=+Lk.walker&&!sit?`<g stroke="${AC('walker','#9aa6b2')}" stroke-width="${6*k}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${cx-56*k} ${base}V${base-full*.62}H${cx+56*k}V${base}"/><path d="M${cx-56*k} ${base-full*.3}h${10*k}M${cx+56*k} ${base-full*.3}h-${10*k}"/></g>`:'';
  const aac=+Lk.aac?`<g transform="translate(${cx} ${sit?sy+2*k:base-bh*.28}) scale(${.62*k})">${PROPS.aac.d.split('#18202b').join(AC('aac','#18202b'))}</g>`:'';
- return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/>${back}${chairB}<rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}${chair}${wk}${aac}<circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${hair}${face(p.mood,cx,hy,r)}${top}${p.name?`<text x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g data-part="hair">${back}</g><g data-part="chair">${chairB}</g><g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}</g><g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g><g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/></g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}</g>${top}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
 function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split(':').map(y=>y.trim());let look={};if(parts.length>3&&/=/.test(parts[parts.length-1]))look=parseLook(parts.pop());const [role='student',mood='calm',...n]=parts;return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':'),look}})}
 
 
@@ -809,7 +833,7 @@ function opts(v,none){return `<option value="">${esc(none)}</option>`+cur().scen
 const sel=(attr,list,v)=>`<select ${attr}>${list.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
 function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  let h=`<div class="edTop"><h2>${esc(tName(t))}: ${esc(s.id)}</h2><button class="btn sm" data-act="up" ${S===0?'disabled':''} aria-label="Move scene up">↑</button><button class="btn sm" data-act="down" ${S===last?'disabled':''} aria-label="Move scene down">↓</button><button class="btn sm" data-act="dup">Duplicate</button><button class="x" data-act="del" aria-label="Delete scene">🗑</button></div>
- <div class="stage" id="pv"></div><div class="cap" id="pvCap"></div>
+ ${drawn(t)?'<p class="pvhint"><b>Edit the picture directly.</b> Tap a person’s hair, face, shirt, glasses or name, tap any object, or tap the background. Drag objects to move them. Tap the speech bubble or caption to type.</p>':''}<div class="stage" id="pv"></div><div class="cap" id="pvCap"></div>
  <div class="fg"><label class="f">Scene name <small>(short, no spaces)</small><input type="text" data-f="id"></label><label class="f">What kind of scene?${sel('data-f="type"',TYPES,t)}</label>`;
  if(drawn(t))h+=`<label class="f">Setting${sel('data-f="setting"',Object.keys(SET).map(k=>[k,cap1(k)]),s.setting||'classroom')}</label>`;
  if(t==='video')h+=`<label class="f wide">YouTube link<input type="text" data-f="video" placeholder="https://www.youtube.com/watch?v=…"></label><label class="f">Start at (seconds)<input type="number" min="0" data-f="start"></label><label class="f">Stop at (seconds, optional)<input type="number" min="0" data-f="end"></label>`;
@@ -836,7 +860,7 @@ function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  $('ed').querySelectorAll('input[data-p]').forEach(el=>el.value=ps[+el.dataset.p].name||'');
  if(t==='explore'){const H=hotOf(s);$('ed').querySelector('[data-hg]').value=H.goal||1;$('ed').querySelectorAll('[data-h]').forEach(el=>{if(el.tagName!=='SELECT')el.value=(H.items[el.dataset.h][+el.dataset.ha]||{})[el.dataset.hf]??''})}
  paintPv()}
-function paintPv(){const s=playable({scenes:[sc()]}).scenes[0];paintStage($('pv'),s);$('pvCap').textContent=s.caption||'(caption shows here)'}
+function paintPv(){const s=playable({scenes:[sc()]}).scenes[0];paintStage($('pv'),s);$('pvCap').textContent=s.caption||'(caption shows here)';if(drawn(s.type))editInPlace();markSel()}
 function changed(list){saveD();if(list)drawList();else drawChecks()}
 function rename(el){const s=sc(),old=s.id;let v=el.value.trim().replace(/[\s,]+/g,'-');if(!v||v===old){el.value=old;return}
  s.id='';v=freeId(v);s.id=v;cur().scenes.forEach(x=>{if(x.next===old)x.next=v;if(x.timeout_next===old)x.timeout_next=v;x.choices.forEach(c=>{if(c.next===old)c.next=v})});changed(1);drawEd()}
@@ -859,9 +883,11 @@ $('ed').addEventListener('pointerdown',e=>{const g=e.target.closest('#pv [data-p
  drag={g,svg,i,pr,dx:pr[i].x-pt.x,dy:pr[i].y-pt.y,moved:false};svg.setPointerCapture(e.pointerId);e.preventDefault()});
 $('ed').addEventListener('pointermove',e=>{if(!drag)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.svg.getScreenCTM().inverse()),p=drag.pr[drag.i];
  drag.moved=true;p.x=Math.max(0,Math.min(800,pt.x+drag.dx));p.y=Math.max(40,Math.min(470,pt.y+drag.dy));drag.g.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.s})`)});
-const endDrag=()=>{if(!drag)return;const d0=drag;drag=null;if(d0.moved){sc().props=serProps(d0.pr);saveD()}else jumpHot('r'+d0.i)};
+let skipClick=0;const endDrag=e=>{if(!drag)return;const d0=drag;drag=null;skipClick=Date.now();if(e.type==='pointercancel'){if(d0.moved){sc().props=serProps(d0.pr);saveD()}return}if(d0.moved){sc().props=serProps(d0.pr);saveD();if(POP&&POP.t==='prop'&&POP.i===d0.i)markSel()}else openPop({t:'prop',i:d0.i},e.clientX,e.clientY)};
 function jumpHot(k){if(sc().type!=='explore')return;hotFocus=k;drawEd();const el=$('ht-'+k);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
-$('ed').addEventListener('click',e=>{const g=e.target.closest('#pv [data-person]');if(g)jumpHot('p'+g.dataset.person)});
+$('ed').addEventListener('click',e=>{const pv=e.target.closest('#pv');if(!pv||Date.now()-skipClick<500||e.target.closest('.bubble')||e.target.closest('[data-pi]'))return;const s=sc();if(!drawn(s.type))return;
+ const g=e.target.closest('[data-person]');if(g){const part=(e.target.closest('[data-part]')||{dataset:{}}).dataset.part||'shirt';openPop({t:'person',i:+g.dataset.person,tab:PART_TAB[part]||'shirt',focus:part==='name'?'name':part},e.clientX,e.clientY);return}
+ if(e.target.closest('svg'))openPop({t:'scene'},e.clientX,e.clientY)});
 $('ed').addEventListener('pointerup',endDrag);$('ed').addEventListener('pointercancel',endDrag);
 $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=cur(),s=sc(),a=b.dataset.act,i=+b.dataset.i;
  if(a==='up'||a==='down'){const j=a==='up'?S-1:S+1;if(j<0||j>=d.scenes.length)return;[d.scenes[S],d.scenes[j]]=[d.scenes[j],d.scenes[S]];S=j}
@@ -886,7 +912,7 @@ $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!
  else if(a==='cadd')s.choices.push(C('','','',0));
  else if(a==='cdel')s.choices.splice(i,1);
  changed(1);drawEd();if(a==='prAdd')$('pv').scrollIntoView({behavior:'smooth',block:'center'})});
-$('sList').onclick=e=>{const b=e.target.closest('.sItem');if(!b)return;S=+b.dataset.i;drawList();drawEd();if(innerWidth<820)$('ed').scrollIntoView({behavior:'smooth'})};
+$('sList').onclick=e=>{const b=e.target.closest('.sItem');if(!b)return;closePop();S=+b.dataset.i;drawList();drawEd();if(innerWidth<820)$('ed').scrollIntoView({behavior:'smooth'})};
 $('sAdd').onclick=()=>{const d=cur(),n=d.scenes.filter(s=>s.type!=='end').length,at=d.scenes.findIndex(s=>s.type==='end');const s=blankScene(freeId('s'+(n+1)));
  const prev=d.scenes[S];if(prev&&prev.type!=='end')s.characters=prev.characters,s.setting=prev.setting;
  if(at<0){d.scenes.push(s);S=d.scenes.length-1}else{d.scenes.splice(at,0,s);S=at}changed(1);drawEd()};
@@ -894,17 +920,17 @@ $('eAdd').onclick=()=>{const d=cur();d.scenes.push(blankScene(freeId('ending'),'
 $('bTitle').oninput=()=>{cur().title=$('bTitle').value;saveD();$('dPick').options[D].text=cur().title||'Untitled'};
 $('bBlurb').oninput=()=>{cur().blurb=$('bBlurb').value;saveD()};
 $('bEp').oninput=()=>{cur().episode=$('bEp').value;saveD()};
-$('dPick').onchange=()=>{D=+$('dPick').value;S=0;drawB()};
+$('dPick').onchange=()=>{closePop();D=+$('dPick').value;S=0;drawB()};
 $('dNew').onclick=()=>{drafts.push(newDraft());D=drafts.length-1;S=0;saveD();drawB();$('bTitle').select()};
 $('fromPick').onchange=()=>{const c=courses[+$('fromPick').value];if(!c)return;
  drafts.push({title:c.title+' (copy)',blurb:c.blurb||'',episode:c.episode||'',scenes:c.scenes.map(s=>({...blankScene(s.id,s.type),...JSON.parse(JSON.stringify(s)),characters:s.characters||'',choices:(s.choices||[]).map(CG)}))});
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent=`Copied “${c.title}”. Edit away. The original isn’t changed.`};
 $('dDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.armed;b.textContent='Delete scenario'},3000);return}
  delete b.dataset.armed;b.textContent='Delete scenario';drafts.splice(D,1);if(!drafts.length)drafts.push(newDraft());D=Math.max(0,D-1);S=0;saveD();drawB()};
-function playDraft(here){const d=cur();saveD();rebuild();pick=SAMPLES.length+D;$('bMsg').textContent='';start(true,here?sc().id:'')}
+function playDraft(here){closePop();const d=cur();saveD();rebuild();pick=SAMPLES.length+D;$('bMsg').textContent='';start(true,here?sc().id:'')}
 $('bPlay').onclick=()=>playDraft(false);
 $('bPlayHere').onclick=()=>playDraft(true);
-$('bBack').onclick=()=>{rebuild();show('start');window.scrollTo(0,0)};
+$('bBack').onclick=()=>{closePop();rebuild();show('start');window.scrollTo(0,0)};
 $('toBuild').onclick=openBuilder;
 const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes','props','hotspots','episode','rewind','cameo','a_gag','b_gag','c_gag','d_gag'];
 const HEAD=COLS.map(k=>k.replace(/_/g,' ').replace(/\bid\b/,'ID').replace(/\burl\b/,'URL').replace(/^./,c=>c.toUpperCase()));
@@ -920,6 +946,92 @@ $('bOpenBtn').onclick=()=>$('bOpen').click();
 $('bOpen').onchange=async()=>{const f=$('bOpen').files[0];if(!f)return;try{const j=JSON.parse(await f.text());const list=(Array.isArray(j)?j:[j]).filter(x=>x&&Array.isArray(x.scenes)&&x.scenes.length);if(!list.length)throw 0;
  list.forEach(x=>drafts.push({title:x.title||'Opened scenario',blurb:x.blurb||'',episode:x.episode||'',scenes:x.scenes.map(s=>({...blankScene(s.id||'s1',s.type||'illustrated'),...s,choices:(s.choices||[]).map(CG)}))}));
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent='Backup opened.'}catch(e){$('bMsg').textContent='That file isn’t a Behavior Sim backup.'}$('bOpen').value=''};
+
+/* ---------- Builder: tap anything in the picture to edit it (floating menu you can drag, shrink or close) ---------- */
+const PARTS=[['face','Face & feeling'],['hair','Hair'],['shirt','Clothes & size'],['extras','Extras'],['name','Name & role']];
+const PART_TAB={face:'face',hair:'hair',shirt:'shirt',name:'name',glasses:'extras',hat:'extras',phones:'extras',bow:'extras',chair:'extras',aac:'extras',walker:'extras'};
+let POP=null;// {t:'person'|'prop'|'scene', i, tab, focus, x, y, min}
+function setLook(i,k,v){const d=cur(),s=sc(),ps=people(s),p=ps[i];if(!p)return;const L={...(p.look||{})};
+ if(v==='tog')L[k]=+L[k]?0:1;else if(v===''||v==null)delete L[k];else L[k]=(k==='skin'||k==='hair')?+v:v;
+ p.look=L;s.characters=serP(ps);const nm=(p.name||'').trim().toLowerCase();
+ if(nm)d.scenes.forEach(x=>{if(x===s)return;const xs=people(x);let hit=false;xs.forEach(q=>{if((q.name||'').trim().toLowerCase()===nm){q.look={...L};hit=true}});if(hit)x.characters=serP(xs)})}
+function swapHot(s,a,b){const H=hotOf(s),out={};Object.entries(H.items).forEach(([k,v])=>{let n=k;if(k==='p'+a)n='p'+b;else if(k==='p'+b)n='p'+a;out[n]=v});
+ Object.values(out).flat().forEach(x=>{const m=String(x.mood||'').match(/^p(\d+)=(\w+)$/);if(m){const n=+m[1];x.mood=`p${n===a?b:n===b?a:n}=${m[2]}`}});H.items=out}
+const pSw=(act,list,cur,val=(c,j)=>j)=>list.map((c,j)=>`<button type="button" class="sw" style="background:${c}" data-pa="${act}" data-v="${val(c,j)}" aria-label="Color ${j+1}" aria-pressed="${String(cur)===String(val(c,j))}"></button>`).join('');
+const pChip=(act,v,l,on)=>`<button type="button" class="chip" data-pa="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
+function popBody(){const s=sc(),P=POP;
+ if(P.t==='person'){const ps=people(s),p=ps[P.i];if(!p)return null;const L=p.look||{},who=p.name||cap1(p.role),tab=P.tab||'shirt';
+  let b=`<div class="ptabs">${PARTS.map(([k,l])=>`<button type="button" class="chip" data-pa="tab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div><div class="psec">`;
+  if(tab==='face')b+=`<h5>Feeling</h5><div class="pgr">${MOODS.map(m=>pChip('mood',m,cap1(m),p.mood===m)).join('')}</div><h5>Skin</h5><div class="pgr">${pSw('skin',SKIN,L.skin)}${pChip('skin','','Auto',L.skin==null||L.skin==='')}</div>`;
+  if(tab==='hair')b+=`<h5>Hair color</h5><div class="pgr">${pSw('hair',HAIR,L.hair)}${pChip('hair','','Auto',L.hair==null||L.hair==='')}</div><h5>Hair style</h5><div class="pgr">${STYLES.map(([v,l])=>pChip('style',v,l,(L.style||'short')===v)).join('')}</div>`;
+  if(tab==='shirt')b+=`<h5>Shirt color</h5><div class="pgr">${pSw('shirt',SHIRT,L.shirt,c=>c)}${pChip('shirt','','Auto',!L.shirt)}</div><h5>Size</h5><div class="pgr">${[['','Auto'],['child','Kid'],['adult','Grown-up']].map(([v,l])=>pChip('size',v,l,(L.size||'')===v)).join('')}</div>`;
+  if(tab==='extras')b+=`<h5>Tap to add or remove</h5><div class="pgr">${EXTRAS.map(([k,l])=>pChip('extra',k,l,!!+L[k])).join('')}</div>${EXTRAS.filter(([k])=>+L[k]).map(([k,l])=>`<h5${P.focus===k?' class="hl"':''}>${l} color</h5><div class="pgr">${pSw(k+'C',ACC,L[k+'C'],c=>c)}${pChip(k+'C','','Auto',!L[k+'C'])}</div>`).join('')}`;
+  if(tab==='name')b+=`<label class="f">Name<input type="text" id="popName" value="${esc(p.name||'')}" placeholder="Name"></label><h5>Who are they?</h5><div class="pgr">${ROLES.map(r=>pChip('role',r,r==='bcba'?'BCBA':cap1(r),p.role===r)).join('')}</div><div class="pgr" style="margin-top:10px"><button type="button" class="btn sm" data-pa="mv" data-v="-1" ${P.i===0?'disabled':''}>Move left</button><button type="button" class="btn sm" data-pa="mv" data-v="1" ${P.i===ps.length-1?'disabled':''}>Move right</button><button type="button" class="btn sm" data-pa="pdel">Remove ${esc(who)}</button></div>`;
+  b+='</div>';if(s.type==='explore')b+=`<button type="button" class="btn sm wide" data-pa="moves">What learners can do with ${esc(who)}</button>`;
+  if(p.name&&tab!=='name')b+=`<p class="small" style="margin:8px 0 0">Look changes apply to ${esc(p.name)} in every scene.</p>`;
+  return [who,b]}
+ if(P.t==='prop'){const pr=parseProps(s.props),q=pr[P.i];if(!q)return null;const D=PROPS[q.id];
+  let b=`<div class="psec"><h5>Size</h5><div class="pgr">${[['.7','Small'],['1','Medium'],['1.4','Large'],['1.9','Extra large']].map(([v,l])=>pChip('psize',v,l,+v===q.s)).join('')}</div><h5>Layer</h5><div class="pgr">${pChip('player','f','In front of people',q.l==='f')}${pChip('player','b','Behind people',q.l==='b')}</div>${D.c?`<h5>Color</h5><div class="pgr">${pSw('pcolor',ACC,q.c,c=>c)}${pChip('pcolor','','Auto',!q.c)}</div>`:''}<div class="pgr" style="margin-top:10px"><button type="button" class="btn sm" data-pa="pdup">Duplicate</button><button type="button" class="btn sm" data-pa="prm">Remove</button></div></div>`;
+  if(s.type==='explore')b+=`<button type="button" class="btn sm wide" data-pa="moves">What learners can do with it</button>`;
+  return [D.n,b+'<p class="small" style="margin:8px 0 0">Drag it in the picture to move it.</p>']}
+ const groups=[...new Set(Object.values(PROPS).map(D=>D.g))],ps=people(s);
+ return ['The scene',`<div class="psec"><h5>Setting</h5><div class="pgr">${Object.keys(SET).map(k=>pChip('set',k,cap1(k),(s.setting||'classroom')===k)).join('')}</div>
+  <h5>People</h5><div class="pgr">${ps.length<4?`${pChip('padd','','+ Person',false)}${Object.entries(CAST).map(([k,c])=>pChip('pcast',k,'+ '+c.n,false)).join('')}`:'<span class="small">4 people is the most that fits.</span>'}</div>
+  ${!s.speech&&ps.length?`<h5>Speech bubble</h5><div class="pgr">${pChip('bub','','+ Add a speech bubble',false)}</div>`:''}
+  <h5>Add a thing</h5>${groups.map(g=>`<div class="small" style="margin:6px 0 4px">${g}</div><div class="pgr pthings">${Object.entries(PROPS).filter(([,D])=>D.g===g).map(([id,D])=>`<button type="button" class="pbtn" data-pa="padd2" data-v="${id}" title="${esc(D.n)}">${propThumb(id)}<span>${esc(D.n)}</span></button>`).join('')}</div>`).join('')}</div>`]}
+function popRender(){let el=$('pop');if(!POP||!$('pv')){if(el)el.remove();markSel();return}const r=popBody();if(!r){closePop();return}
+ if(!el){el=document.createElement('div');el.id='pop';el.className='pop';el.setAttribute('role','dialog');document.body.appendChild(el)}
+ el.setAttribute('aria-label','Edit '+r[0]);el.classList.toggle('min',!!POP.min);
+ el.innerHTML=`<div class="poph" title="Drag to move this box"><span class="grip" aria-hidden="true"></span><b>${esc(r[0])}</b><button type="button" class="x sm2" data-pa="min" aria-label="${POP.min?'Expand':'Shrink'}">${POP.min?'+':'–'}</button><button type="button" class="x sm2" data-pa="close" aria-label="Close">×</button></div><div class="popb">${r[1]}</div>`;
+ const w=Math.min(360,innerWidth-16);el.style.width=w+'px';const hgt=el.offsetHeight;
+ el.style.left=Math.max(8,Math.min(innerWidth-w-8,POP.x))+'px';el.style.top=Math.max(8,Math.min(innerHeight-Math.min(hgt,innerHeight*.75)-8,POP.y))+'px';
+ const nm=$('popName');if(nm){nm.oninput=()=>{const s=sc(),ps=people(s);ps[POP.i].name=nm.value;s.characters=serP(ps);saveD();paintPv();markSel()};nm.onchange=()=>{changed(1);drawEd();popRender()};if(POP.focus==='name'){nm.focus();nm.select();POP.focus=''}}
+ markSel()}
+function markSel(){const pv=$('pv');if(!pv)return;pv.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(!POP)return;const g=pv.querySelector(POP.t==='person'?`[data-person="${POP.i}"]`:POP.t==='prop'?`[data-pi="${POP.i}"]`:'svg');if(g&&POP.t!=='scene')g.classList.add('sel')}
+function openPop(o,cx,cy){const keep=$('pop')&&POP?{x:POP.x,y:POP.y,moved:POP.moved,min:false}:null;POP={...o,x:cx+16,y:cy-40};if(keep&&keep.moved){POP.x=keep.x;POP.y=keep.y;POP.moved=true}popRender()}
+function closePop(){POP=null;const el=$('pop');if(el)el.remove();markSel()}
+function popAct(a,v){const s=sc(),P=POP;let redraw=true;
+ if(a==='close'){closePop();return}
+ if(a==='min'){P.min=!P.min;popRender();return}
+ if(a==='tab'){P.tab=v;P.focus='';popRender();return}
+ if(a==='moves'){const k=(P.t==='person'?'p':'r')+P.i,H=hotOf(s);if(!(H.items[k]&&H.items[k].length))H.items[k]=[blankAct()];closePop();changed(1);jumpHot(k);return}
+ if(P.t==='person'){const ps=people(s),p=ps[P.i];
+  if(a==='mood'){p.mood=v;s.characters=serP(ps)}
+  else if(a==='role'){p.role=v;s.characters=serP(ps)}
+  else if(a==='extra'){setLook(P.i,v,'tog');P.focus=v}
+  else if(['skin','hair','style','shirt','size'].includes(a)||/C$/.test(a))setLook(P.i,a,v);
+  else if(a==='mv'){const j=P.i+(+v);if(j<0||j>=ps.length)return;[ps[P.i],ps[j]]=[ps[j],ps[P.i]];s.characters=serP(ps);swapHot(s,P.i,j);P.i=j}
+  else if(a==='pdel'){ps.splice(P.i,1);s.characters=serP(ps);lookOpen.clear();remapHot(s,'p',P.i);POP=null}}
+ else if(P.t==='prop'){const pr=parseProps(s.props),q=pr[P.i];
+  if(a==='psize')q.s=+v;else if(a==='player')q.l=v;else if(a==='pcolor')q.c=v;
+  else if(a==='pdup'){pr.push({...q,x:Math.min(780,q.x+50)});P.i=pr.length-1}
+  else if(a==='prm'){pr.splice(P.i,1);remapHot(s,'r',P.i);POP=null}
+  s.props=serProps(pr)}
+ else{const ps=people(s);
+  if(a==='set')s.setting=v;
+  else if(a==='padd'){ps.push({role:'student',mood:'calm',name:''});s.characters=serP(ps);Object.assign(P,{t:'person',i:ps.length-1,tab:'name',focus:'name'})}
+  else if(a==='pcast'){const c=CAST[v];ps.push({role:c.role,mood:'calm',name:c.n,look:{...c.look}});s.characters=serP(ps);Object.assign(P,{t:'person',i:ps.length-1,tab:'face'})}
+  else if(a==='padd2'){const pr=parseProps(s.props),D=PROPS[v];pr.push({id:v,x:120+(pr.length*130)%560,y:D.y,s:1,l:D.l});s.props=serProps(pr);Object.assign(P,{t:'prop',i:pr.length-1})}
+  else if(a==='bub'){const n=ps.find(p=>p.role!=='you'&&p.name);s.speech=(n?n.name+': ':'')+'Type what they say';P.editBub=true;closePop()}}
+ changed(1);if(redraw)drawEd();popRender();
+ if(a==='bub'){const b=$('pv').querySelector('.bubble');if(b){b.focus();const r=document.createRange();r.selectNodeContents(b);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('#pop [data-pa]');if(b){e.preventDefault();popAct(b.dataset.pa,b.dataset.v??'')}});
+document.addEventListener('pointerdown',e=>{if(!POP)return;if(e.target.closest('#pop')||e.target.closest('#pv'))return;closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&POP&&!OVS.size){closePop()}});
+let pdrag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('#pop .poph');if(!h||e.target.closest('button'))return;const el=$('pop'),r=el.getBoundingClientRect();pdrag={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!pdrag||!POP)return;const el=$('pop');POP.x=Math.max(0,Math.min(innerWidth-60,e.clientX-pdrag.dx));POP.y=Math.max(0,Math.min(innerHeight-40,e.clientY-pdrag.dy));POP.moved=true;el.style.left=POP.x+'px';el.style.top=POP.y+'px'});
+document.addEventListener('pointerup',()=>{pdrag=null});
+addEventListener('resize',()=>{if(POP)popRender()});
+/* tap the speech bubble or caption in the preview to type right on it */
+function editInPlace(){const pv=$('pv'),s=sc();if(!pv)return;const b=pv.querySelector('.bubble');
+ if(b){b.contentEditable='true';b.spellcheck=true;b.title='Tap to type';const pre=(String(s.speech||'').match(/^([^:]{1,30}):\s*/)||[''])[0];
+  const ps=people(s),named=pre&&ps.some(p=>p.name.toLowerCase()===pre.replace(/:\s*$/,'').trim().toLowerCase());
+  b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.blur()}};
+  b.onblur=()=>{const v=b.textContent.trim();const nv=v?((named?pre:'')+v):'';if(nv!==s.speech){s.speech=nv;changed(0);drawEd();popRender()}}}
+ const c=$('pvCap');c.contentEditable='true';c.title='Tap to type';c.onfocus=()=>{if(!s.caption)c.textContent=''};
+ c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();c.blur()}};
+ c.onblur=()=>{const v=c.textContent.trim();if(v!==(s.caption||'')){s.caption=v;changed(1);drawEd();popRender()}else if(!v)c.textContent='(caption shows here)'}}
 
 /* ---------- Events ---------- */
 $('courses').onclick=e=>{const b=e.target.closest('.course');if(!b)return;pick=+b.dataset.i;drawCourses()};

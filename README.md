@@ -9,6 +9,10 @@ Scenes are written in a Google Sheet (tab named **Scenes**, shared as "Anyone wi
 
 Click **Build or edit a scenario** on the start page to write scenes visually: pick a setting, people and feelings, write choices with points, feedback and where each choice goes, and play-test right away. Drafts save in your browser. When a scenario is ready, use **Copy rows for Google Sheet** and paste into the Scenes tab to share it.
 
+## Edit the picture directly
+
+In the builder, tap anything in the scene picture to change it. Tap a person's hair, face, shirt, glasses, wheelchair or name and a menu for that part pops up (Face & feeling, Hair, Clothes & size, Extras, Name & role). Tap an object for size, layer, color, duplicate or remove. Tap the background to change the setting or add people and things. Tap the speech bubble or caption to type right on it. The menu box can be dragged by its top bar, shrunk with the minus button, or closed by tapping outside it. Changes save as you go.
+
 ## Sitcom mode
 
 Sitcom mode (on by default, toggle on the start page or during a scenario) plays each scenario like a TV episode:
