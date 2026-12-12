@@ -60,6 +60,7 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
 <section id="start" class="wrap">
   <h1>Pick a scenario to practice</h1>
   <p class="lede">Watch each scene, decide what you would do, and see what happens next. Some moments are timed, just like in real life.</p>
+  <div class="fxbar" aria-label="Show settings"></div>
   <div class="courses" id="courses"></div>
   <div class="row">
     <label class="f">Your name (for the certificate)<input type="text" id="who" autocomplete="name" placeholder="First and last name"></label>
@@ -115,8 +116,9 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
   <div class="cap" id="cap"></div>
   <div class="ask"><h2 id="prompt"></h2><div class="clock hide" id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="94.25" stroke-linecap="round"/></svg><b id="secs"></b></div></div>
   <p class="note hide" id="note"></p>
+  <div id="cameo"></div>
   <div id="area"></div>
-  <div class="under"><button class="btn" id="quit">Exit scenario</button></div>
+  <div class="under"><button class="btn" id="quit">Exit scenario</button><div class="fxbar" aria-label="Show settings"></div></div>
 </section>
 
 <style>
@@ -135,12 +137,13 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
 </style>
 <section id="end" class="wrap hide">
   <div class="result">
-    <div><h1 id="endTitle">Scenario complete</h1><div class="big" id="pct"></div><p id="pts" class="small"></p><p id="debrief"></p>
-      <div class="under"><button class="btn go" id="again">Try again</button><button class="btn" id="home">All scenarios</button><button class="btn" id="print">Print certificate</button></div>
+    <div><h1 id="endTitle">Scenario complete</h1><div class="big" id="pct"></div><p id="pts" class="small"></p><p id="debrief"></p><div id="sitRate"></div>
+      <div class="under"><button class="btn go" id="again">Try again</button><button class="btn" id="home">All scenarios</button><button class="btn" id="print">Print certificate</button><button class="btn hide" id="credBtn">Roll credits</button></div>
       <p class="small" id="printMsg" role="status"></p></div>
     <div><h3 style="margin-bottom:12px">Your decisions</h3><ul class="review" id="review"></ul></div>
   </div>
   <div class="cert" id="cert"></div>
+  <div id="sitAfter"></div>
 </section>
 
 <style>
@@ -153,7 +156,7 @@ textarea{resize:vertical;line-height:1.4}
 .f input,.f select,.f textarea{font-weight:400}
 .f small{font-weight:400;color:var(--mute)}
 .btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
-.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin:18px 0 0}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.1fr);gap:12px;margin:18px 0 0}
 .bgrid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}
 .side h3{margin-bottom:8px}
 .slist{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
@@ -213,6 +216,98 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 #bMsg textarea{margin-top:8px;font-size:13px;height:90px}
 @media(max-width:820px){.bbar{position:static}.bgrid,.meta{grid-template-columns:1fr}.prow{grid-template-columns:1fr 1fr 44px 44px}.prow input{grid-column:1/-1;order:5}.lk>span{flex-basis:100%}}
 </style>
+
+<style>
+/* ---------- Sitcom mode ---------- */
+.fxbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.under .fxbar{margin:0 0 0 auto}
+.quip{font:600 clamp(18px,2.4vw,22px)/1.25 Fredoka,sans-serif;color:var(--ink)!important;margin:12px 0 4px!important}
+.narr{font-style:italic;color:var(--mute)!important;border-left:4px solid var(--line);padding-left:12px}
+.memo{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin:10px 0 14px;background:var(--bg)}
+.memo p{margin:6px 0!important}
+.memoh{font:600 15px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.cameo{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--sky);margin:10px 0 14px;color:var(--ink);animation:slideIn .4s ease-out}
+.cameo p{margin:4px 0 0!important;color:var(--ink)}
+.cameo small{color:var(--mute);font-size:13px}
+.cameo .mug{display:block;margin-top:4px}
+.cav{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.cav svg{width:100%;height:100%}
+@keyframes slideIn{from{transform:translateX(24px);opacity:0}}
+.rwb{display:inline-flex;align-items:center;gap:8px;margin:0 8px 12px 0}
+.rwb svg,.gk svg{width:22px;height:16px;flex:none}
+/* running bits on the stage */
+.pet{position:absolute;right:1.2%;top:2.5%;width:7.5%;max-width:70px;pointer-events:none}
+.pet svg{width:100%;display:block;overflow:visible}
+.pet .fish{transform-origin:40px 42px;transform-box:view-box;animation:swim 3.2s ease-in-out infinite}
+@keyframes swim{50%{transform:translateX(-7px)}}
+.pet.r-good .fish{animation:flip .9s ease-out}
+@keyframes flip{40%{transform:translateY(-26px) rotate(-180deg)}80%{transform:translateY(0) rotate(-360deg)}}
+.pet.r-mid .fish{animation:wob .9s ease-in-out}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.pet.r-bad .fish{animation:dizzy 1.2s ease-in-out}
+@keyframes dizzy{30%{transform:rotate(200deg) scale(.9)}100%{transform:rotate(360deg)}}
+.firesign{position:absolute;left:1.5%;bottom:3%;pointer-events:none;background:#fff;color:#18202b;border:3px solid #18202b;border-radius:8px;padding:4px 8px;text-align:center;line-height:1.05;box-shadow:0 2px 0 #18202b;max-width:24%}
+.firesign small{display:block;font:700 clamp(8px,1.2vw,11px)/1.1 "Atkinson Hyperlegible",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.firesign b{display:block;font:600 clamp(18px,3.2vw,30px) Fredoka,sans-serif;color:#d93d31;font-variant-numeric:tabular-nums}
+.firesign.reset{animation:shake .6s}
+@keyframes shake{20%,60%{transform:rotate(-6deg)}40%,80%{transform:rotate(6deg)}}
+.egg{position:absolute;width:clamp(26px,4.4%,40px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;opacity:.62;transition:opacity .2s,transform .2s}
+.egg:hover,.egg:focus-visible{opacity:1;transform:scale(1.15)}
+.egg:focus-visible{outline:3px solid #ffd24a;border-radius:6px}
+.egg.found{opacity:1}
+.egg svg{width:100%;height:100%;display:block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:#18202b;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.3);animation:toast 4.6s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,12px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* full-screen sitcom moments */
+.gag{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,12,16,.86);cursor:pointer;animation:gIn .25s ease-out;outline:none}
+.gag.out{animation:gOut .25s ease-in forwards}
+@keyframes gIn{from{opacity:0}}@keyframes gOut{to{opacity:0}}
+.gcard{max-width:640px;width:100%;border-radius:20px;padding:clamp(22px,4vw,40px);text-align:center;background:#ffd24a;color:#18202b;box-shadow:0 10px 40px rgba(0,0,0,.4);animation:cardIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cardIn{from{transform:scale(.8) rotate(-3deg);opacity:0}}
+.gcard p{font:600 clamp(19px,2.8vw,26px)/1.3 Fredoka,sans-serif;margin:12px 0}
+.gcard p.small{font:400 15px/1.4 "Atkinson Hyperlegible",sans-serif;color:#3d4a5c}
+.gcard small{color:#3d4a5c;font-size:13px}
+.gk{display:inline-flex;align-items:center;gap:8px;font:600 clamp(26px,5vw,44px) Fredoka,sans-serif;letter-spacing:.02em}
+.g-daydream .gcard{background:#f3e4c7;filter:sepia(.35);box-shadow:0 0 0 10px rgba(255,255,255,.25),0 0 60px 20px rgba(255,240,210,.5);border-radius:46% 54% 50% 50%/22% 22% 26% 26%}
+.g-daydream .gk{font-style:italic}
+.g-rewind .gcard{background:#1b2a4a;color:#eef1f5;position:relative;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
+.g-rewind .gcard::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px);pointer-events:none;animation:vhs .3s steps(3) infinite}
+@keyframes vhs{50%{transform:translateY(3px)}}
+.g-rewind .gcard p.small,.g-rewind .gcard small{color:#a3adba}
+.g-rewind .gk{color:#7fc4ea}
+.frz{width:min(92vw,880px);position:relative;animation:cardIn .2s ease-out}
+.frz .stage{width:100%;filter:grayscale(.85) contrast(1.15);transform:rotate(-1.5deg);border:8px solid #fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.frzt{position:absolute;left:4%;right:4%;bottom:-8%;background:#18202b;color:#fff;border-radius:14px;padding:12px 18px;text-align:left;border:3px solid #fff}
+.frzt .gk{font-size:clamp(20px,3vw,28px);color:#ffd24a}
+.frzt p{margin:4px 0 0;font:600 clamp(16px,2.2vw,21px)/1.3 Fredoka,sans-serif}
+.g-title{background:#18202b}
+.tc{text-align:center;color:#fff;max-width:760px;animation:cardIn .5s cubic-bezier(.2,1.4,.4,1)}
+.tcl{font:600 clamp(18px,3vw,26px) Fredoka,sans-serif;color:#ff6b5e;letter-spacing:.12em;text-transform:uppercase}
+.tcs{font-weight:700;color:#a3adba;margin:10px 0 6px;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.tc h2{font-size:clamp(34px,7vw,68px);line-height:1.05}
+.tcp{margin:22px auto 0;max-width:56ch;color:#dfe5ec;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px}
+.tc small{display:block;margin-top:22px;color:#a3adba}
+.g-credits{background:#000;align-items:stretch;padding:0}
+.cred{position:relative;overflow:hidden;width:100%;height:100%}
+.roll{position:absolute;left:0;right:0;top:100%;text-align:center;color:#fff;padding:0 16px;animation:roll 24s linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+.roll h2{font-size:clamp(36px,6vw,60px);color:#ff6b5e;margin-bottom:40px}
+.cs{margin:0 0 34px;display:grid;gap:6px}
+.cs small{text-transform:uppercase;letter-spacing:.12em;color:#a3adba;font-size:13px}
+.cs b{font:600 clamp(18px,2.6vw,24px) Fredoka,sans-serif;font-weight:600}
+@media (prefers-reduced-motion:reduce){.cred{overflow:auto}.roll{position:static;padding:40px 16px}}
+/* end screen */
+.rating{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--card)}
+.rating p{margin:6px 0}
+.stars{display:flex;gap:4px}.stars svg{width:28px;height:28px}
+.bloop{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.bloop li{padding:12px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line)}
+.bloop p{margin:6px 0}
+.clap{display:inline-block;font:600 14px Fredoka,sans-serif;color:#fff;background:#18202b;padding:2px 10px 2px 30px;border-radius:6px;position:relative;overflow:hidden}.clap::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:repeating-linear-gradient(135deg,#18202b 0 5px,#fff 5px 10px)}
+#sitAfter{margin:32px 0 48px}#sitAfter h3{margin-bottom:4px}
+.castq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;font-weight:700}
+@media print{#sitAfter,#sitRate{display:none}}
+</style>
 <section id="build" class="wrap hide">
   <div class="bhead">
     <h1>Scenario builder</h1>
@@ -226,6 +321,7 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
   <div class="meta">
     <label class="f">Scenario title<input type="text" id="bTitle"></label>
     <label class="f">Short description (shows on the scenario card)<input type="text" id="bBlurb"></label>
+    <label class="f">Episode title <small>(sitcom title card)</small><input type="text" id="bEp" placeholder="The Break Card Strikes Back"></label>
   </div>
   <div class="bgrid">
     <aside class="side">
@@ -258,7 +354,7 @@ const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},
 const C=(text,next,fb,pts)=>({text,next,fb,pts});
 
 /* ---------- Sample course (replace or add your own in the Google Sheet) ---------- */
-const DEMO={title:'Escape-maintained work refusal',sample:true,blurb:'Math block with Jordan: prompt the replacement behavior, honor breaks, use First-Then.',scenes:[
+const DEMO={title:'Escape-maintained work refusal',episode:'The Break Card Strikes Back',sample:true,blurb:'Math block with Jordan: prompt the replacement behavior, honor breaks, use First-Then.',scenes:[
 {id:'intro',type:'illustrated',setting:'classroom',characters:'student:calm:Jordan, teacher:calm:You',caption:"10:15, math block. Jordan's BIP says his work refusal is mostly escape-maintained. His replacement behavior is handing staff his break card. The plan: prompt the card early, honor breaks, use First-Then to get back to work.",prompt:'Ready? Watch for the first sign of escape.',next:'s1',choices:[]},
 {id:'s1',type:'illustrated',setting:'classroom',characters:'student:upset:Jordan, teacher:calm:You',speech:"Jordan: This is stupid. I'm not doing it.",caption:'Jordan shoves his worksheet to the edge of the desk.',prompt:'What do you do first?',timer:15,choices:[
  C('Point to his break card and calmly say, “You can ask for a break.”','s2','You prompted the replacement behavior at the first sign of escape. He gets the same outcome, a break, through an appropriate request, which is how the replacement behavior gets stronger.',10),
@@ -283,21 +379,31 @@ const DEMO={title:'Escape-maintained work refusal',sample:true,blurb:'Math block
 {id:'debrief',type:'end',caption:'What the BIP is doing here: prompt the replacement behavior early, honor it every time, keep breaks short with a clear end, and pay off First-Then right away.'}
 ]};
 
-const DEMO2={title:'Too loud: in-the-moment supports',sample:true,blurb:'Interactive: Sam is overwhelmed during a loud group. Tap people and things to help. More than one move works.',scenes:[
+const DEMO2={title:'Too loud: in-the-moment supports',episode:'Turn It Down, Turn It Around',sample:true,blurb:'Interactive: Sam is overwhelmed during a loud group. Tap people and things to help. More than one move works.',scenes:[
 {id:'loud',type:'explore',setting:'classroom',characters:'student:upset:Sam:skin=1;style=curly;chair=1;aac=1, you:calm:You, peer:calm:Ava:style=ponytail;hair=5;bow=1',props:'firstthen:110:250:.9:b, breakcard:690:420:1:f, headphones:330:425:1:f, timer:760:425:.9:f',speech:'Sam: (covers his ears and rocks)',caption:'Group music time is loud. Sam covers his ears and starts rocking in his wheelchair.',prompt:'Help Sam get regulated. Tap people and things in the room.',next:'debrief2',choices:[],hot:{"goal": 3, "items": {"p0": [{"label": "Model “break” on Sam’s AAC device, without asking him to press it", "pts": 10, "fb": "Aided language modeling shows Sam how to ask for what he needs right now, and it adds no demand while he is overwhelmed.", "mood": "p0=worried", "next": ""}, {"label": "Tell Sam, “Use your words and tell me what’s wrong.”", "pts": 0, "fb": "For Sam, the AAC device is his words. A spoken demand during overload usually adds pressure; model on the device instead.", "mood": "p0=angry", "next": ""}], "p1": [{"label": "Lower your voice and turn the group volume down: “Whisper voices, everyone.”", "pts": 10, "fb": "Changing the environment is often the fastest way to reduce sensory load for everyone, not just Sam.", "mood": "p0=worried", "next": ""}], "p2": [{"label": "Quietly ask Ava to give Sam a little space", "pts": 5, "fb": "Reducing crowding can help, as long as it is done without drawing attention to Sam.", "mood": "", "next": ""}, {"label": "Ask Ava to cheer Sam up", "pts": 0, "fb": "Well meant, but more social input and attention can add to the overload. Give him space first.", "mood": "p0=angry", "next": ""}], "r0": [{"label": "Show First / Then: “First 2 more minutes, then break.”", "pts": 5, "fb": "First/Then helps when Sam is still regulated enough to wait. While he is this overwhelmed, offer the break first and use First/Then on the way back.", "mood": "", "next": ""}], "r1": [{"label": "Hold up the break card and point to the calm corner", "pts": 10, "fb": "Offering the break card honors his request before it escalates. The break is a support, not a consequence.", "mood": "p0=calm", "next": ""}], "r2": [{"label": "Offer Sam his noise-reducing headphones", "pts": 10, "fb": "Headphones target what is actually bothering him: the noise. Offer them; don’t force them on.", "mood": "p0=calm", "next": ""}], "r3": [{"label": "Start a timer and tell Sam to wait until it rings", "pts": 0, "fb": "Waiting is hard when you are already overwhelmed. Use the timer for the length of the break, after he is calmer.", "mood": "", "next": ""}]}}},
 {id:'debrief2',type:'end',caption:'Many moves can be right in the moment: reduce the sensory load, offer the break and headphones, and model on the AAC without adding demands. Save First/Then and timers for when he is calm enough to use them.'}
 ]};
+/* Sitcom extras for the samples: episode titles above, plus rewinds, a cameo and custom gags */
+Object.assign(DEMO.scenes[1],{rewind:'The class went from a math game straight to a 30-problem worksheet with no warning, and Jordan’s break card had slid under a stack of papers.'});
+Object.assign(DEMO.scenes[1].choices[1],{gt:'daydream',gag:'You at a podium, accepting the award for Most Threats Issued Before 10 a.m. Nobody claps.'});
+Object.assign(DEMO.scenes[2],{rewind:'The “finish up” warning came with no visual, and the break card was still out of reach.'});
+Object.assign(DEMO.scenes[2].choices[2],{gt:'cutaway',gag:'In the staff lounge, someone is giving a 20-minute speech about why math matters. To the microwave.'});
+Object.assign(DEMO.scenes[4],{cameoK:'para',cameoL:'I made a First-Then board for this exact moment. Laminated it twice. It’s on the wall.'});
+Object.assign(DEMO.scenes[5].choices[1],{gt:'freeze',gag:'Yep, that’s you, moving the goalposts. The goalposts would like a word.'});
+Object.assign(DEMO2.scenes[0],{rewind:'The music group started with the speaker turned all the way up, and Sam’s headphones were across the room.'});
+Object.assign(DEMO2.scenes[0].hot.items.p2[1],{gt:'cutaway',gag:'Sir Reginald Fins has started a support group. Attendance: one fish.'});
+Object.assign(DEMO2.scenes[0].hot.items.r3[0],{gt:'freeze',gag:'Freeze. That timer is doing its best. It is not the timer’s moment.'});
 const SAMPLES=[DEMO,DEMO2];
 
 /* ---------- Google Sheet loading ---------- */
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 function csvURL(s){s=s.trim();if(/output=csv|tqx=out:csv/.test(s))return s;if(/\/d\/e\//.test(s))return s.replace(/\/pub(html)?.*$/,'/pub?output=csv');const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/^([\w-]{20,})$/);return m?`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&sheet=Scenes`:''}
-function toCourses(rows){const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));const by={},info={};
+function toCourses(rows){const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));const by={},info={},epi={};
  for(const r of rows){const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());if(!o.scene_id)continue;const t=o.course||'My scenario';
-  if(!by[t]){by[t]=[];info[t]=''}if(!info[t]&&o.notes)info[t]=o.notes;
-  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,props:o.props,hot:(()=>{try{return o.hotspots?JSON.parse(o.hotspots):null}catch(e){return null}})(),speech:o.speech,caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,
-   choices:['a','b','c','d'].map(k=>C(o[k],o[k+'_next'],o[k+'_feedback'],+o[k+'_points']||0)).filter(c=>c.text)})}
- return Object.keys(by).map(t=>({title:t,blurb:info[t],scenes:by[t]}))}
+  if(!by[t]){by[t]=[];info[t]=''}if(!info[t]&&o.notes)info[t]=o.notes;if(!epi[t]&&o.episode)epi[t]=o.episode;
+  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,props:o.props,hot:(()=>{try{return o.hotspots?JSON.parse(o.hotspots):null}catch(e){return null}})(),speech:o.speech,caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,rewind:o.rewind||'',cameoK:(String(o.cameo||'').split('|')[0]||'').trim().toLowerCase(),cameoL:String(o.cameo||'').split('|').slice(1).join('|').trim(),
+   choices:['a','b','c','d'].map(k=>({...C(o[k],o[k+'_next'],o[k+'_feedback'],+o[k+'_points']||0),...gagParse(o[k+'_gag'])})).filter(c=>c.text)})}
+ return Object.keys(by).map(t=>({title:t,blurb:info[t],episode:epi[t]||'',scenes:by[t]}))}
 
 let courses=[...SAMPLES],pick=0;
 function drawCourses(){$('courses').innerHTML=courses.map((c,i)=>`<button class="course" data-i="${i}" aria-pressed="${i===pick}"><span class="tag">${c.sample?'Sample scenario':c.draft?'Your draft (this device)':'From your Sheet'}</span><b>${esc(c.title)}</b><small>${esc(c.blurb||'')} ${c.scenes.filter(isDecision).length} decisions</small></button>`).join('')}
@@ -334,7 +440,7 @@ function face(m,x,y,r){const e=r*.32,ey=y-r*.1,my=y+r*.38;let br='',mo='';
  else mo=`<path d="M${x-12} ${my+5}q12-12 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
  const tear=m==='sad'?`<path d="M${x+e} ${ey+8}q-5 9 0 12q5-3 0-12z" fill="#5aa9e6"/>`:'';
  return `<circle cx="${x-e}" cy="${ey}" r="4.5" fill="#18202b"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="#18202b"/>${br}${mo}${tear}`}
-function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
+function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin|sub|custodian/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
  const sit=!!+Lk.chair,base=430,full=130*k,r=36*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,top0=bot-bh,hy=top0-r+6;
  const shirt=Lk.shirt||(/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a'),AC=(x,d)=>Lk[x+'C']||d;
  const skin=SKIN[Lk.skin]||SKIN[h%6],hc=HAIR[Lk.hair]||HAIR[h%5],st=Lk.style||'short',e=r*.32,ey=hy-r*.1;
@@ -420,7 +526,8 @@ const show=v=>['start','play','end','build'].forEach(x=>$(x).classList.toggle('h
 function meter(){if(!G){$('ct').textContent='';$('mStep').textContent='';$('mScore').textContent='';$('bar').style.width='0';return}
  const total=G.c.scenes.filter(isDecision).length||1,done=G.hist.length;
  $('ct').textContent=G.c.title;$('mStep').textContent=`Decision ${Math.min(done+1,total)} of ~${total}`;$('mScore').textContent=`${G.earned} pts`;$('bar').style.width=Math.min(100,done/total*100)+'%'}
-function start(fromB,first){$('stage').classList.remove('explore','hint');const c=courses[pick];if(!c||!c.scenes.length)return;G={c,fromB:!!fromB,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);show('play');window.scrollTo(0,0);go(first&&G.map[first]?first:c.scenes[0].id)}
+function start(fromB,first){$('stage').classList.remove('explore','hint');const c=courses[pick];if(!c||!c.scenes.length)return;G={c,fromB:!!fromB,map:Object.fromEntries(c.scenes.map(s=>[s.id,s])),hist:[],earned:0,possible:0,name:$('who').value.trim()};store.set('bsim.who',G.name);G.sit=sitNew();sitKill();show('play');window.scrollTo(0,0);const fid=first&&G.map[first]?first:c.scenes[0].id;
+ if(FX.sit&&!first){$('stage').innerHTML='';$('area').innerHTML='';$('cameo').innerHTML='';$('prompt').textContent='';$('cap').classList.add('hide');titleCard(c,()=>{if(G&&G.c===c&&!G.s)go(fid)})}else go(fid)}
 function stopTimer(){clearInterval(tick);tick=null;$('clock').classList.add('hide')}
 const drawn=t=>t==='illustrated'||t==='explore',isDecision=s=>(s.choices&&s.choices.length)||s.type==='explore';
 function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catch(e){}player=null}
@@ -431,7 +538,8 @@ function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catc
   st.innerHTML=`<div class="vid"><div id="ytp"></div></div>`;
   const fallback=()=>{st.innerHTML=`<div class="vmsg">${vid?`<b>Watch the clip, then come back to decide.</b><a href="https://www.youtube.com/watch?v=${vid}&t=${s.start||0}s" target="_blank" rel="noopener">Open clip on YouTube${s.end?` (watch to ${fmt(s.end)})`:''}</a>`:'<b>Add a YouTube link in the video_url column.</b>'}</div>`};
   if(!vid)fallback();else loadYT().then(()=>{if(G.s!==s)return;const pv={rel:0,playsinline:1,start:s.start||0};if(s.end)pv.end=s.end;player=new YT.Player('ytp',{videoId:vid,width:'100%',height:'100%',playerVars:pv,events:{onStateChange:e=>{if(e.data===0&&G.s===s&&!G.revealed)reveal()}}})}).catch(fallback);
- }else paintStage(st,s);
+ }else{paintStage(st,s);sitStage(st,s)}
+ sitSceneCameo(s);
  $('cap').textContent=s.type==='text'&&!s.speech?'':(s.caption||'');$('cap').classList.toggle('hide',!$('cap').textContent);
  $('prompt').textContent=s.prompt||'';G.revealed=false;
  if(s.type==='explore'){explore(s);return}
@@ -443,7 +551,7 @@ const hotName=(s,key,live)=>{const n=+key.slice(1);if(key[0]==='p'){const q=(liv
 function explore(s){const H=s.hot||{goal:1,items:{}},acts=Object.values(H.items||{}).flat(),best=Math.max(0,...acts.map(a=>+a.pts||0)),helpful=acts.filter(a=>+a.pts>0).length;
  G.ex={s,live:people(s),used:new Set(),found:0,earned:0,best,goal:Math.max(1,Math.min(+H.goal||1,helpful||1)),hint:false};
  G.revealed=true;exPaint();exArea('')}
-function exPaint(){const s=G.ex.s,st=$('stage');paintStage(st,{...s,characters:serP(G.ex.live)});st.classList.add('explore');st.classList.toggle('hint',G.ex.hint);
+function exPaint(){const s=G.ex.s,st=$('stage');paintStage(st,{...s,characters:serP(G.ex.live)});sitStage(st,s);st.classList.add('explore');st.classList.toggle('hint',G.ex.hint);
  Object.entries(s.hot&&s.hot.items||{}).forEach(([key,acts])=>{if(!acts||!acts.length)return;const el=st.querySelector(key[0]==='p'?`[data-person="${+key.slice(1)}"]`:`[data-pi="${+key.slice(1)}"]`);if(!el)return;
   el.classList.add('hot');el.dataset.key=key;el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',hotName(s,key,G.ex.live))})}
 function exArea(msg,next){const X=G.ex;
@@ -455,11 +563,13 @@ function exOpen(key){const X=G.ex,acts=X.s.hot.items[key]||[];if(!acts.length)re
  $('exBack').onclick=()=>exArea('');const f=$('area').querySelector('.actb:not([disabled])');if(f)f.focus()}
 function exDo(key,j){const X=G.ex,a=X.s.hot.items[key][j];if(!a||X.used.has(key+j))return;X.used.add(key+j);
  const p=+a.pts||0,[cl,lb]=rateX(p,X.best),who=hotName(X.s,key,X.live);X.earned+=p;G.earned+=p;if(p>0)X.found++;
- G.hist.push({q:`${X.s.prompt||'In the moment'} · ${who}`,a:a.label,fb:a.fb,p,max:X.best});meter();
+ const bestA=Object.values(X.s.hot.items).flat().reduce((m,x)=>(+x.pts||0)>(+m.pts||0)?x:m,{pts:-1});
+ G.hist.push({q:`${X.s.prompt||'In the moment'} · ${who}`,a:a.label,fb:a.fb,p,max:X.best,best:bestA.label});meter();
  let ch='';const m=String(a.mood||'').match(/^p(\d+)=(\w+)$/);if(m&&X.live[+m[1]]){X.live[+m[1]].mood=m[2];exPaint();ch=`<p class="small"><b>${esc(X.live[+m[1]].name||cap1(X.live[+m[1]].role))}</b> now looks ${esc(m[2])}.</p>`}
  const done=X.found>=X.goal,nxt=a.next||(done?X.s.next:'');
- const fb=`<div class="fb ${cl}" role="status"><span class="tag">${lb} · +${p}</span><p class="pick">You: ${esc(a.label||'')}</p><p>${esc(a.fb||'')}</p>${ch}${done&&!a.next?`<p><b>Nice work. You found ${X.found} helpful move${X.found>1?'s':''}.</b></p>`:''}${nxt||done?`<button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button>`:''}</div>`;
- exArea(fb,!!(nxt||done));if($('cont')){$('cont').onclick=()=>exLeave(nxt);$('cont').focus()}}
+ const Y=sitFb(cl,a.fb,{gt:a.gt,gag:a.gag,rewind:X.s.rewind});
+ const fb=`<div class="fb ${cl}" role="status"><span class="tag">${lb} · +${p}</span>${Y.top}<p class="pick">You: ${esc(a.label||'')}</p>${Y.fb}${ch}${Y.after}${done&&!a.next?`<p><b>Nice work. You found ${X.found} helpful move${X.found>1?'s':''}.</b></p>`:''}${nxt||done?`<button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button>`:''}</div>`;
+ exArea(fb,!!(nxt||done));if($('cont')){$('cont').onclick=()=>exLeave(nxt);$('cont').focus()}Y.run()}
 function exLeave(to){const X=G.ex;if(!X)return;const cap=X.goal*X.best;G.possible+=cap;if(X.earned>cap)G.earned-=X.earned-cap;G.ex=null;$('stage').classList.remove('explore','hint');go(to)}
 $('stage').addEventListener('click',e=>{if(!G||!G.ex)return;const g=e.target.closest('.hot');if(g)exOpen(g.dataset.key)});
 $('stage').addEventListener('keydown',e=>{if(!G||!G.ex||(e.key!=='Enter'&&e.key!==' '))return;const g=e.target.closest('.hot');if(g){e.preventDefault();exOpen(g.dataset.key)}});
@@ -470,14 +580,14 @@ function reveal(){const s=G.s;G.revealed=true;
  $('area').innerHTML=`<div class="choices">${s.choices.map((c,i)=>`<button class="choice" data-i="${i}"><i>${'ABCD'[i]}</i><span>${esc(c.text)}</span></button>`).join('')}</div>`;
  if(s.timer>0){const ends=Date.now()+s.timer*1000;$('clock').classList.remove('hide');const run=()=>{const left=Math.max(0,(ends-Date.now())/1000);$('secs').textContent=Math.ceil(left);$('ring').style.strokeDashoffset=94.25*(1-left/s.timer);$('clock').classList.toggle('low',left<=5);if(left<=0)timeUp()};run();tick=setInterval(run,200)}}
 function rate(p,max){return max>0&&p>=max?['good','Best choice']:p>0?['mid','Partly there']:['bad','Not recommended']}
-function timeUp(){stopTimer();const s=G.s;G.timedOut=true;
+function timeUp(){stopTimer();const s=G.s;G.timedOut=true;sitTimeout();
  if(s.timeout_next){record(null,0);$('area').innerHTML=`<div class="fb bad"><span class="tag">Time ran out</span><p>In real life the moment didn’t wait. Here’s what happened next.</p><button class="btn go" id="cont">Continue</button></div>`;$('cont').onclick=()=>go(s.timeout_next);$('cont').focus()}
  else{$('note').textContent='Time’s up. No points for this one, but pick what you would do.';$('note').classList.remove('hide')}}
-function record(c,p){const max=Math.max(0,...G.s.choices.map(x=>x.pts));G.earned+=p;G.possible+=max;G.hist.push({q:G.s.prompt||G.s.caption,a:c?c.text:'No choice in time',fb:c?c.fb:'',p,max});meter()}
+function record(c,p){const max=Math.max(0,...G.s.choices.map(x=>x.pts));G.earned+=p;G.possible+=max;G.hist.push({q:G.s.prompt||G.s.caption,a:c?c.text:'No choice in time',fb:c?c.fb:'',p,max,best:(G.s.choices.find(x=>x.pts===max)||{}).text});meter()}
 function choose(i){const s=G.s,c=s.choices[i];if(!c)return;stopTimer();const p=G.timedOut?0:c.pts;record(c,p);const max=Math.max(...s.choices.map(x=>x.pts));const [cl,lb]=rate(c.pts,max);
- const nxt=c.next||s.next;
- $('area').innerHTML=`<div class="fb ${cl}" role="status"><span class="tag">${lb}${G.timedOut?' · no points (time ran out)':` · +${p}`}</span><p class="pick">You chose: ${esc(c.text)}</p><p>${esc(c.fb||'')}</p><button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button></div>`;
- $('note').classList.add('hide');$('cont').onclick=()=>go(nxt);$('cont').focus()}
+ const nxt=c.next||s.next,Y=sitFb(cl,c.fb,{gt:c.gt,gag:c.gag,rewind:s.rewind});
+ $('area').innerHTML=`<div class="fb ${cl}" role="status"><span class="tag">${lb}${G.timedOut?' · no points (time ran out)':` · +${p}`}</span>${Y.top}<p class="pick">You chose: ${esc(c.text)}</p>${Y.fb}${Y.after}<button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button></div>`;
+ $('note').classList.add('hide');$('cont').onclick=()=>go(nxt);$('cont').focus();Y.run()}
 function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.earned/G.possible*100):100;$('bar').style.width='100%';
  $('pct').textContent=pct+'%';$('pts').textContent=`${G.earned} of ${G.possible} possible points on the path you took`;
  $('endTitle').textContent=pct>=80?'Scenario passed':'Scenario complete — try it again';
@@ -485,10 +595,154 @@ function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.ear
  $('review').innerHTML=G.hist.map(h=>{const [cl]=rate(h.p,h.max);return `<li class="${cl}"><small>${esc(h.q)}</small>${esc(h.a)} <small>${h.p} of ${h.max} pts</small></li>`}).join('')||'<li>No decisions in this scenario.</li>';
  const d=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  $('cert').innerHTML=`<div class="small">Certificate of completion</div><h3>${esc(G.c.title)}</h3><div class="nm">${esc(G.name||'Participant')}</div><p>completed this behavior intervention scenario with a score of <b>${pct}%</b> on ${esc(d)}.</p>`;
- $('mStep').textContent='Done';window.scrollTo(0,0)}
+ $('mStep').textContent='Done';sitEnd(pct);window.scrollTo(0,0)}
+
+/* ---------- Sitcom mode: title cards, cutaways, cast cameos, running gags, credits ---------- */
+/* House rule for every joke here: the comedy is about the adults, the building and the chaos. Never about the student. */
+const FX=(()=>{const d={sit:1,snd:1,laugh:0};try{return {...d,...JSON.parse(store.get('bsim.fx')||'{}')}}catch(e){return d}})();
+const FXL=[['sit','Sitcom mode'],['snd','Sound effects'],['laugh','Laugh track and applause']];
+function drawFx(){document.querySelectorAll('.fxbar').forEach(b=>b.innerHTML=FXL.map(([k,l])=>`<button type="button" class="chip" data-fx="${k}" aria-pressed="${!!FX[k]}">${l}: ${FX[k]?'on':'off'}</button>`).join(''))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;FX[k]=FX[k]?0:1;store.set('bsim.fx',JSON.stringify(FX));drawFx();if(FX[k]&&k==='snd')SND.chime();if(FX[k]&&k==='laugh')SND.applause(.5)});
+
+/* Sounds are made in the browser (no audio files) */
+let AX=null,MG=null,NB=null;
+function ac(){try{if(!AX){AX=new (window.AudioContext||window.webkitAudioContext)();MG=AX.createGain();MG.gain.value=.55;MG.connect(AX.destination)}if(AX.state==='suspended')AX.resume();return AX}catch(e){return null}}
+const nbuf=a=>{if(NB)return NB;NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NB};
+function osc(a,t,f,d,{type='triangle',v=.15,f2,ft,fq=1}={}){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;if(ft){const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=ft;fl.Q.value=fq;o.connect(fl);n=fl}n.connect(g).connect(MG);o.start(t);o.stop(t+d+.05)}
+function nz(a,t,d,{f=1000,f2,q=1,type='bandpass',v=.25,at=.005}={}){const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf(a);fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(MG);s.start(t,Math.random());s.stop(t+d+.05)}
+const sfx=(gate,fn)=>(...x)=>{if(!FX[gate])return;const a=ac();if(a)try{fn(a,a.currentTime+.02,...x)}catch(e){}};
+const SND={
+ sting:sfx('snd',(a,t)=>{[[65.4,0],[65.4,.13],[98,.26],[116.5,.39],[130.8,.52],[98,.65],[110,.78]].forEach(([f,d])=>osc(a,t+d,f,.16,{type:'sawtooth',v:.18,ft:f*4,fq:.8}));[.26,.65].forEach(d=>nz(a,t+d,.12,{f:1800,q:.7,v:.18}));[261.6,329.6,392,466.2].forEach(f=>osc(a,t+.95,f,.8,{type:'triangle',v:.07}));osc(a,t+.95,65.4,.6,{type:'sawtooth',v:.16,ft:260,fq:.8})}),
+ whoosh:sfx('snd',(a,t)=>nz(a,t,.5,{f:350,f2:3200,q:1.4,v:.22,at:.22})),
+ scratch:sfx('snd',(a,t)=>{nz(a,t,.12,{f:2600,f2:500,q:3,v:.35});nz(a,t+.13,.14,{f:400,f2:3000,q:3,v:.35});osc(a,t,520,.3,{type:'square',v:.05,f2:70})}),
+ rewind:sfx('snd',(a,t)=>{for(let i=0;i<6;i++)osc(a,t+i*.11,1500-i*60,.1,{type:'sawtooth',v:.05,f2:500})}),
+ dream:sfx('snd',(a,t)=>{[523,587,659,784,880,988,1047,1175,1319,1568].forEach((f,i)=>osc(a,t+i*.06,f,.9,{type:'sine',v:.06}))}),
+ chime:sfx('snd',(a,t)=>{osc(a,t,880,.35,{type:'sine',v:.12});osc(a,t+.1,1318.5,.5,{type:'sine',v:.12})}),
+ applause:sfx('laugh',(a,t,s=1)=>{for(let i=0;i<110*s;i++){const d=Math.pow(Math.random(),1.6)*2*s;nz(a,t+d,.03,{type:'highpass',f:1400,v:.04+Math.random()*.09*(1-d/(2.2*s))})}}),
+ laugh:sfx('laugh',(a,t,s=1)=>{for(let v=0;v<Math.round(5*s);v++){const b=150+Math.random()*170,o=Math.random()*.35;for(let k=0;k<5;k++)osc(a,t+o+k*(.17+Math.random()*.03),b*(1-k*.05),.12,{type:'sawtooth',v:.05,ft:700+Math.random()*500,fq:2.5})}nz(a,t,1.4,{f:900,q:.6,v:.03,at:.2})}),
+ ooh:sfx('laugh',(a,t)=>{for(let v=0;v<4;v++){const b=240+v*45;osc(a,t+v*.03,b,1.1,{type:'triangle',v:.04,f2:b*1.25,ft:500,fq:1})}})
+};
+
+/* Joke banks (aimed at the adults and the building, never the student) */
+const BANK={
+ qgood:['Nailed it. Somewhere, a BCBA just smiled at a spreadsheet and doesn’t know why.','Textbook. Literally. This is in the textbook.','Look at you, following the plan like it’s a recipe you actually read.','That’s the one. The class fish did a little flip.','Clean, calm, effective. Save it for the season finale.','The data sheet is going to be so boring. In the best way.'],
+ qmid:['Close! Like parallel parking on the second try.','Partial credit, full effort.','Solid instinct, slightly wrong aisle.','The right idea, wearing the wrong shoes.','Not bad. Not great. Very “Tuesday.”'],
+ qbad:['Bold move. The behavior agrees, and it has brought friends.','Oof. The behavior just got a promotion.','Well, that’s one way to make the data sheet interesting.','The escalation would like to thank you in its acceptance speech.','That choice has been sent straight to the blooper reel.'],
+ nbad:['Narrator: There was, in fact, no plan.','Narrator: The break card watched from across the room. Unused. Again.','Narrator: It was at this moment they realized the plan had a page two.','Narrator: Reader, it did not de-escalate.'],
+ nmid:['Narrator: It was fine. It was mostly fine.','Narrator: Not the worst choice made today. The cafeteria served fish tacos.','Narrator: Progress! Small, wobbly progress.'],
+ ngood:['Narrator: And just like that, the plan worked.','Narrator: Against all odds, nobody had to fill out an incident report.','Narrator: The BIP, for once, felt seen.'],
+ net:['We tested this choice with audiences. They had concerns:','Standards and Practices flagged this one. Their note:','The network loved the energy. Less so the outcome:','Focus groups were confused. Here’s what they wrote:'],
+ kyle:['Oh nice, that’s exactly what I would’ve done. (That’s the problem.)','Is that in the plan? I didn’t read the plan. Was there a plan?','Bold. I like bold. I’ve been here two days.','Wait, we’re not supposed to do that? Huh. Learning so much today.'],
+ deb:['I have a laminated visual for that. Made it at 2 a.m. Don’t ask.','Have you tried a visual? I have 400. They’re in my car.','So close! I’d add a First-Then. I always add a First-Then. I have one on my keychain.','Love the effort. I’m laminating it.'],
+ hollis:['Clock’s ticking, team! Fourth quarter, two minutes, no timeouts! (He leaves. Nobody knows why he came.)','You gotta want it! …What are we doing in here?','Hustle! Defense wins championships! (The door closes.)','Big moment, people. This is the red zone. Huddle up. Wait, where’s everyone going?'],
+ ortiz:['Kids don’t need a perfect adult. They need a predictable one.','Every behavior is telling you something. Usually it isn’t about you.','Catch them being good. It’s cheaper than catching them being bad.','The plan works when you work the plan. Also, somebody spilled glitter in Room 12.','Calm is contagious. So is panic. Pick one.'],
+ mug:['World’s Okayest Laminator','I Survived Indoor Recess','Data or It Didn’t Happen','Powered by Velcro','First Coffee, Then Talk'],
+ cut:['In the copy room, the laminator has been jammed since 2019. Nobody has said anything.','The staff meeting has been rescheduled. Again. It is now at “a time to be determined.”','In the teachers’ lounge, someone labeled a yogurt “DO NOT.” It is gone.','The printer is finally printing. Not your job. Someone’s 400-page novel draft.','The front office phone has rung 38 times. It’s the same parent. It’s about picture day.','Down the hall, the PD binder from 2017 has been found. Still in its shrink wrap.'],
+ dream:['The district newsletter. Your face. The headline: “Local Staff Member Tries Thing, Thing Does Not Work.”','A slow-motion walk to the principal’s office. Strings swell. It’s raining. Indoors.','You, explaining this choice to your BCBA. She is very quiet. She is writing something down.','A documentary crew follows you down the hall. The title card reads: “Season 2: The Fallout.”'],
+ freeze:['Yep, that’s you. You’re probably wondering how we got here.','Somewhere, a data sheet just got a very confusing tally mark.','The class fish saw that. He’s not mad. He’s just disappointed.','Let’s pause right here and think about our choices.'],
+ rTop:['“a must-watch for every behavior team”','“the most calming thing on television”','“a masterclass in following the plan”'],
+ rMid:['“surprisingly effective”','“solid, with a strong second act”'],
+ rLow:['“a bold creative choice”','“uneven, but Season 2 could be great”'],
+ who:['paraprofessionals','very tired teachers','related service providers','BCBAs on their lunch break','substitute teachers who read the plan']
+};
+const lastPick={};function pickR(k){const L=BANK[k];let i;do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&i===lastPick[k]);lastPick[k]=i;return L[i]}
+const rt=s=>Math.max(3800,Math.min(9500,String(s||'').length*60));
+
+/* Recurring cast */
+const CAST={
+ para:{n:'Deb',t:'the para who laminates everything',b:'deb',role:'para',look:{skin:0,hair:5,style:'bun',shirt:'#e86fa4',glasses:1,size:'adult'}},
+ principal:{n:'Mr. Hollis',t:'the principal (sports metaphors only)',b:'hollis',role:'admin',look:{skin:4,hair:7,style:'buzz',shirt:'#3d4a5c',size:'adult'}},
+ sub:{n:'Kyle',t:'the substitute, day two',b:'kyle',role:'sub',look:{skin:6,hair:1,style:'curly',shirt:'#f0a35e',hat:1,size:'adult'}},
+ custodian:{n:'Mr. Ortiz',t:'the custodian (secretly the wisest person here)',b:'ortiz',role:'custodian',look:{skin:2,hair:8,style:'short',shirt:'#2f9e6b',size:'adult'}}
+};
+const avatar=(k,m='happy')=>`<svg viewBox="0 150 140 140" aria-hidden="true">${person({role:CAST[k].role,mood:m,name:'',look:CAST[k].look},70)}</svg>`;
+const cameo=(k,line,m)=>`<div class="cameo"><span class="cav">${avatar(k,m)}</span><div><b>${esc(CAST[k].n)}</b> <small>${esc(CAST[k].t)}</small><p>${esc(line)}</p>${k==='para'?`<small class="mug">Mug of the day: “${esc(pickR('mug'))}”</small>`:''}</div></div>`;
+
+/* Little drawings */
+const REW='<svg viewBox="0 0 28 20" aria-hidden="true"><path d="M13 2v16L2 10zM26 2v16L15 10z" fill="currentColor"/></svg>';
+const PET=`<svg viewBox="0 0 80 74" aria-hidden="true"><rect x="16" y="64" width="48" height="8" rx="3" fill="#9c6b47"/><path d="M18 14h44q16 22 0 48q-22 8-44 0q-16-26 0-48z" fill="#bfe3f5" fill-opacity=".85" stroke="#fff" stroke-width="3"/><path d="M14 26q26 6 52 0" stroke="#7fc4ea" stroke-width="3" fill="none"/><g class="fish"><ellipse cx="40" cy="42" rx="11" ry="7" fill="#f0a35e"/><path d="M50 42l9-7v14z" fill="#e07a45"/><circle cx="35" cy="40" r="1.8" fill="#18202b"/><path d="M38 36q3-5 7-2" stroke="#e07a45" stroke-width="2" fill="none"/></g><circle cx="30" cy="28" r="2" fill="#fff"/><circle cx="34" cy="21" r="1.4" fill="#fff"/></svg>`;
+const EGGI={
+ sticky:'<svg viewBox="0 0 40 40"><path d="M5 5h30v22l-8 8H5z" fill="#ffd24a" stroke="#c9a227" stroke-width="2"/><path d="M27 35v-8h8" fill="#e8bd2e"/><path d="M10 13h18M10 19h14" stroke="#8a6d10" stroke-width="2"/></svg>',
+ coffee:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#8a5a34" stroke-width="4" stroke-opacity=".7"/><circle cx="26" cy="13" r="2" fill="#8a5a34" fill-opacity=".6"/></svg>',
+ lanyard:'<svg viewBox="0 0 40 40"><path d="M8 4q12 22 24 0" stroke="#3a8fd0" stroke-width="3" fill="none"/><rect x="14" y="20" width="12" height="16" rx="2" fill="#fff" stroke="#18202b" stroke-width="2"/><circle cx="20" cy="18" r="3" fill="none" stroke="#9aa6b2" stroke-width="2"/></svg>',
+ googly:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#fff" stroke="#18202b" stroke-width="2.5"/><circle cx="24" cy="24" r="6" fill="#18202b"/></svg>',
+ sign:'<svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="22" rx="3" fill="#fff" stroke="#3a8fd0" stroke-width="3"/><path d="M10 17h20M10 23h14" stroke="#18202b" stroke-width="2.5"/></svg>',
+ glitter:'<svg viewBox="0 0 40 40">'+[[10,12,'#e86fa4'],[22,8,'#ffd24a'],[30,18,'#3a8fd0'],[16,24,'#8e5cc4'],[26,30,'#2f9e6b'],[9,32,'#ffd24a']].map(([x,y,c])=>`<path d="M${x} ${y-4}l1.4 2.6 2.6 1.4-2.6 1.4-1.4 2.6-1.4-2.6-2.6-1.4 2.6-1.4z" fill="${c}"/>`).join('')+'</svg>'
+};
+const EGGS=[['sticky','A sticky note: “Staff meeting moved to Thursday.” Thursday is crossed out. So is Friday. So is “never?”'],['coffee','A coffee ring shaped exactly like the district logo. Coincidence? Yes.'],['lanyard','Someone’s lanyard. It has 14 keys and none of them open anything.'],['googly','A single googly eye. It has seen things.'],['sign','A tiny laminated sign that just says “Laminated.” Deb was here.'],['glitter','Glitter from the 2019 holiday party. It will outlive us all.']];
+const ESPOT=[[5,58],[89,30],[33,8],[63,9],[4,30],[92,58]];
+const OUTTAKES=['Deb laminates the laminator. Take 6.','Mr. Hollis explains a First-Then board using only football terms. Take 14. Still going.','Kyle reads the behavior plan for the first time. Take 1. He is visibly moved.','Sir Reginald Fins refuses to say his line. He is a fish.','Mr. Ortiz says something profound. Everyone asks him to say it again. He has already left.'];
+
+/* Full-screen sitcom moments (tap, Enter or Esc to close) */
+const OVS=new Set();
+function sitOverlay(kind,html,after,ms=4000){const o=document.createElement('div');o.className='gag g-'+kind;o.tabIndex=-1;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.setAttribute('aria-label',{title:'Episode title card',cutaway:'Cutaway',daydream:'Daydream',freeze:'Freeze frame',rewind:'Rewind',credits:'End credits'}[kind]||'Sitcom moment');o.innerHTML=html;document.body.appendChild(o);
+ let done=false,tm;const kill=()=>{if(done)return;done=true;clearTimeout(tm);OVS.delete(kill);document.removeEventListener('keydown',kd);o.classList.add('out');setTimeout(()=>o.remove(),260)};
+ const close=()=>{if(done)return;kill();if(after)after()};
+ const kd=e=>{if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();close()}};
+ OVS.add(kill);o.addEventListener('click',close);document.addEventListener('keydown',kd,true);if(ms)tm=setTimeout(close,ms);o.focus({preventScroll:true});return close}
+const sitKill=()=>{[...OVS].forEach(k=>k());document.querySelectorAll('.gag,.toast').forEach(x=>x.remove())};
+function sitToast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),4700)}
+
+function sitGag(type,text,after){
+ if(type==='freeze'&&!$('stage').querySelector('svg'))type='cutaway';
+ if(type==='cutaway'){text=text||pickR('cut');SND.whoosh();return sitOverlay('cutaway',`<div class="gcard"><div class="gk">Meanwhile…</div><p>${esc(text)}</p><small>Tap to cut back</small></div>`,()=>{SND.whoosh();if(after)after()},rt(text))}
+ if(type==='daydream'){text=text||pickR('dream');SND.dream();return sitOverlay('daydream',`<div class="gcard"><div class="gk">You picture it…</div><p>${esc(text)}</p><p class="small">Back in reality, it’s smaller than that. Still worth a do-over.</p></div>`,after,rt(text)+1500)}
+ text=text||pickR('freeze');SND.scratch();const cl=$('stage').cloneNode(true);cl.removeAttribute('id');cl.classList.remove('explore','hint');cl.querySelectorAll('[tabindex],[id],button').forEach(x=>{x.removeAttribute('tabindex');x.removeAttribute('id');if(x.tagName==='BUTTON')x.remove()});
+ return sitOverlay('freeze',`<div class="frz">${cl.outerHTML}<div class="frzt"><div class="gk">Freeze frame.</div><p>${esc(text)}</p></div></div>`,after,rt(text)+800)}
+
+function titleCard(c,then){const i=Math.max(1,courses.indexOf(c)+1);let prev='';try{prev=JSON.parse(store.get('bsim.prev')||'{}')[c.title]||''}catch(e){}
+ SND.sting();sitOverlay('title',`<div class="tc"><div class="tcl">Behavior Sim</div><div class="tcs">Season 1 · Episode ${i}</div><h2>${esc(c.episode||c.title)}</h2>${prev?`<p class="tcp"><b>Previously on Behavior Sim:</b> ${esc(prev)}</p>`:''}<small>Tap to start</small></div>`,then,prev?6500:4200)}
+
+function sitNew(){return{fire:3+Math.floor(Math.random()*9),eggs:new Set(),seen:new Set(),cast:new Set(),props:new Set(),bad:0,mid:0,good:0,gag:0}}
+function sitStage(st,s){if(!FX.sit||!G||!G.sit||!drawn(s.type))return;const S=G.sit;S.seen.add(s.id);
+ people(s).forEach(p=>{if(p.name&&!/^you$/i.test(p.name))S.cast.add(p.name)});parseProps(s.props).forEach(p=>S.props.add(PROPS[p.id].n));
+ const h=hash(s.id+'|'+G.c.title),[ek,et]=EGGS[h%EGGS.length],[x,y]=ESPOT[(h>>>3)%ESPOT.length],fire=/^(classroom|hallway|cafeteria)?$/.test(s.setting||'');
+ st.insertAdjacentHTML('beforeend',`${fire?`<div class="firesign" role="img" aria-label="Days since last surprise fire drill: ${S.fire}"><small>Days since last<br>surprise fire drill</small><b>${S.fire}</b></div>`:''}<div class="pet" title="Sir Reginald Fins, the class fish">${PET}</div><button type="button" class="egg${S.eggs.has(s.id)?' found':''}" style="left:${x}%;top:${y}%" aria-label="Something odd in the scene">${EGGI[ek]}</button>`);
+ st.querySelector('.egg').onclick=e=>{e.stopPropagation();const first=!S.eggs.has(s.id);S.eggs.add(s.id);e.currentTarget.classList.add('found');SND.chime();sitToast((first?'Easter egg found! ':'')+et)}}
+function sitReact(cl){const S=G&&G.sit;if(!S)return;if(cl==='good')S.fire++;else if(cl==='bad')S.fire=0;const st=$('stage'),p=st.querySelector('.pet'),f=st.querySelector('.firesign');
+ if(p){p.classList.remove('r-good','r-mid','r-bad');void p.offsetWidth;p.classList.add('r-'+cl)}
+ if(f){f.querySelector('b').textContent=S.fire;f.setAttribute('aria-label','Days since last surprise fire drill: '+S.fire);if(cl==='bad'){f.classList.remove('reset');void f.offsetWidth;f.classList.add('reset')}}}
+function sitSceneCameo(s){const k=s&&s.cameoK;$('cameo').innerHTML=FX.sit&&k&&CAST[k]?cameo(k,s.cameoL||pickR(CAST[k].b),'happy'):''}
+function sitTimeout(){if(!FX.sit||!G||!G.sit)return;$('cameo').innerHTML=cameo('principal',pickR('hollis'),'surprised');SND.scratch()}
+
+/* Feedback: a quip, then the real teaching, plus a gag, a cameo or a narrator line */
+function sitFb(cl,fb,o){const base=`<p>${esc(fb||'')}</p>`;if(!FX.sit||!G||!G.sit)return{top:'',fb:base,after:'',run(){const c=$('cont');if(c)c.focus()}};
+ const S=G.sit;let fbh=base,after='',gag=null;const top=`<p class="quip">${esc(pickR('q'+cl))}</p>`;
+ if(cl==='bad'){const k=S.bad++%3;
+  if(k===0)fbh=`<div class="memo"><div class="memoh">Notes from the Network</div><p class="small">${esc(pickR('net'))}</p><p>${esc(fb||'')}</p></div>`;
+  else if(k===1)after=`<p class="narr">${esc(pickR('nbad'))}</p>`;
+  else after=cameo('sub',pickR('kyle'),'happy')}
+ else if(cl==='mid')after=S.mid++%2?`<p class="narr">${esc(pickR('nmid'))}</p>`:cameo('para',pickR('deb'),'happy');
+ else if(S.good++%2)after=`<p class="narr">${esc(pickR('ngood'))}</p>`;
+ if(o.rewind&&cl!=='good')after+=`<p><button type="button" class="btn sm rwb">${REW}Rewind: three minutes earlier</button></p>`;
+ const gt=o.gt||'';if(gt!=='none'&&(String(o.gag||'').trim()||cl==='bad'))gag=[gt&&gt!=='auto'?gt:['freeze','cutaway','daydream'][S.gag++%3],String(o.gag||'').trim()];
+ return{top,fb:fbh,after,run(){sitReact(cl);const rw=$('area').querySelector('.rwb');
+  if(rw)rw.onclick=()=>{SND.rewind();sitOverlay('rewind',`<div class="gcard"><div class="gk">${REW} Three minutes earlier…</div><p>${esc(o.rewind)}</p><small>Tap to come back</small></div>`,()=>rw.focus(),rt(o.rewind)+1200)};
+  const tail=()=>{if(cl==='good')SND.applause();else if(cl==='mid')SND.ooh();else SND.laugh();const c=$('cont');if(c)c.focus()};
+  if(gag)sitGag(gag[0],gag[1],tail);else tail()}}}
+
+/* End screen: rating, custodian wisdom, bloopers, credits */
+const STAR=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="hs"><stop offset="50%" stop-color="#f2b84b"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${f==='full'?'#f2b84b':f==='half'?'url(#hs)':'none'}" stroke="#c98a12" stroke-width="1.5"/></svg>`;
+function sitEnd(pct){const sr=$('sitRate'),sa=$('sitAfter');sitKill();$('cameo').innerHTML='';$('credBtn').classList.toggle('hide',!FX.sit);
+ if(!FX.sit||!G.sit){sr.innerHTML='';sa.innerHTML='';return}
+ const S=G.sit,c=G.c,ep=c.episode||c.title,stars=Math.max(1,Math.round(pct/10)/2),bad=G.hist.filter(h=>h.p<h.max);
+ const phrase=pickR(pct>=85?'rTop':pct>=60?'rMid':'rLow'),viewers=(1.2+pct/25).toFixed(1);
+ try{const m=JSON.parse(store.get('bsim.prev')||'{}');m[c.title]=bad.length?`You tried “${bad[0].a}”. It did not go great.`:`You aced it with ${pct}%. Can you do it again?`;store.set('bsim.prev',JSON.stringify(m))}catch(e){}
+ sr.innerHTML=`<div class="rating"><div class="stars" role="img" aria-label="${stars} out of 5 stars">${[0,1,2,3,4].map(i=>STAR(i+1<=stars?'full':i+.5<=stars?'half':'empty')).join('')}</div><p><b>Episode rating.</b> Critics are calling “${esc(ep)}” ${esc(phrase)}.</p><p class="small">Watched by an estimated ${viewers} million ${esc(pickR('who'))}.</p></div>${cameo('custodian',pickR('ortiz'),'calm')}`;
+ const seen=S.seen.size,found=[...S.eggs].filter(x=>S.seen.has(x)).length,all=seen>0&&found>=seen;
+ sa.innerHTML=`<h3>Blooper reel</h3><p class="small">Every show has outtakes. Here are yours, next to the take that worked.</p>${bad.length?`<ol class="bloop">${bad.map((h,i)=>`<li><span class="clap">Scene ${i+1}</span><p><b>Take 1:</b> ${esc(h.a)}</p>${h.best&&h.best!==h.a?`<p><b>Take 2:</b> ${esc(h.best)}</p>`:''}</li>`).join('')}</ol>`:'<p>No bloopers. Not one. The editors are bored.</p>'}
+ ${seen?`<h3 style="margin-top:24px">Easter eggs</h3><p class="small">You found ${found} of ${seen} hidden in the scenes you visited.${all?' That unlocks the bonus outtakes.':' Find them all to unlock the bonus outtakes.'}</p>${all?`<ol class="bloop">${OUTTAKES.map((x,i)=>`<li><span class="clap">Bonus ${i+1}</span><p>${esc(x)}</p></li>`).join('')}</ol>`:''}`:''}`}
+function rollCredits(){if(!G||!G.sit)return;const S=G.sit,c=G.c,i=Math.max(1,courses.indexOf(c)+1);const sec=(h,l)=>l.length?`<div class="cs"><small>${h}</small>${l.map(x=>`<b>${esc(x)}</b>`).join('')}</div>`:'';
+ SND.sting();sitOverlay('credits',`<div class="cred"><div class="roll"><h2>Behavior Sim</h2><div class="cs"><small>Season 1, Episode ${i}</small><b>${esc(c.episode||c.title)}</b></div>${sec('Starring',[`${G.name||'You'} as Yourself`])}${sec('Featuring',[...S.cast])}${sec('Special guest stars',[...S.props])}${sec('With',['Deb as the para who laminates everything','Mr. Hollis as the principal','Kyle as the substitute','Mr. Ortiz as the custodian','Sir Reginald Fins as the class fish'])}${sec('Your choices, in order of appearance',G.hist.map(h=>h.a))}<div class="cs"><small>No laminators were harmed in the making of this episode.</small></div><div class="cs"><b>The End</b><small>Tap anywhere to close</small></div></div></div>`,()=>{const b=$('credBtn');if(b)b.focus()},26000)}
+$('credBtn').onclick=rollCredits;
 
 /* ---------- Builder: write scenes on the page, saved on this device, copy to the Sheet when ready ---------- */
-const MOODS=['calm','happy','sad','upset','angry','worried','surprised'],ROLES=['student','peer','you','teacher','para','parent','bcba','admin'];
+const GT=[['','Auto (wrong choices get one)'],['cutaway','Meanwhile cutaway'],['daydream','Worst-case daydream'],['freeze','Freeze frame'],['none','No gag']];
+const gagParse=v=>{const m=String(v||'').match(/^\s*(auto|cutaway|daydream|freeze|none)\s*\|\s*([\s\S]*)$/i);return m?{gt:m[1].toLowerCase()==='auto'?'':m[1].toLowerCase(),gag:m[2].trim()}:{gt:'',gag:String(v||'').trim()}};
+const gagSer=c=>c.gt||String(c.gag||'').trim()?(c.gt||'auto')+'|'+String(c.gag||'').trim():'';
+const CG=x=>({...C(x.text||'',x.next||'',x.fb||'',+x.pts||0),gt:x.gt||'',gag:x.gag||''});
+const MOODS=['calm','happy','sad','upset','angry','worried','surprised'],ROLES=['student','peer','you','teacher','para','parent','bcba','admin','sub','custodian'];
 const TYPES=[['illustrated','Drawn scene'],['explore','Interactive: tap things to act'],['video','YouTube clip'],['image','Picture link'],['text','Text card'],['end','Ending (score + debrief)']];
 const tName=t=>(TYPES.find(x=>x[0]===t)||['','Scene'])[1];
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g,' ');
@@ -498,7 +752,7 @@ const saveD=()=>store.set('bsim.drafts',JSON.stringify(drafts));
 const blankScene=(id,type='illustrated')=>({id,type,setting:'classroom',characters:'student:calm:Student, you:calm:You',speech:'',caption:'',image:'',video:'',start:0,end:0,props:'',hot:{goal:2,items:{}},prompt:type==='end'?'':'What do you do?',timer:0,next:'',timeout_next:'',choices:type==='end'?[]:[C('','','',10),C('','','',0)]});
 const newDraft=()=>({title:'New scenario',blurb:'',scenes:[blankScene('s1'),blankScene('debrief','end')]});
 const cur=()=>drafts[D],sc=()=>cur().scenes[S];
-const playable=d=>({title:d.title||'Untitled scenario',blurb:d.blurb,draft:true,scenes:d.scenes.map(s=>({...s,start:+s.start||0,end:+s.end||0,timer:+s.timer||0,choices:(s.choices||[]).filter(c=>String(c.text||'').trim()).map(c=>({...c,pts:+c.pts||0}))}))});
+const playable=d=>({title:d.title||'Untitled scenario',blurb:d.blurb,episode:d.episode||'',draft:true,scenes:d.scenes.map(s=>({...s,start:+s.start||0,end:+s.end||0,timer:+s.timer||0,choices:(s.choices||[]).filter(c=>String(c.text||'').trim()).map(c=>({...c,pts:+c.pts||0}))}))});
 function rebuild(keep){const t=keep??(courses[pick]&&courses[pick].title);courses=[...SAMPLES,...drafts.map(playable),...sheetCourses];const i=courses.findIndex(c=>c.title===t);pick=i<0?0:i;drawCourses()}
 const freeId=b=>{const ids=new Set(cur().scenes.map(s=>s.id));if(!ids.has(b))return b;let i=2;while(ids.has(b+i))i++;return b+i};
 const serP=ps=>ps.map(p=>{const lk=serLook(p.look);return [p.role,p.mood,(p.name||'').replace(/[,]/g,' ')].join(':')+(lk?':'+lk:'')}).join(', ');
@@ -506,7 +760,7 @@ const lookOpen=new Set();
 
 /* ---------- Builder: interactive tap targets ---------- */
 const hotOf=s=>{if(!s.hot||typeof s.hot!=='object')s.hot={goal:2,items:{}};if(!s.hot.items)s.hot.items={};return s.hot};
-const blankAct=()=>({label:'',pts:10,fb:'',mood:'',next:''});
+const blankAct=()=>({label:'',pts:10,fb:'',mood:'',next:'',gt:'',gag:''});
 let hotFocus='';
 function hotBox(s){const H=hotOf(s),ps=people(s),pr=parseProps(s.props);
  const targets=[...ps.map((p,i)=>['p'+i,p.name||cap1(p.role),'🙂']),...pr.map((p,i)=>['r'+i,PROPS[p.id].n,propThumb(p.id)])];
@@ -519,7 +773,8 @@ function hotBox(s){const H=hotOf(s),ps=people(s),pr=parseProps(s.props);
    <label class="f">What they could do<input type="text" data-h="${key}" data-ha="${j}" data-hf="label" placeholder="${key[0]==='p'?'Get down to eye level and say…':'Offer the '+esc(name.toLowerCase())}"></label>
    <div class="chips">${[[10,'Helpful'],[5,'Okay'],[0,'Not helpful']].map(([v,l])=>`<button type="button" class="chip" data-act="hRate" data-k="${key}" data-i="${j}" data-v="${v}" aria-pressed="${+a.pts===v}">${l}</button>`).join('')}</div>
    <label class="f">Feedback they see<textarea rows="2" data-h="${key}" data-ha="${j}" data-hf="fb"></textarea></label>
-   <div class="two2"><label class="f">What changes in the scene<select data-h="${key}" data-ha="${j}" data-hf="mood">${moodOpts(a)}</select></label><label class="f">Then<select data-h="${key}" data-ha="${j}" data-hf="next">${nextOpts(a)}</select></label></div></div>`).join('')+(acts.length<4?`<button class="btn sm" data-act="hAdd" data-k="${key}">+ Add another move</button>`:''):''}</div>`}).join(''):'<p class="small">Add people or things above first.</p>'}</fieldset>`}
+   <div class="two2"><label class="f">What changes in the scene<select data-h="${key}" data-ha="${j}" data-hf="mood">${moodOpts(a)}</select></label><label class="f">Then<select data-h="${key}" data-ha="${j}" data-hf="next">${nextOpts(a)}</select></label></div>
+   <div class="two2"><label class="f">Sitcom gag${sel(`data-h="${key}" data-ha="${j}" data-hf="gt"`,GT,a.gt||'')}</label><label class="f">Gag text <small>(optional)</small><input type="text" data-h="${key}" data-ha="${j}" data-hf="gag" placeholder="Blank = a random one"></label></div></div>`).join('')+(acts.length<4?`<button class="btn sm" data-act="hAdd" data-k="${key}">+ Add another move</button>`:''):''}</div>`}).join(''):'<p class="small">Add people or things above first.</p>'}</fieldset>`}
 function remapHot(s,pre,idx){const H=hotOf(s),out={};Object.entries(H.items).forEach(([k,v])=>{if(k[0]!==pre){out[k]=v;return}const n=+k.slice(1);if(n===idx)return;out[pre+(n>idx?n-1:n)]=v});
  if(pre==='p')Object.values(out).flat().forEach(a=>{const m=String(a.mood||'').match(/^p(\d+)=(\w+)$/);if(m){const n=+m[1];a.mood=n===idx?'':`p${n>idx?n-1:n}=${m[2]}`}});H.items=out}
 
@@ -535,7 +790,7 @@ function openBuilder(){if(!drafts.length){drafts.push(newDraft());saveD()}D=Math
 function drawB(){const d=cur();
  $('dPick').innerHTML=drafts.map((x,i)=>`<option value="${i}" ${i===D?'selected':''}>${esc(x.title||'Untitled')}</option>`).join('');
  $('fromPick').innerHTML='<option value="">Pick a scenario to copy…</option>'+courses.map((c,i)=>`<option value="${i}">${esc(c.title)}</option>`).join('');
- $('bTitle').value=d.title||'';$('bBlurb').value=d.blurb||'';drawList();drawEd()}
+ $('bTitle').value=d.title||'';$('bBlurb').value=d.blurb||'';$('bEp').value=d.episode||'';drawList();drawEd()}
 function drawList(){const d=cur();$('sList').innerHTML=d.scenes.map((s,i)=>`<li><button class="sItem${s.type==='end'?' end':''}" data-i="${i}" aria-current="${i===S}"><b>${i===0?'▶ ':''}${esc(s.id)}</b><small>${esc(tName(s.type))}${s.choices&&s.choices.length?` · ${s.choices.length} choices`:''}${+s.timer?` · ${+s.timer}s timer`:''}</small><span>${esc(s.prompt||s.caption||'')}</span></button></li>`).join('');drawChecks()}
 function drawChecks(){const d=cur(),ids=new Set(d.scenes.map(s=>s.id)),out=[];
  d.scenes.forEach(s=>{if(s.type==='end')return;
@@ -560,18 +815,20 @@ function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  if(t==='video')h+=`<label class="f wide">YouTube link<input type="text" data-f="video" placeholder="https://www.youtube.com/watch?v=…"></label><label class="f">Start at (seconds)<input type="number" min="0" data-f="start"></label><label class="f">Stop at (seconds, optional)<input type="number" min="0" data-f="end"></label>`;
  if(t==='image')h+=`<label class="f wide">Picture link (a web address that ends in .jpg or .png works best)<input type="text" data-f="image"></label>`;
  h+='</div>';
- if(drawn(t))h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="plook" data-i="${i}" aria-label="Customize look" aria-expanded="${lookOpen.has(S+':'+i)}" title="Customize look">🎨</button><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>${lookOpen.has(S+':'+i)?lookPanel(p,i):''}`).join('')}${ps.length<4?'<button class="btn sm" data-act="padd">+ Add person</button>':''}</fieldset>`+propsBox(s);
+ if(drawn(t))h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="plook" data-i="${i}" aria-label="Customize look" aria-expanded="${lookOpen.has(S+':'+i)}" title="Customize look">🎨</button><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>${lookOpen.has(S+':'+i)?lookPanel(p,i):''}`).join('')}${ps.length<4?`<button class="btn sm" data-act="padd">+ Add person</button><div class="castq">Add a recurring cast member:${Object.entries(CAST).map(([k,c])=>`<button type="button" class="chip" data-act="pcast" data-k="${k}">${esc(c.n)}</button>`).join('')}</div>`:''}</fieldset>`+propsBox(s);
  h+='<div class="fg">';
  if(drawn(t)||t==='text')h+=`<label class="f wide">${t==='text'?'Big text on the card':'Speech bubble'} <small>${t==='text'?'':'Start with a name to point the bubble at them, like “Jordan: I’m not doing it.”'}</small><input type="text" data-f="speech"></label>`;
  h+=`<label class="f wide">${t==='end'?'Debrief message (shown with the score)':'Caption: what is happening'}<textarea rows="2" data-f="caption"></textarea></label>`;
  if(t==='explore')h+=`<label class="f wide">Goal: what are they trying to do? <small>Shown above the scene.</small><input type="text" data-f="prompt" placeholder="Help Sam get calm. Tap people and things in the room."></label><label class="f">Helpful moves needed to finish<input type="number" min="1" max="9" data-hg="1"></label><label class="f">When they finish, go to<select data-f="next">${opts(s.next,'— pick the next scene —')}</select></label>`;
  if(t!=='end'&&t!=='explore')h+=`<label class="f wide">Question to ask<input type="text" data-f="prompt"></label><label class="f">Timer in seconds <small>(0 = no timer)</small><input type="number" min="0" data-f="timer"></label>${+s.timer?`<label class="f">If time runs out${sel('data-f="timeout_next"',[['','Let them still choose (0 points)'],...cur().scenes.filter(x=>x!==s).map(x=>[x.id,'Go to '+x.id])],s.timeout_next||'')}</label>`:''}`;
  h+='</div>';
+ if(t!=='end')h+=`<fieldset class="fs" style="margin-top:4px"><legend>Sitcom mode (optional)</legend><p class="small" style="margin:0 0 10px">Keep the jokes on the adults, the building and the chaos, never on the student.</p><div class="fg" style="margin:0"><label class="f wide">Rewind: “Three minutes earlier…” <small>What set this moment off? Learners can rewind to it after a weaker choice.</small><input type="text" data-f="rewind" placeholder="The class switched to a 30-problem worksheet with no warning."></label><label class="f">Cameo when the scene starts${sel('data-f="cameoK"',[['','Nobody'],...Object.entries(CAST).map(([k,c])=>[k,c.n+', '+c.t])],s.cameoK||'')}</label><label class="f wide">Cameo line <small>(leave blank for a random one)</small><input type="text" data-f="cameoL"></label></div></fieldset>`;
  if(t==='explore')h+=hotBox(s);
  if(t!=='end'&&t!=='explore'){h+=`<h3>Choices</h3><p class="small" style="margin:4px 0 0">The choice with the most points is marked “Best choice”. Fewer points = “Partly there”, 0 = “Not recommended”.</p><div class="chs">${s.choices.map((c,i)=>`<div class="chc"><div class="chh"><i>${'ABCD'[i]}</i><b>Choice ${'ABCD'[i]}</b><button class="x" data-act="cdel" data-i="${i}" aria-label="Remove choice ${'ABCD'[i]}">✕</button></div>
   <label class="f">What staff could do<textarea rows="2" data-c="${i}" data-cf="text"></textarea></label>
   <div class="two"><label class="f">Points<input type="number" min="0" data-c="${i}" data-cf="pts"></label><label class="f">Then go to<select data-c="${i}" data-cf="next">${opts(c.next,'— pick the next scene —')}</select></label></div>
-  <label class="f">Feedback they see<textarea rows="3" data-c="${i}" data-cf="fb"></textarea></label></div>`).join('')}</div>${s.choices.length<4?'<button class="btn sm" data-act="cadd">+ Add choice</button>':''}`;
+  <label class="f">Feedback they see<textarea rows="3" data-c="${i}" data-cf="fb"></textarea></label>
+  <div class="two2"><label class="f">Sitcom gag${sel(`data-c="${i}" data-cf="gt"`,GT,c.gt||'')}</label><label class="f">Gag text <small>(optional)</small><input type="text" data-c="${i}" data-cf="gag" placeholder="Blank = a random one"></label></div></div>`).join('')}</div>${s.choices.length<4?'<button class="btn sm" data-act="cadd">+ Add choice</button>':''}`;
   if(!s.choices.length)h+=`<div class="fg"><label class="f">No choices here, so “Continue” goes to<select data-f="next">${opts(s.next,'— pick the next scene —')}</select></label></div>`}
  $('ed').innerHTML=h;
  $('ed').querySelectorAll('[data-f]').forEach(el=>{if(el.tagName!=='SELECT'){const v=s[el.dataset.f];el.value=el.type==='number'?(+v||0):(v??'')}});
@@ -611,6 +868,7 @@ $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!
  else if(a==='dup'){const c=JSON.parse(JSON.stringify(s));c.id=freeId(s.id+'-copy');d.scenes.splice(S+1,0,c);S++}
  else if(a==='del'){if(d.scenes.length<2){$('bMsg').textContent='A scenario needs at least one scene.';return}if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='🗑'}},3000);return}d.scenes.splice(S,1);S=Math.max(0,S-1)}
  else if(a==='padd'){const ps=people(s);ps.push({role:'student',mood:'calm',name:''});s.characters=serP(ps)}
+ else if(a==='pcast'){const ps=people(s),c=CAST[b.dataset.k];if(c&&ps.length<4){ps.push({role:c.role,mood:'calm',name:c.n,look:{...c.look}});s.characters=serP(ps)}}
  else if(a==='pdel'){const ps=people(s);ps.splice(i,1);s.characters=serP(ps);lookOpen.clear();remapHot(s,'p',i)}
  else if(a==='plook'){const key=S+':'+i;lookOpen.has(key)?lookOpen.delete(key):lookOpen.add(key);drawEd();return}
  else if(a==='prAdd'||a==='prColor'||a==='prSize'||a==='prLayer'||a==='prDel'){const pr=parseProps(s.props);
@@ -635,10 +893,11 @@ $('sAdd').onclick=()=>{const d=cur(),n=d.scenes.filter(s=>s.type!=='end').length
 $('eAdd').onclick=()=>{const d=cur();d.scenes.push(blankScene(freeId('ending'),'end'));S=d.scenes.length-1;changed(1);drawEd()};
 $('bTitle').oninput=()=>{cur().title=$('bTitle').value;saveD();$('dPick').options[D].text=cur().title||'Untitled'};
 $('bBlurb').oninput=()=>{cur().blurb=$('bBlurb').value;saveD()};
+$('bEp').oninput=()=>{cur().episode=$('bEp').value;saveD()};
 $('dPick').onchange=()=>{D=+$('dPick').value;S=0;drawB()};
 $('dNew').onclick=()=>{drafts.push(newDraft());D=drafts.length-1;S=0;saveD();drawB();$('bTitle').select()};
 $('fromPick').onchange=()=>{const c=courses[+$('fromPick').value];if(!c)return;
- drafts.push({title:c.title+' (copy)',blurb:c.blurb||'',scenes:c.scenes.map(s=>({...blankScene(s.id,s.type),...JSON.parse(JSON.stringify(s)),characters:s.characters||'',choices:(s.choices||[]).map(x=>C(x.text||'',x.next||'',x.fb||'',+x.pts||0))}))});
+ drafts.push({title:c.title+' (copy)',blurb:c.blurb||'',episode:c.episode||'',scenes:c.scenes.map(s=>({...blankScene(s.id,s.type),...JSON.parse(JSON.stringify(s)),characters:s.characters||'',choices:(s.choices||[]).map(CG)}))});
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent=`Copied “${c.title}”. Edit away. The original isn’t changed.`};
 $('dDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.armed;b.textContent='Delete scenario'},3000);return}
  delete b.dataset.armed;b.textContent='Delete scenario';drafts.splice(D,1);if(!drafts.length)drafts.push(newDraft());D=Math.max(0,D-1);S=0;saveD();drawB()};
@@ -647,11 +906,11 @@ $('bPlay').onclick=()=>playDraft(false);
 $('bPlayHere').onclick=()=>playDraft(true);
 $('bBack').onclick=()=>{rebuild();show('start');window.scrollTo(0,0)};
 $('toBuild').onclick=openBuilder;
-const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes','props','hotspots'];
+const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes','props','hotspots','episode','rewind','cameo','a_gag','b_gag','c_gag','d_gag'];
 const HEAD=COLS.map(k=>k.replace(/_/g,' ').replace(/\bid\b/,'ID').replace(/\burl\b/,'URL').replace(/^./,c=>c.toUpperCase()));
 function sheetRows(d){const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(["=+\-@])/,' $1');
- return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:drawn(s.type)?s.setting:'',characters:drawn(s.type)?s.characters:'',props:drawn(s.type)?(s.props||''):'',hotspots:s.type==='explore'&&s.hot?JSON.stringify(s.hot):'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:''};
-  s.choices.filter(c=>String(c.text).trim()).forEach((c,j)=>{const k='abcd'[j];o[k]=c.text;o[k+'_next']=c.next;o[k+'_feedback']=c.fb;o[k+'_points']=+c.pts||0});return COLS.map(k=>cl(o[k])).join('\t')})}
+ return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:drawn(s.type)?s.setting:'',characters:drawn(s.type)?s.characters:'',props:drawn(s.type)?(s.props||''):'',hotspots:s.type==='explore'&&s.hot?JSON.stringify(s.hot):'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:'',episode:i?'':(d.episode||''),rewind:s.type==='end'?'':(s.rewind||''),cameo:s.type!=='end'&&s.cameoK?s.cameoK+'|'+(s.cameoL||''):''};
+  s.choices.filter(c=>String(c.text).trim()).forEach((c,j)=>{const k='abcd'[j];o[k]=c.text;o[k+'_next']=c.next;o[k+'_feedback']=c.fb;o[k+'_points']=+c.pts||0;o[k+'_gag']=gagSer(c)});return COLS.map(k=>cl(o[k])).join('\t')})}
 $('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').checked?[HEAD.join('\t'),...rows]:rows).join('\n');
  const how=$('bHdr').checked?'Click cell A1 of an empty tab named Scenes and paste.':'In your Scenes tab, click column A of the first empty row and paste.';
  try{await navigator.clipboard.writeText(txt);$('bMsg').textContent=`Copied ${rows.length} rows. ${how}`}
@@ -659,24 +918,24 @@ $('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').ch
 $('bSave').onclick=()=>{const d=cur(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=(d.title||'scenario').replace(/[^\w -]+/g,'').trim()+'.json';document.body.appendChild(a);a.click();a.remove();$('bMsg').textContent='Backup downloaded. Use “Open backup” on any device to keep editing.'};
 $('bOpenBtn').onclick=()=>$('bOpen').click();
 $('bOpen').onchange=async()=>{const f=$('bOpen').files[0];if(!f)return;try{const j=JSON.parse(await f.text());const list=(Array.isArray(j)?j:[j]).filter(x=>x&&Array.isArray(x.scenes)&&x.scenes.length);if(!list.length)throw 0;
- list.forEach(x=>drafts.push({title:x.title||'Opened scenario',blurb:x.blurb||'',scenes:x.scenes.map(s=>({...blankScene(s.id||'s1',s.type||'illustrated'),...s,choices:(s.choices||[]).map(c=>C(c.text||'',c.next||'',c.fb||'',+c.pts||0))}))}));
+ list.forEach(x=>drafts.push({title:x.title||'Opened scenario',blurb:x.blurb||'',episode:x.episode||'',scenes:x.scenes.map(s=>({...blankScene(s.id||'s1',s.type||'illustrated'),...s,choices:(s.choices||[]).map(CG)}))}));
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent='Backup opened.'}catch(e){$('bMsg').textContent='That file isn’t a Behavior Sim backup.'}$('bOpen').value=''};
 
 /* ---------- Events ---------- */
 $('courses').onclick=e=>{const b=e.target.closest('.course');if(!b)return;pick=+b.dataset.i;drawCourses()};
 $('begin').onclick=()=>start();
 $('area').onclick=e=>{const x=e.target.closest('.actb');if(x){exDo(x.dataset.key,+x.dataset.j);return}const b=e.target.closest('.choice');if(b)choose(+b.dataset.i)};
-document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice:not(.actb)'))choose(i%4)});
-$('quit').onclick=()=>{stopTimer();if(G)G.ex=null;$('stage').classList.remove('explore','hint');const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
+document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed||OVS.size)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice:not(.actb)'))choose(i%4)});
+$('quit').onclick=()=>{stopTimer();sitKill();$('cameo').innerHTML='';if(G)G.ex=null;$('stage').classList.remove('explore','hint');const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('again').onclick=()=>{const b=G.fromB;pick=courses.indexOf(G.c);start(b)};
-$('home').onclick=()=>{const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
+$('home').onclick=()=>{sitKill();const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('print').onclick=()=>{try{window.print();$('printMsg').textContent='If nothing opened, printing works from your GitHub site.'}catch(e){$('printMsg').textContent='Printing works from your GitHub site.'}};
 $('sheetLoad').onclick=()=>loadSheet($('sheetIn').value);
 $('shareBtn').onclick=async()=>{const src=$('sheetIn').value.trim();const u=location.origin+location.pathname+(src?`?sheet=${encodeURIComponent(src)}&course=${encodeURIComponent(courses[pick].title)}`:'');try{await navigator.clipboard.writeText(u);$('sheetMsg').textContent='Link copied. Anyone who opens it goes straight to this scenario.'}catch(e){$('sheetMsg').textContent=u}};
 
 $('who').value=store.get('bsim.who');
 const qs=new URLSearchParams(location.search),saved=qs.get('sheet')||store.get('bsim.sheet');
-rebuild();show('start');meter();
+rebuild();show('start');meter();drawFx();
 if(saved){$('sheetIn').value=saved;loadSheet(saved,true)}
 }
 </script>
