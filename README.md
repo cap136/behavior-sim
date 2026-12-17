@@ -13,6 +13,24 @@ Click **Build or edit a scenario** on the start page to write scenes visually: p
 
 In the builder, tap anything in the scene picture to change it. Tap a person's hair, face, shirt, glasses, wheelchair or name and a menu for that part pops up (Face & feeling, Hair, Clothes & size, Extras, Name & role). Tap an object for size, layer, color, duplicate or remove. Tap the background to change the setting or add people and things. Tap the speech bubble or caption to type right on it. The menu box can be dragged by its top bar, shrunk with the minus button, or closed by tapping outside it. Changes save as you go.
 
+## Animal characters and behavior animations
+
+Any person in a drawn scene can be an animal: cat, dog, bear, bunny, fox, mouse, panda or frog, with a fur color. Animals keep their shirt, extras and wheelchair. In the builder, tap a person and use the **Animal** tab.
+
+The **Action** tab makes a person act out a behavior as a looping cartoon (in that scene only):
+
+- Aggression: hitting, kicking, pushing, throwing things, biting others, grabbing / pulling
+- Self-injury (SIB): hitting own head, head banging, biting own hand, scratching / picking
+- Other: dropping to the floor, running off, screaming, crying, rocking, hand flapping, covering ears, hiding face
+
+The cartoons stay simple and non-graphic (motion lines and a small "pow" star, no injuries). Behaviors face the nearest person. If someone has reduced motion turned on, a still pose shows instead.
+
+In tap (interactive) scenes, a move can make the person **stop** the behavior, and any move that makes them calm or happy also stops it.
+
+In the Google Sheet, add these to the person's look, like `student:angry:Benny:animal=bear;fur=#8d5a3b;act=hit`. Action codes: hit, kick, push, throw, bite, grab, headhit, headbang, handbite, scratch, flop, run, scream, cry, rock, flap, ears, hide.
+
+The sample **Paws off: aggression at recess** shows it in action.
+
 ## Sitcom mode
 
 Sitcom mode (on by default, toggle on the start page or during a scenario) plays each scenario like a TV episode:
