@@ -23,6 +23,16 @@ Tap **Type a story, watch a cartoon** on the start page. Write a story or script
 - Tap a line and the cartoon jumps to it; tap the cartoon and its line is picked. **From here** plays from that line. While playing, the line being shown is highlighted.
 - **+ Someone talks**, **+ What happens**, **+ New place** and **+ Narrator** add lines at the end.
 
+**Tags** sit above the lines, in groups: Behaviors (hits, kicks, cries, runs off...), Calming (calms down, takes a breath, sits down, smiles, stops, gets a hug), Feelings, Comes and goes (walks in, leaves) and Places.
+
+- Drag a tag onto someone's line and they do it while they talk (it shows as a chip on that line; it's written next to their name, like `Benny (angry, cries): No!`).
+- Drop it between lines (a red bar shows where) to add a new "What happens" line there, like `[Benny cries]`.
+- Tap a tag to add it to the line you're on.
+- Then a small **Who** box pops up: pick who does it (or **Everyone**). Tap a tag on a line, or the **Who:** button on a "What happens" line, to change who later.
+- Drag a tag from one line to another to move it; the x on it removes it. A new behavior replaces the old one on that line, and a calming tag ends it.
+- **leaves** takes someone out of the scene after that moment; **walks in** brings them in.
+- The tag tray stays at the top while you scroll the lines.
+
 **Type freely** shows the same script as plain text. Both edit the same story.
 
 Characters walk in the first time they're mentioned in a scene and slide over to make room. Whoever is talking bounces. The **Cast** list changes anyone's look, size, voice, wheelchair or AAC without changing the script, and **Characters are** can make everyone animals or everyone people. Play, Pause, Back, Next, the slider, Speed and **Show what's happening** (stage directions as captions) are under the picture. Space bar plays or pauses; the arrow keys step.
