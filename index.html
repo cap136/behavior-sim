@@ -399,6 +399,18 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes sttalk{50%{transform:translateY(-6px) scaleY(1.02)}}
 #stMsg{min-height:1.4em}
+.sttabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}.sttabs b{flex:1 1 auto}
+#stLinesWrap{max-height:62vh;overflow:auto;padding:2px;border-radius:12px}
+.stl .sl{grid-template-columns:30px 22px minmax(0,1fr) auto 44px;grid-template-areas:"g n w p x" "g n t t t";row-gap:6px}.stl .sl .dgrip{grid-area:g;align-self:start}.stl .sl .dn{grid-area:n;align-self:start;padding-top:10px}.stl .sl .slw{grid-area:w;display:flex;gap:6px;flex-wrap:wrap}.stl .sl .slw select[data-sf=who]{flex:1 1 140px;width:auto}.stl .sl .slw select[data-sf=feel]{flex:0 1 130px;width:auto;min-height:40px}.stl .sl textarea{grid-area:t}.stl .sl [data-sgo]{grid-area:p}.stl .sl .x{grid-area:x}
+.slw{display:grid;gap:4px}.slw select,.slnew{font:inherit;font-weight:700;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;width:100%;box-sizing:border-box}
+.slw select[data-sf=feel]{font-weight:600;font-size:14px;min-height:34px}
+.sl textarea{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.sl.k-do textarea{font-style:italic;background:var(--sky)}.sl.k-scene{background:#ffd24a33}.sl.k-scene textarea{font-weight:700}.sl.k-narr textarea{font-style:italic}
+.sl .x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.stadd{margin:8px 0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#stStage{cursor:pointer}
+@media(max-width:600px){.stl .sl{grid-template-columns:30px minmax(0,1fr) 44px;grid-template-areas:"g w x" "g t t" "g p p"}.stl .sl .dn{display:none}.stl .sl [data-sgo]{justify-self:start}}
 @media(max-width:600px){.stc{grid-template-columns:60px 1fr}.stc>svg{width:60px;height:48px}.sthear{grid-column:1/-1}}
 </style>
 <section id="story" class="wrap hide" aria-labelledby="stH">
@@ -415,8 +427,12 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
         <li>Who's who, if you want: <code>Cast: Benny (bear, kid), Ms. Park (teacher, calm voice)</code>. Animals, wheelchair, AAC and voices work here too.</li>
         <li>Any other line is the narrator, like <code>Two minutes later...</code></li></ul>
         <p class="small" style="margin:4px 0 0">Behaviors it knows: hitting, kicking, pushing, throwing, biting, grabbing, head hitting or banging, hand biting, scratching, dropping to the floor, running off, screaming, crying, rocking, hand flapping, covering ears and hiding face.</p></details>
-      <label class="f" for="stText">Your story or script</label>
-      <textarea id="stText" spellcheck="true" placeholder="Scene: playground&#10;Pip: I got here first!&#10;Benny (angry): It's MY turn!&#10;[Benny pushes]"></textarea>
+      <div class="sttabs" id="stTabs" role="group" aria-label="How to write"><b>Your story or script</b><button type="button" class="chip" data-view="lines">Line by line</button><button type="button" class="chip" data-view="text">Type freely</button></div>
+      <div id="stLinesWrap"><div id="stLines"></div></div>
+      <div class="row stadd" id="stAdd"><button type="button" class="btn sm" data-sadd="say">+ Someone talks</button><button type="button" class="btn sm" data-sadd="do">+ What happens</button><button type="button" class="btn sm" data-sadd="scene">+ New place</button><button type="button" class="btn sm" data-sadd="narr">+ Narrator</button></div>
+      <datalist id="stPlaces"><option value="classroom"><option value="hallway"><option value="playground"><option value="cafeteria"><option value="home"></datalist>
+      <div id="stTextWrap"><label class="sr" for="stText">Your story or script</label>
+      <textarea id="stText" spellcheck="true" placeholder="Scene: playground&#10;Pip: I got here first!&#10;Benny (angry): It's MY turn!&#10;[Benny pushes]"></textarea></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="stExample">Try an example</button><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As written</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
       <h2 style="font-size:20px;margin:18px 0 8px">Cast</h2>
       <div id="stCast"></div>
@@ -1380,17 +1396,17 @@ function stTags(t,c){t=' '+String(t||'').toLowerCase()+' ';const L=c.look;
  for(const [k,r] of STW.ex)if(new RegExp(r).test(t))L[k]='1';
  for(const [k,r] of STW.mood)if(r.test(t)){c.mood=k;break}}
 /* read the whole script into beats: each beat is one bubble, one stage direction or one scene card */
-function stParse(src){const cast={},order=[];let title='',setting='',present=[],state={},last=null,scenes=0;const beats=[];
+function stParse(src){const cast={},order=[];let title='',setting='',present=[],state={},last=null,scenes=0;const beats=[];let LN=0;
  const get=(raw,tags)=>{let name=String(raw).replace(/\s+/g,' ').trim();const key=stKey(name);if(!key||key==='narrator')return null;
   if(!cast[key]){const c={id:key,name:/^[A-Z0-9 .'-]+$/.test(name)&&name.length>2?name.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()):name,role:'',mood:'calm',look:{}};
    for(const [k,r] of STW.role)if(r.test(key)){c.role=k;break}cast[key]=c;order.push(key)}
   if(tags)stTags(tags,cast[key]);return cast[key]};
  const st=id=>state[id]||(state[id]={mood:(cast[id]&&cast[id].mood)||'calm',act:''});
  const enter=id=>{if(!present.includes(id))present.push(id);st(id)};
- const snap=(extra)=>beats.push({setting:setting||'classroom',cast:present.map(id=>({id,mood:st(id).mood,act:st(id).act})),...extra});
+ const snap=(extra)=>beats.push({src:LN,setting:setting||'classroom',cast:present.map(id=>({id,mood:st(id).mood,act:st(id).act})),...extra});
  const newScene=(where,label)=>{setting=stSet(where)||setting||'classroom';present=[];state={};scenes++;
   const m=String(where).match(/\bwith\b(.+)$/i);if(m)m[1].split(/,|\band\b|&/).map(x=>x.trim()).filter(Boolean).forEach(n=>{const c=get(n);if(c)enter(c.id)});
-  beats.push({card:1,setting,text:label||STSET[setting]||'',cast:[]})};
+  beats.push({src:LN,card:1,setting,text:label||STSET[setting]||'',cast:[]})};
  const named=t=>{const lo=' '+t.toLowerCase()+' ';const hit=order.filter(id=>{const n=cast[id].name.toLowerCase(),f=n.split(' ')[0];return lo.includes(n)||(f.length>2&&!/^(ms|mr|mrs|dr|miss)\.?$/.test(f)&&new RegExp('\\b'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(lo))});
   if(!hit.length&&/\b(he|she|they|him|her|them|his|their)\b/.test(lo)&&last)hit.push(last);return hit};
  const direct=(t)=>{const lo=t.toLowerCase(),who=named(t);let changed=false;
@@ -1401,7 +1417,7 @@ function stParse(src){const cast={},order=[];let title='',setting='',present=[],
    for(const [k,r] of STW.mood)if(r.test(lo)){S.mood=k;changed=true;break}
    if(sto&&!/smil|happy/.test(lo)&&S.mood!=='happy')S.mood='calm'});
   return {who,changed}};
- String(src||'').replace(/\r/g,'').split('\n').forEach(raw=>{const line=raw.trim();if(!line)return;let m;
+ String(src||'').replace(/\r/g,'').split('\n').forEach((raw,ln)=>{LN=ln;const line=raw.trim();if(!line)return;let m;
   if((m=line.match(/^title\s*[:\-]\s*(.+)$/i))){title=m[1].trim();return}
   if((m=line.match(/^(cast|characters|starring)\s*[:\-]\s*(.+)$/i))){m[2].split(/,(?![^(]*\))/).forEach(x=>{const p=x.match(/^\s*([^()]+?)\s*(?:\(([^)]*)\))?\s*$/);if(p)get(p[1],p[2]||'')});return}
   if((m=line.match(/^(scene|setting|place|location)\s*[:\-]\s*(.+)$/i))){newScene(m[2],'');return}
@@ -1434,7 +1450,7 @@ function stScene(b){return {id:'st',type:'illustrated',setting:b.setting,props:'
 /* draw one beat, sliding people from where they were */
 function stPaint(i,still){const b=STO.beats[i],el=$('stStage');if(!b)return;el.querySelectorAll('.stcard').forEach(x=>x.remove());
  if(b.card){paintStage(el,{id:'st',type:'illustrated',setting:b.setting,characters:'',props:'',speech:''},0);el.querySelectorAll('.bubble,.bcount,.dlbtn').forEach(x=>x.remove());el.insertAdjacentHTML('beforeend',`<div class="stcard"><span>${esc(b.text)}</span></div>`);
-  STO.px={};$('stCap').textContent='';$('stCap').hidden=true;stCount();return}
+  STO.px={};$('stCap').textContent='';$('stCap').hidden=true;stCount();stMark();return}
  const s=stScene(b);paintStage(el,s,0);el.querySelectorAll('.bcount,.dlbtn').forEach(x=>x.remove());
  if(!b.cast.length&&!b.line)el.querySelectorAll('.textcard').forEach(x=>x.remove());
  const n=b.cast.length,talk=b.line&&b.line.who?stKey(b.line.who):'',moving=!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1442,7 +1458,7 @@ function stPaint(i,still){const b=STO.beats[i],el=$('stStage');if(!b)return;el.q
   const nx=800*(+g.dataset.person+1)/(n+1),px=STO.px[x.id];
   if(moving){const dx=px==null?(nx<400?-nx-160:960-nx):px-nx;if(Math.abs(dx)>1){g.style.transform=`translateX(${dx}px)`;g.getBoundingClientRect();requestAnimationFrame(()=>{g.style.transition='transform .7s cubic-bezier(.3,.7,.3,1)';g.style.transform=''})}}
   STO.px[x.id]=nx});
- const cap=$('stCap');cap.textContent=b.dir&&STO.dirs?b.dir:'';cap.hidden=!cap.textContent;stCount()}
+ const cap=$('stCap');cap.textContent=b.dir&&STO.dirs?b.dir:'';cap.hidden=!cap.textContent;stCount();stMark()}
 function stCount(){const n=STO.beats.length;$('stPos').max=Math.max(0,n-1);$('stPos').value=STO.i;$('stCount').textContent=n?`${STO.i+1} of ${n}`:'';$('stPlay').textContent=STO.on?'Pause':(STO.i>=n-1&&n?'Play again':'Play')}
 function stStop(){STO.on=false;STO.k++;clearTimeout(STO.t);if(TTS)try{speechSynthesis.cancel()}catch(e){}stCount()}
 function stRun(){const k=++STO.k;if(!STO.on)return;const b=STO.beats[STO.i];if(!b){stStop();return}stPaint(STO.i);const sp=STO.speed;
@@ -1453,6 +1469,66 @@ function stRun(){const k=++STO.k;if(!STO.on)return;const b=STO.beats[STO.i];if(!
  STO.t=setTimeout(next,(b.dir&&STO.dirs?1500+20*b.dir.length:1300)/sp)}
 function stEnd(){const el=$('stStage');el.insertAdjacentHTML('beforeend',`<div class="stcard stendc"><span>The end</span></div>`);$('stCap').hidden=true}
 function stGo(i,play){stStop();STO.i=Math.max(0,Math.min(STO.beats.length-1,i));if(play){STO.on=true;stRun()}else stPaint(STO.i,true);stCount()}
+
+/* ---------- the script, line by line: pick who says it, drag to reorder, tap a line to jump the cartoon there ---------- */
+const SL={meta:[],rows:[],typing:false,focus:-1,view:store.get('bsim.stView')||'lines',drag:null};
+const STFEEL=[['','Feeling'],['happy','Happy'],['sad','Sad'],['angry','Angry'],['upset','Upset'],['worried','Worried'],['surprised','Surprised'],['calm','Calm']];
+function slRead(txt){const meta=[],rows=[];String(txt||'').replace(/\r/g,'').split('\n').forEach((raw,ln)=>{const line=raw.trim();if(!line)return;let m;
+ if(/^(title|cast|characters|starring)\s*[:\-]/i.test(line)){meta.push(line);return}
+ if((m=line.match(/^(?:scene|setting|place|location)\s*[:\-]\s*(.+)$/i))||(m=line.match(/^\[\s*(?:scene|setting)\s*[:\-]?\s*([^\]]+)\]$/i))||(m=line.match(/^(?:int|ext)\.?\s+(.+)$/i))){rows.push({k:'scene',text:m[1].trim(),ln});return}
+ if((m=line.match(/^[\[(*_](.+)[\])*_]$/))){rows.push({k:'do',text:m[1].trim(),ln});return}
+ if((m=line.match(/^([^:\[\]()]{1,32}?)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/))&&!/^https?$/i.test(m[1])){const who=m[1].trim();if(/^narrator$/i.test(who)){rows.push({k:'narr',text:m[3].trim(),ln});return}rows.push({k:'say',who,feel:(m[2]||'').trim(),text:m[3].trim(),ln});return}
+ rows.push({k:'narr',text:line,ln})});return {meta,rows}}
+function slWrite(){const out=[...SL.meta];if(out.length)out.push('');SL.rows.forEach((r,i)=>{if(r.k==='scene'&&i>0&&out.length&&out[out.length-1]!=='')out.push('');
+ const t=String(r.text||'').replace(/\s*\n\s*/g,' ').trim();out.push(r.k==='scene'?'Scene: '+(t||'classroom'):r.k==='do'?'['+(t||' ')+']':r.k==='narr'?(!t?'Narrator:':/^[^:\[\]()]{1,32}:/.test(t)||/^(title|cast|scene|setting)\b/i.test(t)||/^[\[(*_]/.test(t)?'Narrator: '+t:t):(r.who||'Someone')+(r.feel?' ('+r.feel+')':'')+': '+t)});
+ return out.join('\n')}
+/* a change made in the line list: write it into the script and refresh the cartoon */
+function slSave(redraw){clearTimeout(stT);$('stText').value=slWrite();SL.rows=slRead($('stText').value).rows.map((r,i)=>({...r,feel:SL.rows[i]&&SL.rows[i].k==='say'?SL.rows[i].feel:r.feel}));stBuild(true);stSave();if(redraw)stLines()}
+const slNames=()=>{const seen=new Set(),out=[];STO.order.forEach(id=>{const n=STO.cast[id].name;if(!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());out.push(n)}});SL.rows.forEach(r=>{if(r.k==='say'&&r.who&&!seen.has(r.who.toLowerCase())){seen.add(r.who.toLowerCase());out.push(r.who)}});return out};
+const slBeat=ln=>STO.beats.findIndex(b=>b.src===ln);
+function stLines(){const box=$('stLines');if(!box)return;$('stTabs').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===SL.view));
+ $('stLinesWrap').hidden=SL.view!=='lines';$('stTextWrap').hidden=SL.view==='lines';if(SL.view!=='lines')return;
+ const ae=document.activeElement;if(SL.focus<0&&ae&&box.contains(ae)&&ae.matches('textarea[data-si]'))SL.focus=+ae.dataset.si;
+ SL.meta=slRead($('stText').value).meta;SL.rows=slRead($('stText').value).rows;const names=slNames(),cur=STO.beats[STO.i];
+ SL.busy=true;try{if(!SL.rows.length){box.innerHTML=`<p class="small">No lines yet. Add the first one below, or tap Try an example.</p>`;return}
+ box.innerHTML=`<ol class="dlist stl" id="stOl">${SL.rows.map((r,i)=>{const who=r.k==='say'?r.who:'__'+r.k,on=cur&&cur.src===r.ln;
+  const opts=names.map(n=>`<option value="${esc(n)}"${r.k==='say'&&n.toLowerCase()===String(r.who).toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')+`<option value="__narr"${r.k==='narr'?' selected':''}>Narrator</option><option value="__do"${r.k==='do'?' selected':''}>What happens</option><option value="__scene"${r.k==='scene'?' selected':''}>New place</option><option value="__new">Someone new...</option>`;
+  const ph=r.k==='do'?'Benny pushes':r.k==='scene'?'playground':r.k==='narr'?'Later that day...':'What they say';
+  return `<li class="dl sl k-${r.k}${on?' on':''}" data-i="${i}"><button type="button" class="dgrip" data-sgrip="${i}" aria-label="Move line ${i+1}. Drag, or use the up and down arrow keys." title="Drag to reorder"></button><span class="dn" aria-hidden="true">${i+1}</span>
+   <div class="slw"><select data-si="${i}" data-sf="who" aria-label="Who or what line ${i+1} is">${opts}</select>${r.k==='say'?`<select data-si="${i}" data-sf="feel" aria-label="Feeling for line ${i+1}">${STFEEL.map(([v,l])=>`<option value="${v}"${(r.feel||'')===v?' selected':''}>${l}</option>`).join('')}${r.feel&&!STFEEL.some(f=>f[0]===r.feel)?`<option value="${esc(r.feel)}" selected>${esc(r.feel)}</option>`:''}</select>`:''}</div>
+   <textarea rows="1" data-si="${i}" data-sf="text" aria-label="Line ${i+1}" placeholder="${ph}"${r.k==='scene'?' list="stPlaces"':''}>${esc(r.text)}</textarea>
+   <button type="button" class="btn sm" data-sgo="${i}" aria-label="Play from line ${i+1}">From here</button><button type="button" class="x" data-sdel="${i}" aria-label="Remove line ${i+1}">&#10005;</button></li>`}).join('')}</ol>`}finally{SL.busy=false}
+ if(SL.focus>=0){const t=box.querySelector(`textarea[data-si="${SL.focus}"]`);SL.focus=-1;if(t){SL.busy=true;t.focus();SL.busy=false;SL.typing=true;const n=t.value.length;if(SL.sel)t.setSelectionRange(0,n);else t.setSelectionRange(n,n)}}}
+function stMark(){const box=$('stLines'),b=STO.beats[STO.i];if(!box||!b)return;let hit=null;box.querySelectorAll('li.sl').forEach(li=>{const r=SL.rows[+li.dataset.i],on=!!r&&r.ln===b.src;li.classList.toggle('on',on);if(on)hit=li});
+ if(hit&&STO.on){const c=$('stLinesWrap'),a=hit.getBoundingClientRect(),w=c.getBoundingClientRect();if(a.top<w.top||a.bottom>w.bottom)c.scrollTop+=a.top-w.top-w.height/3}}
+const slNext=i=>{const r=SL.rows[i];if(!r||r.k!=='say')return {k:'say',who:slNames()[0]||'',feel:'',text:''};for(let j=i-1;j>=0;j--){const q=SL.rows[j];if(q.k==='say'&&q.who.toLowerCase()!==r.who.toLowerCase())return {k:'say',who:q.who,feel:'',text:''}}const o=slNames().find(n=>n.toLowerCase()!==r.who.toLowerCase());return {k:'say',who:o||r.who,feel:'',text:''}};
+$('stLines')&&(()=>{const box=$('stLines');
+ box.addEventListener('focusin',e=>{const el=e.target.closest('[data-si]');if(!el)return;if(el.dataset.sf==='text')SL.typing=true;const r=SL.rows[+el.dataset.si];if(!r||STO.on)return;const k=slBeat(r.ln);if(k>=0&&k!==STO.i)stGo(k,false)});
+ box.addEventListener('focusout',e=>{if(SL.busy||!e.target.matches('textarea[data-si]'))return;SL.sel=0;SL.typing=false;setTimeout(()=>{if(SL.busy||SL.drag||box.contains(document.activeElement))return;stLines()},0)});
+ box.addEventListener('input',e=>{const el=e.target.closest('textarea[data-si]');if(!el)return;SL.sel=0;SL.rows[+el.dataset.si].text=el.value.replace(/\s*\n\s*/g,' ');clearTimeout(stT);stT=setTimeout(()=>{$('stText').value=slWrite();const keep=SL.rows;stBuild(true);SL.rows=slRead($('stText').value).rows;stSave();const r=SL.rows[+el.dataset.si];if(r&&!STO.on){const k=slBeat(r.ln);if(k>=0)stGo(k,false)}},350)});
+ box.addEventListener('change',e=>{const el=e.target.closest('select[data-si]');if(!el)return;const i=+el.dataset.si,r=SL.rows[i],v=el.value;
+  if(el.dataset.sf==='feel'){r.feel=v;slSave(true);return}
+  if(v==='__new'){const inp=document.createElement('input');inp.type='text';inp.placeholder='Name';inp.setAttribute('aria-label','New name for line '+(i+1));inp.className='slnew';el.replaceWith(inp);inp.focus();
+   const done=ok=>{const n=inp.value.trim();if(ok&&n){r.k='say';r.who=n.replace(/[:\[\]()]/g,'');r.feel=r.feel||''}slSave(true)};inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();inp.onblur=null;done(true)}else if(k.key==='Escape'){inp.onblur=null;done(false)}});inp.onblur=()=>done(true);return}
+  if(v.startsWith('__')){r.k=v.slice(2);if(r.k!=='say')r.feel=''}else{r.k='say';r.who=v}slSave(true)});
+ box.addEventListener('keydown',e=>{const el=e.target;
+  if(el.matches('textarea[data-si]')){const i=+el.dataset.si;
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();SL.rows[i].text=el.value.replace(/\s*\n\s*/g,' ').trim();SL.rows.splice(i+1,0,slNext(i));if(!SL.rows[i+1].who&&SL.rows[i+1].k==='say')SL.rows[i+1].k='narr';SL.rows[i+1].text=' ';SL.focus=i+1;SL.typing=false;slSave(true);const t=box.querySelector(`textarea[data-si="${i+1}"]`);if(t)t.value=''}
+   else if(e.key==='Backspace'&&!el.value&&SL.rows.length>1){e.preventDefault();SL.rows.splice(i,1);SL.focus=Math.max(0,i-1);SL.typing=false;slSave(true)}
+   else if(e.key==='Escape')el.blur();return}
+  const g=el.closest('[data-sgrip]');if(g&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const i=+g.dataset.sgrip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=SL.rows.length)return;[SL.rows[i],SL.rows[j]]=[SL.rows[j],SL.rows[i]];slSave(true);const ng=box.querySelector(`[data-sgrip="${j}"]`);if(ng)ng.focus()}});
+ box.addEventListener('click',e=>{const d=e.target.closest('[data-sdel]'),g=e.target.closest('[data-sgo]');
+  if(d){SL.rows.splice(+d.dataset.sdel,1);slSave(true);return}
+  if(g){const r=SL.rows[+g.dataset.sgo],k=r?slBeat(r.ln):-1;if(k>=0){$('stStage').scrollIntoView({behavior:'smooth',block:'nearest'});stGo(k,true)}}});
+ box.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-sgrip]');if(!g)return;const li=g.closest('.sl');SL.drag={li,list:li.parentElement,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ box.addEventListener('pointermove',e=>{const D=SL.drag;if(!D)return;let before=null;for(const x of D.list.children){if(x===D.li)continue;const q=x.getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=x;break}}if(before!==D.li.nextElementSibling){D.list.insertBefore(D.li,before);D.moved=true}
+  const c=$('stLinesWrap'),w=c.getBoundingClientRect();if(e.clientY<w.top+30)c.scrollTop-=10;else if(e.clientY>w.bottom-30)c.scrollTop+=10});
+ const end=()=>{const D=SL.drag;if(!D)return;SL.drag=null;D.li.classList.remove('drag');if(!D.moved)return;const order=[...D.list.children].map(x=>+x.dataset.i);SL.rows=order.map(i=>SL.rows[i]);slSave(true)};
+ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)})();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sadd]');if(a){const k=a.dataset.sadd,last=SL.rows.length-1;SL.sel=k==='scene'?1:0;const r=k==='say'?slNext(last):{k,text:' '};if(k==='say'&&!r.who)r.k='narr';r.text=' ';SL.rows.push(r);SL.focus=SL.rows.length-1;slSave(true);const t=$('stLines').querySelector(`textarea[data-si="${SL.focus}"]`);if(t)t.value='';return}
+ const v=e.target.closest('#stTabs [data-view]');if(v){SL.view=v.dataset.view;store.set('bsim.stView',SL.view);if(SL.view==='lines')stLines();else{stLines();$('stText').focus()}}});
+/* tap the cartoon to jump to that line in the script */
+$('stStage')&&$('stStage').addEventListener('click',()=>{if(STO.on||SL.view!=='lines')return;const b=STO.beats[STO.i];if(!b)return;const i=SL.rows.findIndex(r=>r.ln===b.src);const t=$('stLines').querySelector(`textarea[data-si="${i}"]`);if(t){t.focus();t.scrollIntoView({block:'nearest'})}});
 /* the cast list: change anyone's animal, size, voice, wheelchair or AAC without touching the script */
 function stCastList(){const box=$('stCast');if(!STO.order.length){box.innerHTML=`<p class="small">Characters show up here as soon as someone talks in your script.</p>`;return}
  const an=`<option value="">Person</option>`+ANK.map(a=>`<option value="${a}">${ANIMALS[a].n}</option>`).join(''),vo=VOX.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');
@@ -1475,7 +1551,7 @@ function stLoad(i){STO.cur=i;const o=STO.list[i]||{title:'',text:'',over:{},mode
 function stBuild(keep){const r=stParse($('stText').value);STO.cast=r.cast;STO.order=r.order;STO.beats=r.beats;if(r.title&&!$('stTitle').value.trim())$('stTitle').value=r.title;
  Object.keys(STO.over).forEach(k=>{if(!r.cast[k])delete STO.over[k]});stCastList();
  $('stEmpty').hidden=!!STO.beats.length;$('stWatch').hidden=!STO.beats.length;
- const pos=keep?Math.min(STO.i,Math.max(0,STO.beats.length-1)):0;if(!STO.on)stGo(pos,false)}
+ const pos=keep?Math.min(STO.i,Math.max(0,STO.beats.length-1)):0;if(!STO.on)stGo(pos,false);if(!SL.typing)stLines()}
 let stT=0;
 $('stText')&&$('stText').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(()=>{stBuild(true);stSave()},450)});
 $('stTitle')&&$('stTitle').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(stSave,450)});

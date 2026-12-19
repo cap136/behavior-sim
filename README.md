@@ -15,6 +15,16 @@ Tap **Type a story, watch a cartoon** on the start page. Write a story or script
 - Who's who: `Cast: Benny (bear, kid), Ms. Park (teacher, calm voice)`. Animals, kid or grown-up, wheelchair, AAC, glasses, headphones and voices work here or next to a name.
 - Any other line is the narrator.
 
+**Line by line** (the default) shows the script as a list of lines, like the builder's Dialogue box:
+
+- Each line has a picker for who says it (anyone in the story, **Narrator**, **What happens**, **New place**, or **Someone new...** to type a new name) and a **Feeling** picker.
+- Drag the dotted handle to reorder (or use the up and down arrow keys on it).
+- Press Enter to start the next line (it goes to the other person in the conversation). Backspace in an empty line removes it.
+- Tap a line and the cartoon jumps to it; tap the cartoon and its line is picked. **From here** plays from that line. While playing, the line being shown is highlighted.
+- **+ Someone talks**, **+ What happens**, **+ New place** and **+ Narrator** add lines at the end.
+
+**Type freely** shows the same script as plain text. Both edit the same story.
+
 Characters walk in the first time they're mentioned in a scene and slide over to make room. Whoever is talking bounces. The **Cast** list changes anyone's look, size, voice, wheelchair or AAC without changing the script, and **Characters are** can make everyone animals or everyone people. Play, Pause, Back, Next, the slider, Speed and **Show what's happening** (stage directions as captions) are under the picture. Space bar plays or pauses; the arrow keys step.
 
 Stories save in the browser (pick one from **Your stories**). **Copy link to this story** makes a link with the whole story in it. **Turn into a scenario** makes a builder draft with one drawn scene per scene of the story, ready for choices.
