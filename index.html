@@ -374,7 +374,7 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 #stCast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}#stCast .stc{margin:0}
 #stBox.mini{position:fixed;right:16px;bottom:16px;width:min(340px,46vw);z-index:70;box-shadow:0 12px 30px rgba(0,0,0,.35);border-radius:14px;background:var(--bg);animation:gIn .25s}
 #stBox.mini #stCap{font-size:13px;padding:6px 10px}#stBox.mini .bubble{font-size:12px;padding:5px 8px;border-width:2px}
-.stmini-up[hidden]{display:none}.stmini-up{display:block;width:100%;border:0;border-radius:0 0 14px 14px;background:#18202b;color:#fff;font-weight:700;min-height:36px;cursor:pointer}
+.stminibar[hidden]{display:none}.stminibar{display:flex}.stminibar button{flex:1;border:0;background:#18202b;color:#fff;font-weight:700;min-height:40px;cursor:pointer;font:inherit;font-weight:700}.stminibar button:first-child{background:#e2463a;border-radius:0 0 0 14px;flex:0 0 90px}.stminibar button:last-child{border-radius:0 0 14px 0}
 @media(max-width:600px){#stBox.mini{width:56vw;right:8px;bottom:8px}}
 .sttop{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 14px}
 .sttop label.f{flex:1 1 220px}
@@ -417,6 +417,21 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
 .stadd{margin:8px 0 4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #stStage{cursor:pointer}
+.sttitle{align-items:end;margin-bottom:8px}
+.ststeps{display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap}
+.ststep{flex:1 1 150px;display:flex;align-items:center;gap:10px;justify-content:center;min-height:54px;border:3px solid #18202b;border-radius:16px;background:var(--card);font:600 18px/1 Fredoka,sans-serif;cursor:pointer;color:var(--ink)}
+.ststep span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#18202b;color:#fff;font-size:16px}
+.ststep.on{background:#ffd24a;color:#18202b;box-shadow:0 4px 0 #18202b;transform:translateY(-2px)}
+.stphead{align-items:end;justify-content:space-between}.stphead h2{margin:0;font-size:22px}
+.stcname{font:700 18px/1.2 inherit;border:2px solid transparent;border-radius:8px;padding:4px 6px;background:transparent;color:var(--ink);width:100%;max-width:280px}.stcname:hover,.stcname:focus{border-color:var(--line);background:var(--bg)}
+.stc{grid-template-columns:100px 1fr auto!important}.stc>svg{width:100px!important;height:130px!important;align-self:start}
+.stcb{display:grid;gap:6px;align-self:start}
+.scn{grid-template-columns:30px 22px minmax(0,1fr) auto!important;align-items:start}
+.scb{display:grid;gap:8px}.scb select{font:inherit;font-weight:700;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+.scwho{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.scwho .chip[aria-pressed=true]{background:#18202b;color:#fff;border-color:#18202b}
+.scbtn{display:grid;gap:6px;justify-items:stretch}.scbtn .x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;justify-self:end}.scbtn .x.sure{background:#e2463a;color:#fff;border-color:#e2463a}
+.stpause{background:#e2463a!important;color:#fff!important;border-color:#e2463a!important}
+@media(max-width:600px){.stc{grid-template-columns:64px 1fr!important}.stc>svg{width:64px!important;height:84px!important}.stcb{grid-column:1/-1;grid-auto-flow:column}.scn{grid-template-columns:30px minmax(0,1fr)!important}.scn .dn{display:none}.scbtn{grid-column:2;grid-auto-flow:column}}
 .sttray{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -8px rgba(0,0,0,.3)}
 @media(max-width:700px){.sttray{position:static;box-shadow:none}.sttray>p{display:none}.sttgl{flex-wrap:nowrap;overflow-x:auto;max-height:none;padding-bottom:6px}.sttgl .sltag{flex:none}}
 .sttabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sttabs2 .chip{min-height:36px}.sttabs2 .chip[aria-pressed=true]{background:#18202b;border-color:#18202b;color:#fff}
@@ -446,7 +461,7 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
   <div class="stgrid">
     <div class="ststage">
       <div id="stHold"><div id="stBox"><div class="stage" id="stStage" aria-live="polite"></div>
-      <div id="stCap" hidden></div><button type="button" class="stmini-up" id="stUp" hidden>Back to the cartoon</button></div></div>
+      <div id="stCap" hidden></div><div class="stminibar" id="stMiniBar" hidden><button type="button" id="stMiniPlay">Play</button><button type="button" id="stUp">Back to the cartoon</button></div></div></div>
       <p class="small" id="stEmpty">Start typing on the left. The cartoon builds itself as you write.</p>
       <div class="stctl"><button class="btn go" id="stPlay">Play</button><button class="btn" id="stBack" aria-label="Back one line">Back</button><button class="btn" id="stNext" aria-label="Next line">Next</button>
         <input type="range" id="stPos" min="0" max="0" value="0" aria-label="Where in the story"><span id="stCount"></span></div>
@@ -456,7 +471,24 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
       <p class="small" id="stMsg" role="status"></p>
     </div>
     <div class="sted">
-      <label class="f">Title<input type="text" id="stTitle" placeholder="The Great Swing Standoff"></label>
+      <div class="row sttitle"><label class="f" style="flex:1 1 260px">Title<input type="text" id="stTitle" placeholder="The Great Swing Standoff"></label><button class="btn" id="stExample">Try an example</button></div>
+      <div class="ststeps" role="tablist" aria-label="Make your story">
+        <button type="button" role="tab" class="ststep" data-step="chars"><span>1</span>Characters</button>
+        <button type="button" role="tab" class="ststep" data-step="scenes"><span>2</span>Scenes</button>
+        <button type="button" role="tab" class="ststep" data-step="script"><span>3</span>Script</button></div>
+      <div class="stpanel" id="stPchars" role="tabpanel">
+        <div class="row stphead"><h2>Who's in your story?</h2><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As set below</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
+        <p class="small">Pick how each one looks and sounds. Tap Hear to try a voice. Changing a name changes it everywhere in the script.</p>
+        <div id="stCast"></div>
+        <div class="row stadd"><button type="button" class="btn" id="stAddChar">+ Add a character</button><button type="button" class="btn go" data-next="scenes">Next: Scenes</button></div>
+      </div>
+      <div class="stpanel" id="stPscenes" role="tabpanel">
+        <div class="row stphead"><h2>Where does it happen?</h2></div>
+        <p class="small">Each scene is a place. Pick who's there when it starts, drag the dotted handle to change the order, and open a scene to write its lines.</p>
+        <ol class="dlist" id="stScenes"></ol>
+        <div class="row stadd"><button type="button" class="btn" id="stAddScene">+ Add a scene</button><button type="button" class="btn go" data-next="script">Next: Script</button></div>
+      </div>
+      <div class="stpanel" id="stPscript" role="tabpanel">
       <details class="sthow"><summary>How to write it</summary><ul>
         <li>Someone talks: <code>Benny: It's my turn!</code> Add a feeling if you like: <code>Benny (angry): No!</code></li>
         <li>Something happens: put it in brackets, like <code>[Benny pushes]</code>, <code>[Benny cries]</code>, <code>[Benny calms down]</code> or <code>[Ms. Park smiles]</code>.</li>
@@ -471,9 +503,7 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
       <datalist id="stPlaces"><option value="classroom"><option value="hallway"><option value="playground"><option value="cafeteria"><option value="home"></datalist>
       <div id="stTextWrap"><label class="sr" for="stText">Your story or script</label>
       <textarea id="stText" spellcheck="true" placeholder="Scene: playground&#10;Pip: I got here first!&#10;Benny (angry): It's MY turn!&#10;[Benny pushes]"></textarea></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="stExample">Try an example</button><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As written</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
-      <h2 style="font-size:20px;margin:18px 0 8px">Cast</h2>
-      <div id="stCast"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1489,7 +1519,7 @@ function stPaint(i,still){const b=STO.beats[i],el=$('stStage');if(!b)return;el.q
   if(moving){const dx=px==null?(nx<400?-nx-160:960-nx):px-nx;if(Math.abs(dx)>1){g.style.transform=`translateX(${dx}px)`;g.getBoundingClientRect();requestAnimationFrame(()=>{g.style.transition='transform .7s cubic-bezier(.3,.7,.3,1)';g.style.transform=''})}}
   STO.px[x.id]=nx});
  const cap=$('stCap');cap.textContent=b.dir&&STO.dirs?b.dir:'';cap.hidden=!cap.textContent;stCount();stMark()}
-function stCount(){const n=STO.beats.length;$('stPos').max=Math.max(0,n-1);$('stPos').value=STO.i;$('stCount').textContent=n?`${STO.i+1} of ${n}`:'';$('stPlay').textContent=STO.on?'Pause':(STO.i>=n-1&&n?'Play again':'Play')}
+function stCount(){const n=STO.beats.length;$('stPos').max=Math.max(0,n-1);$('stPos').value=STO.i;$('stCount').textContent=n?`${STO.i+1} of ${n}`:'';$('stPlay').textContent=STO.on?'Pause':(STO.i>=n-1&&n?'Play again':'Play');const mp=$('stMiniPlay');if(mp)mp.textContent=STO.on?'Pause':'Play';document.querySelectorAll('[data-sgo]').forEach(b=>{b.textContent=STO.on?'Pause':'From here';b.classList.toggle('stpause',STO.on)})}
 function stStop(){STO.on=false;STO.k++;clearTimeout(STO.t);if(TTS)try{speechSynthesis.cancel()}catch(e){}stCount()}
 function stRun(){const k=++STO.k;if(!STO.on)return;const b=STO.beats[STO.i];if(!b){stStop();return}stPaint(STO.i);const sp=STO.speed;
  const next=()=>{if(k!==STO.k||!STO.on)return;if(STO.i>=STO.beats.length-1){STO.on=false;stEnd();stCount();return}STO.t=setTimeout(()=>{if(k!==STO.k)return;STO.i++;stRun()},380/sp)};
@@ -1551,13 +1581,13 @@ $('stLines')&&(()=>{const box=$('stLines');
   if(tx){const [i,j]=tx.dataset.tx.split(':').map(Number);SL.rows[i].tags.splice(j,1);SL.cur=i;slSave(true);slJump(i);return}
   const dw=e.target.closest('[data-dwho]');if(dw){slWhoPop({i:+dw.dataset.dwho});return}
   if(d){SL.rows.splice(+d.dataset.sdel,1);slSave(true);return}
-  if(g){const r=SL.rows[+g.dataset.sgo],k=r?slBeat(r.ln):-1;if(k>=0){$('stStage').scrollIntoView({behavior:'smooth',block:'nearest'});stGo(k,true)}}});
+  if(g){if(STO.on){stStop();return}const r=SL.rows[+g.dataset.sgo],k=r?slBeat(r.ln):-1;if(k>=0){$('stStage').scrollIntoView({behavior:'smooth',block:'nearest'});stGo(k,true)}}});
  box.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-sgrip]');if(!g)return;const li=g.closest('.sl');SL.drag={li,list:li.parentElement,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
  box.addEventListener('pointermove',e=>{const D=SL.drag;if(!D)return;let before=null;for(const x of D.list.children){if(x===D.li)continue;const q=x.getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=x;break}}if(before!==D.li.nextElementSibling){D.list.insertBefore(D.li,before);D.moved=true}
   if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)});
  const end=()=>{const D=SL.drag;if(!D)return;SL.drag=null;D.li.classList.remove('drag');if(!D.moved)return;const order=[...D.list.children].map(x=>+x.dataset.i);SL.rows=order.map(i=>SL.rows[i]);slSave(true)};
  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)})();
-document.addEventListener('click',e=>{const a=e.target.closest('[data-sadd]');if(a){const k=a.dataset.sadd,last=SL.rows.length-1;SL.sel=k==='scene'?1:0;const r=k==='say'?slNext(last):{k,text:' '};if(k==='say'&&!r.who)r.k='narr';r.text=' ';SL.rows.push(r);SL.focus=SL.rows.length-1;slSave(true);const t=$('stLines').querySelector(`textarea[data-si="${SL.focus}"]`);if(t)t.value='';return}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sadd]');if(a){const k=a.dataset.sadd,at=SL.cur>=0&&SL.cur<SL.rows.length?SL.cur:SL.rows.length-1;SL.sel=k==='scene'?1:0;const r=k==='say'?slNext(at):{k,text:' '};if(k==='say'&&!r.who)r.k='narr';r.text=' ';SL.rows.splice(at+1,0,r);SL.focus=at+1;SL.cur=at+1;slSave(true);const t=$('stLines').querySelector(`textarea[data-si="${SL.focus}"]`);if(t)t.value='';return}
  const v=e.target.closest('#stTabs [data-view]');if(v){SL.view=v.dataset.view;store.set('bsim.stView',SL.view);if(SL.view==='lines')stLines();else{stLines();$('stText').focus()}}});
 
 /* tags: drag one onto a line, or tap it to add it to the line you're on */
@@ -1611,31 +1641,83 @@ function slWhoPop(o){slPopClose();const R=SL.rows,r=R[o.i];if(!r)return;const bo
  WP.addEventListener('keydown',e=>{if(e.key==='Escape'){slPopClose();anchor.focus&&anchor.focus()}});const f=WP.querySelector('[aria-pressed=true]')||WP.querySelector('button');f&&f.focus({preventScroll:true})}
 document.addEventListener('pointerdown',e=>{if(WP&&!WP.contains(e.target)&&!e.target.closest('[data-dwho]'))slPopClose()},true);
 addEventListener('scroll',e=>{if(WP&&!WP.contains(e.target))slPopClose()},true);
+
+/* step 2: scenes, one card per place, in story order */
+const SCN={drag:null};
+function scGroups(){const G=[];SL.rows.forEach((r,i)=>{if(r.k==='scene'||!G.length)G.push({at:r.k==='scene'?i:-1,rows:[]});if(r.k!=='scene')G[G.length-1].rows.push(i)});if(!G.length)G.push({at:-1,rows:[]});return G}
+const scParse=t=>{const m=String(t||'').match(/^(.*?)\s+with\s+(.+)$/i);const place=(m?m[1]:t)||'',who=m?m[2].split(/,|\band\b|&/).map(x=>x.trim()).filter(Boolean):[];return {place:stSet(place)||place.trim()||'classroom',who}};
+const scText=(place,who)=>place+(who.length?' with '+(who.length>1?who.slice(0,-1).join(', ')+' and '+who[who.length-1]:who[0]):'');
+function stScenes(){const box=$('stScenes');if(!box)return;const G=scGroups(),names=slNames();
+ box.innerHTML=G.map((g,n)=>{const sc=g.at>=0?scParse(SL.rows[g.at].text):{place:'classroom',who:[]},people=[...new Set(g.rows.flatMap(i=>{const r=SL.rows[i];return r.k==='say'?[r.who]:[]}))];
+  return `<li class="dl scn" data-g="${n}"><button type="button" class="dgrip" data-ggrip="${n}" aria-label="Move scene ${n+1}. Drag, or use the up and down arrow keys."></button><span class="dn">${n+1}</span>
+   <div class="scb"><label class="f">Place<select data-gplace="${n}">${Object.keys(STSET).map(k=>`<option value="${k}"${sc.place===k?' selected':''}>${esc(STSET[k])}</option>`).join('')}</select></label>
+   <div><span class="small">There when it starts:</span><div class="scwho">${names.length?names.map(nm=>`<button type="button" class="chip" data-gwho="${n}" data-name="${esc(nm)}" aria-pressed="${sc.who.some(w=>w.toLowerCase()===nm.toLowerCase())}">${esc(nm)}</button>`).join(''):'<span class="small">Add characters first</span>'}</div></div>
+   <p class="small" style="margin:0">${g.rows.length} line${g.rows.length===1?'':'s'}${people.length?' · talking: '+people.map(esc).join(', '):''}</p></div>
+   <div class="scbtn"><button type="button" class="btn sm" data-gopen="${n}">Write this scene</button><button type="button" class="btn sm" data-gplay="${n}">Watch it</button><button type="button" class="x" data-gdel="${n}" aria-label="Remove scene ${n+1}">&#10005;</button></div></li>`}).join('')}
+/* keep every change in one place: rewrite the script from groups */
+function scSet(G){const out=[];G.forEach(g=>{out.push(g.head||{k:'scene',text:'classroom'});g.rows.forEach(x=>out.push(x))});SL.rows=out}
+const scObj=()=>scGroups().map(g=>({head:g.at>=0?SL.rows[g.at]:null,rows:g.rows.map(i=>SL.rows[i])}));
+$('stScenes')&&(()=>{const box=$('stScenes');
+ box.addEventListener('change',e=>{const s=e.target.closest('[data-gplace]');if(!s)return;const n=+s.dataset.gplace;stEdit(()=>{const G=scObj(),g=G[n],sc=g.head?scParse(g.head.text):{who:[]};g.head={k:'scene',text:scText(s.value,sc.who)};scSet(G)})});
+ box.addEventListener('click',e=>{const w=e.target.closest('[data-gwho]'),o=e.target.closest('[data-gopen]'),pl=e.target.closest('[data-gplay]'),d=e.target.closest('[data-gdel]');
+  if(w){const n=+w.dataset.gwho,nm=w.dataset.name;stEdit(()=>{const G=scObj(),g=G[n],sc=g.head?scParse(g.head.text):{place:'classroom',who:[]};const has=sc.who.some(x=>x.toLowerCase()===nm.toLowerCase());const who=has?sc.who.filter(x=>x.toLowerCase()!==nm.toLowerCase()):[...sc.who,nm];g.head={k:'scene',text:scText(sc.place,who)};scSet(G)});return}
+  if(o||pl){const n=+(o||pl).dataset[o?'gopen':'gplay'],g=scGroups()[n],ln=g.at>=0?SL.rows[g.at].ln:(g.rows.length?SL.rows[g.rows[0]].ln:-1),k=STO.beats.findIndex(b=>b.src===ln);
+   if(pl){if(k>=0){$('stHold').scrollIntoView({behavior:'smooth',block:'start'});stGo(k,true)}return}
+   stStepGo('script');if(k>=0)stGo(k,false);const i=g.at>=0?g.at:(g.rows[0]??-1);SL.cur=g.rows.length?g.rows[g.rows.length-1]:i;setTimeout(()=>{const li=$('stLines').querySelector(`li[data-i="${i}"]`);if(li){li.scrollIntoView({behavior:'smooth',block:'start'});li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),800)}},50);return}
+  if(d){const n=+d.dataset.gdel,g=scGroups()[n];if(!d.dataset.sure){d.dataset.sure=1;d.textContent=g.rows.length?g.rows.length:'?';d.setAttribute('aria-label','Tap again to remove this scene and its '+g.rows.length+' lines');d.title='Tap again to remove this scene and its lines';d.classList.add('sure');setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.innerHTML='&#10005;';d.classList.remove('sure')}},4000);return}
+   stEdit(()=>{const G=scObj();G.splice(n,1);scSet(G);if(!G.length)SL.rows=[]})}});
+ box.addEventListener('keydown',e=>{const g=e.target.closest('[data-ggrip]');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const i=+g.dataset.ggrip,j=i+(e.key==='ArrowUp'?-1:1);const G=scObj();if(j<0||j>=G.length)return;stEdit(()=>{const G2=scObj();[G2[i],G2[j]]=[G2[j],G2[i]];scSet(G2)});const ng=box.querySelector(`[data-ggrip="${j}"]`);if(ng)ng.focus()});
+ box.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-ggrip]');if(!g)return;const li=g.closest('li');SCN.drag={li,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ box.addEventListener('pointermove',e=>{const D=SCN.drag;if(!D)return;let before=null;for(const x of box.children){if(x===D.li)continue;const q=x.getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=x;break}}if(before!==D.li.nextElementSibling){box.insertBefore(D.li,before);D.moved=true}if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)});
+ const end=()=>{const D=SCN.drag;if(!D)return;SCN.drag=null;D.li.classList.remove('drag');if(!D.moved)return;const order=[...box.children].map(x=>+x.dataset.g);stEdit(()=>{const G=scObj();scSet(order.map(i=>G[i]))})};
+ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)})();
+$('stAddScene')&&($('stAddScene').onclick=()=>{stEdit(()=>{const G=scObj();if(!G[0].head&&!G[0].rows.length)G[0].head={k:'scene',text:'classroom'};else G.push({head:{k:'scene',text:'classroom'},rows:[]});scSet(G)});const last=$('stScenes').lastElementChild;if(last){last.scrollIntoView({block:'nearest'});last.querySelector('select').focus()}});
+/* the three steps */
+let STEP=store.get('bsim.stStep')||'';
+function stStepGo(k){STEP=k;store.set('bsim.stStep',k);document.querySelectorAll('.ststep').forEach(b=>{const on=b.dataset.step===k;b.setAttribute('aria-selected',on);b.classList.toggle('on',on)});['chars','scenes','script'].forEach(x=>{$('stP'+x).hidden=x!==k});if(k==='script')stLines();if(k==='scenes')stScenes();if(k==='chars')stCastList()}
+document.addEventListener('click',e=>{const b=e.target.closest('.ststep,[data-next]');if(!b)return;stStepGo(b.dataset.step||b.dataset.next);$('stPchars').parentElement.querySelector('.ststeps').scrollIntoView({behavior:'smooth',block:'nearest'})});
 /* tap the cartoon to jump to that line in the script */
-$('stStage')&&$('stStage').addEventListener('click',()=>{if(STO.on||SL.view!=='lines')return;const b=STO.beats[STO.i];if(!b)return;const i=SL.rows.findIndex(r=>r.ln===b.src);const t=$('stLines').querySelector(`textarea[data-si="${i}"]`);if(t){t.focus();t.scrollIntoView({block:'nearest'})}});
+$('stStage')&&$('stStage').addEventListener('click',()=>{if(STO.on){stStop();return}if(SL.view!=='lines')return;stStepGo('script');const b=STO.beats[STO.i];if(!b)return;const i=SL.rows.findIndex(r=>r.ln===b.src);const t=$('stLines').querySelector(`textarea[data-si="${i}"]`);if(t){t.focus();t.scrollIntoView({block:'nearest'})}});
 /* the cast list: change anyone's animal, size, voice, wheelchair or AAC without touching the script */
-function stCastList(){const box=$('stCast');if(!STO.order.length){box.innerHTML=`<p class="small">Characters show up here as soon as someone talks in your script.</p>`;return}
+/* step 1: the characters, with how each one looks and sounds */
+const STROLE=[['student','Kid'],['peer','Friend'],['you','You'],['teacher','Teacher'],['para','Para'],['parent','Parent'],['bcba','BCBA or therapist'],['admin','Principal'],['sub','Sub'],['custodian','Custodian']];
+function stCastList(){const box=$('stCast');if(!STO.order.length){box.innerHTML=`<p class="small">No characters yet. Tap Add a character, or start writing lines in the Script step.</p>`;return}
  const an=`<option value="">Person</option>`+ANK.map(a=>`<option value="${a}">${ANIMALS[a].n}</option>`).join(''),vo=VOX.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');
- box.innerHTML=STO.order.map(id=>{const c=STO.cast[id],L=stLook(id);return `<div class="stc" data-id="${esc(id)}"><svg viewBox="0 150 800 300" aria-hidden="true">${person({role:stRole(id),mood:'happy',name:'',look:L},400)}</svg>
-  <div class="stcf"><b>${esc(c.name)}</b><div class="stcr">
+ box.innerHTML=STO.order.map(id=>{const c=STO.cast[id],L=stLook(id),n=SL.rows.filter(x=>x.k==='say'&&x.who.toLowerCase()===c.name.toLowerCase()).length;return `<div class="stc" data-id="${esc(id)}"><svg viewBox="285 150 230 300" aria-hidden="true">${person({role:stRole(id),mood:'happy',name:'',look:L},400)}</svg>
+  <div class="stcf"><input class="stcname" data-k="name" value="${esc(c.name)}" aria-label="Name" spellcheck="false"><span class="small">${n} line${n===1?'':'s'}</span><div class="stcr">
+  <label>Who they are<select data-k="role">${STROLE.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
   <label>Looks like<select data-k="animal">${an}</select></label>
   <label>Size<select data-k="size"><option value="">Auto</option><option value="child">Kid</option><option value="adult">Grown-up</option></select></label>
   <label>Voice<select data-k="vo"><option value="">Auto</option>${vo}</select></label>
   <label class="stck"><input type="checkbox" data-k="chair"${+L.chair?' checked':''}> Wheelchair</label><label class="stck"><input type="checkbox" data-k="aac"${+L.aac?' checked':''}> AAC</label></div></div>
-  <button type="button" class="btn sthear" data-hear="${esc(id)}">Hear</button></div>`}).join('');
- box.querySelectorAll('.stc').forEach(r=>{const id=r.dataset.id,L=stLook(id);r.querySelector('[data-k=animal]').value=L.animal||'';r.querySelector('[data-k=size]').value=(STO.over[id]||{}).size??(STO.cast[id].look.size||'');r.querySelector('[data-k=vo]').value=L.vo||''})}
+  <div class="stcb"><button type="button" class="btn sthear" data-hear="${esc(id)}">Hear</button><button type="button" class="btn sm" data-cdel="${esc(id)}">Remove</button></div></div>`}).join('');
+ box.querySelectorAll('.stc').forEach(r=>{const id=r.dataset.id,L=stLook(id);r.querySelector('[data-k=animal]').value=L.animal||'';r.querySelector('[data-k=size]').value=(STO.over[id]||{}).size??(STO.cast[id].look.size||'');r.querySelector('[data-k=vo]').value=L.vo||'';r.querySelector('[data-k=role]').value=stRole(id)})}
+/* change the script as a whole (cast line, lines and scenes), then refresh everything */
+function stEdit(fn){const R=slRead($('stText').value);SL.meta=R.meta;SL.rows=R.rows;fn();$('stText').value=slWrite();stBuild(true);stSave();stLines();stScenes();stCastList()}
+const castRead=()=>{const L=SL.meta.find(x=>/^(cast|characters|starring)\s*[:\-]/i.test(x));if(!L)return [];return L.replace(/^[^:\-]*[:\-]\s*/,'').split(/,(?![^(]*\))/).map(x=>{const m=x.match(/^\s*([^()]+?)\s*(?:\(([^)]*)\))?\s*$/);return m?{name:m[1],tags:m[2]||''}:null}).filter(x=>x&&x.name)};
+const castWrite=list=>{const txt=list.length?'Cast: '+list.map(x=>x.name+(x.tags?' ('+x.tags+')':'')).join(', '):'';const i=SL.meta.findIndex(x=>/^(cast|characters|starring)\s*[:\-]/i.test(x));if(i>=0){if(txt)SL.meta[i]=txt;else SL.meta.splice(i,1)}else if(txt)SL.meta.push(txt)};
+const reEsc=t=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+$('stAddChar')&&($('stAddChar').onclick=()=>{let n='New character',k=2;while(STO.cast[stKey(n)])n='New character '+k++;stEdit(()=>{const L=castRead();L.push({name:n,tags:''});castWrite(L)});const inp=$('stCast').querySelector(`.stc[data-id="${CSS.escape(stKey(n))}"] .stcname`);if(inp){inp.focus();inp.select()}});
+$('stCast')&&$('stCast').addEventListener('click',e=>{const d=e.target.closest('[data-cdel]');if(!d)return;const id=d.dataset.cdel,c=STO.cast[id];if(!c)return;const n=SL.rows.filter(x=>x.k==='say'&&x.who.toLowerCase()===c.name.toLowerCase()).length;
+ if(!d.dataset.sure){d.dataset.sure=1;d.textContent=n?`Tap again: removes ${n} line${n===1?'':'s'} too`:'Tap again to remove';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Remove'}},4000);return}
+ stEdit(()=>{castWrite(castRead().filter(x=>stKey(x.name)!==id));SL.rows=SL.rows.filter(x=>!(x.k==='say'&&x.who.toLowerCase()===c.name.toLowerCase()))});delete STO.over[id];stSave()});
+$('stCast')&&$('stCast').addEventListener('keydown',e=>{if(e.target.matches('.stcname')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
 $('stCast')&&$('stCast').addEventListener('change',e=>{const f=e.target.closest('[data-k]'),r=e.target.closest('.stc');if(!f||!r)return;const id=r.dataset.id,o=STO.over[id]=STO.over[id]||{},k=f.dataset.k;
- o[k]=f.type==='checkbox'?(f.checked?'1':''):f.value;stSave();stCastList();if(!STO.on)stPaint(STO.i,true)});
+ if(k==='name'){const old=STO.cast[id]&&STO.cast[id].name,nw=f.value.replace(/[:\[\]()]/g,'').replace(/\s+/g,' ').trim();if(!old||!nw||nw===old){f.value=old||'';return}const nk=stKey(nw);if(STO.cast[nk]&&nk!==id){f.value=old;$('stMsg').textContent='There is already a character named '+nw+'.';return}
+  const rx=new RegExp('\\b'+reEsc(old)+'\\b','gi');stEdit(()=>{const L=castRead();const c=L.find(x=>stKey(x.name)===id);if(c)c.name=nw;else L.push({name:nw,tags:''});castWrite(L);SL.rows.forEach(x=>{if(x.k==='say'&&x.who.toLowerCase()===old.toLowerCase())x.who=nw;if(x.k!=='say'||1)x.text=String(x.text).replace(rx,nw)})});
+  if(nk!==id){STO.over[nk]=STO.over[id];delete STO.over[id]}stSave();stCastList();return}
+ o[k]=f.type==='checkbox'?(f.checked?'1':''):f.value;stSave();stCastList();if(!STO.on)stPaint(STO.i,true);if(k==='vo'||k==='role')speakLine(`Hi, I'm ${STO.cast[id].name}.`,{role:stRole(id),name:STO.cast[id].name,look:stLook(id)},null,true)});
 $('stCast')&&$('stCast').addEventListener('click',e=>{const b=e.target.closest('[data-hear]');if(!b)return;const id=b.dataset.hear;speakLine(`Hi, I'm ${STO.cast[id].name}.`,{role:stRole(id),name:STO.cast[id].name,look:stLook(id)},null,true)});
 /* saving: every story you write is kept in this browser; a share link carries the whole story */
 function stCurStory(){return {title:$('stTitle').value.trim(),text:$('stText').value,over:STO.over,mode:STO.mode,at:Date.now()}}
 function stSave(){const o=stCurStory();if(!o.text.trim()&&!o.title)return;STO.list[STO.cur]=o;store.set('bsim.stories',JSON.stringify(STO.list));stPick()}
 function stPick(){const s=$('stWhich');s.innerHTML=STO.list.map((x,i)=>`<option value="${i}">${esc(x.title||(String(x.text||'').split('\n').find(l=>l.trim())||'Untitled story').slice(0,40))}</option>`).join('')||'<option>New story</option>';s.value=STO.cur}
-function stLoad(i){STO.cur=i;const o=STO.list[i]||{title:'',text:'',over:{},mode:'written'};$('stTitle').value=o.title||'';$('stText').value=o.text||'';STO.over=o.over||{};STO.mode=o.mode||'written';$('stMode').value=STO.mode;stBuild(true)}
+function stLoad(i){STO.cur=i;setTimeout(()=>stStepGo(STEP&&STO.list[i]&&String(STO.list[i].text||'').trim()?STEP:(String((STO.list[i]||{}).text||'').trim()?'script':'chars')),0);const o=STO.list[i]||{title:'',text:'',over:{},mode:'written'};$('stTitle').value=o.title||'';$('stText').value=o.text||'';STO.over=o.over||{};STO.mode=o.mode||'written';$('stMode').value=STO.mode;stBuild(true)}
 function stBuild(keep){const r=stParse($('stText').value);STO.cast=r.cast;STO.order=r.order;STO.beats=r.beats;if(r.title&&!$('stTitle').value.trim())$('stTitle').value=r.title;
  Object.keys(STO.over).forEach(k=>{if(!r.cast[k])delete STO.over[k]});stCastList();
  $('stEmpty').hidden=!!STO.beats.length;$('stWatch').hidden=!STO.beats.length;
- const pos=keep?Math.min(STO.i,Math.max(0,STO.beats.length-1)):0;if(!STO.on)stGo(pos,false);if(!SL.typing)stLines()}
+ const pos=keep?Math.min(STO.i,Math.max(0,STO.beats.length-1)):0;if(!STO.on)stGo(pos,false);if(!SL.typing){stLines();stScenes()}}
 let stT=0;
 $('stText')&&$('stText').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(()=>{stBuild(true);stSave()},450)});
 $('stTitle')&&$('stTitle').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(stSave,450)});
@@ -1664,12 +1746,13 @@ $('stToScen')&&($('stToScen').onclick=()=>{if(!STO.beats.length)return;const gro
   s.next=i<gs.length-1?'s'+(i+2):'debrief';s.choices=[C('','','',10),C('','','',0)];d.scenes.push(s)});
  d.scenes.push(blankScene('debrief','end'));drafts.push(d);saveD();D=drafts.length-1;S=0;stStop();rebuild();openBuilder();$('bMsg')&&($('bMsg').textContent='Made from your story. Add the choices for each scene.')});
 (()=>{const hold=$('stHold'),box=$('stBox');if(!hold||!box||!window.IntersectionObserver)return;let mini=false;
- const set=m=>{if(m===mini)return;mini=m;if(m){hold.style.minHeight=hold.offsetHeight+'px'}else hold.style.minHeight='';box.classList.toggle('mini',m);$('stUp').hidden=!m};
+ const set=m=>{if(m===mini)return;mini=m;if(m){hold.style.minHeight=hold.offsetHeight+'px'}else hold.style.minHeight='';box.classList.toggle('mini',m);$('stMiniBar').hidden=!m};
+ $('stMiniPlay').onclick=e=>{e.stopPropagation();$('stPlay').click()};
  new IntersectionObserver(es=>es.forEach(e=>set(!e.isIntersecting&&!$('story').classList.contains('hide')&&e.boundingClientRect.top<0)),{threshold:0}).observe(hold);
  $('stUp').onclick=e=>{e.stopPropagation();hold.scrollIntoView({behavior:'smooth',block:'start'})};
  addEventListener('hashchange',()=>set(false))})();
 $('toStory')&&($('toStory').onclick=()=>{slTray();show('story');stPick();stLoad(Math.min(STO.cur,Math.max(0,STO.list.length-1)));window.scrollTo(0,0)});
-$('stHome')&&($('stHome').onclick=()=>{stStop();$('stBox').classList.remove('mini');$('stHold').style.minHeight='';$('stUp').hidden=true;show('start')});
+$('stHome')&&($('stHome').onclick=()=>{stStop();$('stBox').classList.remove('mini');$('stHold').style.minHeight='';$('stMiniBar').hidden=true;show('start')});
 document.addEventListener('keydown',e=>{if($('story').classList.contains('hide')||e.target.closest('textarea,input,select'))return;if(e.key===' '){e.preventDefault();$('stPlay').click()}else if(e.key==='ArrowRight')stGo(STO.i+1,false);else if(e.key==='ArrowLeft')stGo(STO.i-1,false)});
 (()=>{const m=location.hash.match(/^#story=(.+)$/);if(!m)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));STO.list.push({title:o.t||'',text:o.x||'',over:o.o||{},mode:o.m||'written'});STO.cur=STO.list.length-1;store.set('bsim.stories',JSON.stringify(STO.list));slTray();show('story');stPick();stLoad(STO.cur)}catch(e){}})();
 

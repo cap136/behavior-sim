@@ -7,6 +7,14 @@ Scenes are written in a Google Sheet (tab named **Scenes**, shared as "Anyone wi
 
 ## Story mode: type a story, watch a cartoon
 
+Under the cartoon are three steps:
+
+1. **Characters**: add, rename (it changes everywhere in the script) and remove characters, and pick who they are, how they look, size, **voice** (tap **Hear**), wheelchair and AAC. **Characters are** can make everyone animals or everyone people.
+2. **Scenes**: one card per place. Pick the place and who's there when it starts, drag the dotted handle (or arrow keys) to reorder whole scenes with their lines, **Write this scene** opens its lines in the Script step, **Watch it** plays from there, and the x removes a scene and its lines (tap twice).
+3. **Script**: the lines, tags and **Type freely**, as below. The add buttons put a new line after the line you're on.
+
+To pause: **Pause** under the cartoon, the **Pause** on any line (the **From here** buttons turn into Pause while it plays), the **Pause** on the small floating cartoon, tapping the cartoon, or the space bar.
+
 The cartoon is at the top and the script takes the whole width under it. Scroll down past the cartoon and a small copy floats in the corner, so you can watch while you edit; **Back to the cartoon** scrolls up again.
 
 Tap **Type a story, watch a cartoon** on the start page. Write a story or script and it plays as a short cartoon, with the same characters, behavior animations and voices as the scenarios.
