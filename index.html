@@ -367,8 +367,15 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 </style>
 <style>
 #story{padding-block:20px 40px}
-.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
-@media(max-width:900px){.stgrid{grid-template-columns:1fr}}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.ststage{width:100%;max-width:900px;margin:0 auto}
+.sted{width:100%}
+#stLinesWrap{max-height:none!important;overflow:visible!important}
+#stCast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}#stCast .stc{margin:0}
+#stBox.mini{position:fixed;right:16px;bottom:16px;width:min(340px,46vw);z-index:70;box-shadow:0 12px 30px rgba(0,0,0,.35);border-radius:14px;background:var(--bg);animation:gIn .25s}
+#stBox.mini #stCap{font-size:13px;padding:6px 10px}#stBox.mini .bubble{font-size:12px;padding:5px 8px;border-width:2px}
+.stmini-up{display:block;width:100%;border:0;border-radius:0 0 14px 14px;background:#18202b;color:#fff;font-weight:700;min-height:36px;cursor:pointer}
+@media(max-width:600px){#stBox.mini{width:56vw;right:8px;bottom:8px}}
 .sttop{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 14px}
 .sttop label.f{flex:1 1 220px}
 #stText{width:100%;min-height:340px;font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
@@ -411,6 +418,7 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #stStage{cursor:pointer}
 .sttray{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -8px rgba(0,0,0,.3)}
+@media(max-width:700px){.sttray{position:static;box-shadow:none}.sttray>p{display:none}.sttgl{flex-wrap:nowrap;overflow-x:auto;max-height:none;padding-bottom:6px}.sttgl .sltag{flex:none}}
 .sttabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sttabs2 .chip{min-height:36px}.sttabs2 .chip[aria-pressed=true]{background:#18202b;border-color:#18202b;color:#fff}
 .sttgl{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto;padding:2px}
 .sttg{display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:start;margin:6px 0}.sttg b{font-size:13px;color:var(--mute);padding-top:6px}.sttg>div{display:flex;flex-wrap:wrap;gap:6px}
@@ -436,9 +444,20 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
     <label class="f">Your stories<select id="stWhich" aria-label="Your stories"></select></label>
     <button class="btn" id="stNew">New story</button><button class="btn" id="stDel">Delete story</button><button class="btn" id="stHome">Back to scenarios</button></div>
   <div class="stgrid">
-    <div>
+    <div class="ststage">
+      <div id="stHold"><div id="stBox"><div class="stage" id="stStage" aria-live="polite"></div>
+      <div id="stCap" hidden></div><button type="button" class="stmini-up" id="stUp" hidden>Back to the cartoon</button></div></div>
+      <p class="small" id="stEmpty">Start typing on the left. The cartoon builds itself as you write.</p>
+      <div class="stctl"><button class="btn go" id="stPlay">Play</button><button class="btn" id="stBack" aria-label="Back one line">Back</button><button class="btn" id="stNext" aria-label="Next line">Next</button>
+        <input type="range" id="stPos" min="0" max="0" value="0" aria-label="Where in the story"><span id="stCount"></span></div>
+      <div class="stopts"><label><input type="checkbox" id="stVoice"> Character voices</label><label><input type="checkbox" id="stDirs"> Show what's happening</label>
+        <label>Speed <select id="stSpeed"><option value="0.7">Slow</option><option value="1">Normal</option><option value="1.4">Fast</option></select></label></div>
+      <div class="row" style="margin-top:14px"><button class="btn go" id="stWatch" hidden>Watch from the start</button><button class="btn" id="stToScen">Turn into a scenario</button><button class="btn" id="stShare">Copy link to this story</button></div>
+      <p class="small" id="stMsg" role="status"></p>
+    </div>
+    <div class="sted">
       <label class="f">Title<input type="text" id="stTitle" placeholder="The Great Swing Standoff"></label>
-      <details class="sthow" open><summary>How to write it</summary><ul>
+      <details class="sthow"><summary>How to write it</summary><ul>
         <li>Someone talks: <code>Benny: It's my turn!</code> Add a feeling if you like: <code>Benny (angry): No!</code></li>
         <li>Something happens: put it in brackets, like <code>[Benny pushes]</code>, <code>[Benny cries]</code>, <code>[Benny calms down]</code> or <code>[Ms. Park smiles]</code>.</li>
         <li>A new place: <code>Scene: playground</code> (also classroom, hallway, cafeteria or home).</li>
@@ -455,17 +474,6 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
       <div class="row" style="margin-top:10px"><button class="btn" id="stExample">Try an example</button><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As written</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
       <h2 style="font-size:20px;margin:18px 0 8px">Cast</h2>
       <div id="stCast"></div>
-    </div>
-    <div class="ststage">
-      <div class="stage" id="stStage" aria-live="polite"></div>
-      <div id="stCap" hidden></div>
-      <p class="small" id="stEmpty">Start typing on the left. The cartoon builds itself as you write.</p>
-      <div class="stctl"><button class="btn go" id="stPlay">Play</button><button class="btn" id="stBack" aria-label="Back one line">Back</button><button class="btn" id="stNext" aria-label="Next line">Next</button>
-        <input type="range" id="stPos" min="0" max="0" value="0" aria-label="Where in the story"><span id="stCount"></span></div>
-      <div class="stopts"><label><input type="checkbox" id="stVoice"> Character voices</label><label><input type="checkbox" id="stDirs"> Show what's happening</label>
-        <label>Speed <select id="stSpeed"><option value="0.7">Slow</option><option value="1">Normal</option><option value="1.4">Fast</option></select></label></div>
-      <div class="row" style="margin-top:14px"><button class="btn go" id="stWatch" hidden>Watch from the start</button><button class="btn" id="stToScen">Turn into a scenario</button><button class="btn" id="stShare">Copy link to this story</button></div>
-      <p class="small" id="stMsg" role="status"></p>
     </div>
   </div>
 </section>
@@ -1522,7 +1530,7 @@ function stLines(){const box=$('stLines');if(!box)return;$('stTabs').querySelect
    <button type="button" class="btn sm" data-sgo="${i}" aria-label="Play from line ${i+1}">From here</button><button type="button" class="x" data-sdel="${i}" aria-label="Remove line ${i+1}">&#10005;</button></li>`}).join('')}</ol>`}finally{SL.busy=false}
  if(SL.focus>=0){const t=box.querySelector(`textarea[data-si="${SL.focus}"]`);SL.focus=-1;if(t){SL.busy=true;t.focus();SL.busy=false;SL.typing=true;const n=t.value.length;if(SL.sel)t.setSelectionRange(0,n);else t.setSelectionRange(n,n)}}}
 function stMark(){const box=$('stLines'),b=STO.beats[STO.i];if(!box||!b)return;let hit=null;box.querySelectorAll('li.sl').forEach(li=>{const r=SL.rows[+li.dataset.i],on=!!r&&r.ln===b.src;li.classList.toggle('on',on);if(on)hit=li});
- if(hit&&STO.on){const c=$('stLinesWrap'),a=hit.getBoundingClientRect(),w=c.getBoundingClientRect();if(a.top<w.top||a.bottom>w.bottom)c.scrollTop+=a.top-w.top-w.height/3}}
+ if(hit&&STO.on&&!$('story').classList.contains('hide')){const a=hit.getBoundingClientRect(),top=($('stTray').offsetHeight||0)+10;if(a.top<top||a.bottom>innerHeight-20)scrollBy({top:a.top-innerHeight/3,behavior:'smooth'})}}
 const slNext=i=>{const r=SL.rows[i];if(!r||r.k!=='say')return {k:'say',who:slNames()[0]||'',feel:'',text:''};for(let j=i-1;j>=0;j--){const q=SL.rows[j];if(q.k==='say'&&q.who.toLowerCase()!==r.who.toLowerCase())return {k:'say',who:q.who,feel:'',text:''}}const o=slNames().find(n=>n.toLowerCase()!==r.who.toLowerCase());return {k:'say',who:o||r.who,feel:'',text:''}};
 $('stLines')&&(()=>{const box=$('stLines');
  box.addEventListener('focusin',e=>{const el=e.target.closest('[data-si]');if(!el)return;SL.cur=+el.dataset.si;if(el.dataset.sf==='text')SL.typing=true;const r=SL.rows[+el.dataset.si];if(!r||STO.on)return;const k=slBeat(r.ln);if(k>=0&&k!==STO.i)stGo(k,false)});
@@ -1546,7 +1554,7 @@ $('stLines')&&(()=>{const box=$('stLines');
   if(g){const r=SL.rows[+g.dataset.sgo],k=r?slBeat(r.ln):-1;if(k>=0){$('stStage').scrollIntoView({behavior:'smooth',block:'nearest'});stGo(k,true)}}});
  box.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-sgrip]');if(!g)return;const li=g.closest('.sl');SL.drag={li,list:li.parentElement,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
  box.addEventListener('pointermove',e=>{const D=SL.drag;if(!D)return;let before=null;for(const x of D.list.children){if(x===D.li)continue;const q=x.getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=x;break}}if(before!==D.li.nextElementSibling){D.list.insertBefore(D.li,before);D.moved=true}
-  const c=$('stLinesWrap'),w=c.getBoundingClientRect();if(e.clientY<w.top+30)c.scrollTop-=10;else if(e.clientY>w.bottom-30)c.scrollTop+=10});
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)});
  const end=()=>{const D=SL.drag;if(!D)return;SL.drag=null;D.li.classList.remove('drag');if(!D.moved)return;const order=[...D.list.children].map(x=>+x.dataset.i);SL.rows=order.map(i=>SL.rows[i]);slSave(true)};
  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)})();
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sadd]');if(a){const k=a.dataset.sadd,last=SL.rows.length-1;SL.sel=k==='scene'?1:0;const r=k==='say'?slNext(last):{k,text:' '};if(k==='say'&&!r.who)r.k='narr';r.text=' ';SL.rows.push(r);SL.focus=SL.rows.length-1;slSave(true);const t=$('stLines').querySelector(`textarea[data-si="${SL.focus}"]`);if(t)t.value='';return}
@@ -1578,7 +1586,7 @@ document.addEventListener('pointerdown',e=>{const c=e.target.closest('#stTags [d
  D_TAG={tag,g};const mark=()=>{document.querySelectorAll('#stOl .tagon,#stOl .insb,#stOl .insa,#stLinesWrap.tagend').forEach(n=>n.classList.remove('tagon','insb','insa','tagend'));if(!tgt)return;if(tgt.end){$('stLinesWrap').classList.add('tagend');return}tgt.li.classList.add(tgt.mode==='on'?'tagon':tgt.mode==='before'?'insb':'insa')};
  const mv=v=>{if(!on){if(Math.hypot(v.clientX-x0,v.clientY-y0)<6)return;on=true;ghost=document.createElement('div');ghost.className='sltag sltghost g-'+g;ghost.textContent=tag;document.body.appendChild(ghost)}
   v.preventDefault();ghost.style.left=v.clientX+8+'px';ghost.style.top=v.clientY+8+'px';tgt=slTarget(v);mark();
-  const w=$('stLinesWrap').getBoundingClientRect();if(v.clientX>w.left&&v.clientX<w.right){if(v.clientY<w.top+30&&v.clientY>w.top-60)$('stLinesWrap').scrollTop-=12;else if(v.clientY>w.bottom-30&&v.clientY<w.bottom+60)$('stLinesWrap').scrollTop+=12}};
+  if(v.clientY<60)scrollBy(0,-14);else if(v.clientY>innerHeight-60)scrollBy(0,14)};
  const up=v=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cx);if(ghost)ghost.remove();const T=tgt;tgt=null;mark();
   if(!on){if(fromLine){slWhoPop({i:+c.dataset.ti,tag});return}/* a tap: add it to the line you're on */const i=SL.cur>=0&&SL.rows[SL.cur]?SL.cur:(()=>{const b=STO.beats[STO.i];return b?SL.rows.findIndex(r=>r.ln===b.src):-1})();
    slApply(tag,g,i>=0?{i,mode:SL.rows[i].k==='say'&&g!=='p'?'on':'after'}:{i:SL.rows.length-1,mode:'after'});return}
@@ -1655,8 +1663,13 @@ $('stToScen')&&($('stToScen').onclick=()=>{if(!STO.beats.length)return;const gro
   s.speech=g.beats.filter(b=>b.line&&b.line.text).map(b=>(b.line.who||'Narrator')+': '+b.line.text).join('\n');s.caption=(g.beats.find(b=>b.dir)||{}).dir||'';
   s.next=i<gs.length-1?'s'+(i+2):'debrief';s.choices=[C('','','',10),C('','','',0)];d.scenes.push(s)});
  d.scenes.push(blankScene('debrief','end'));drafts.push(d);saveD();D=drafts.length-1;S=0;stStop();rebuild();openBuilder();$('bMsg')&&($('bMsg').textContent='Made from your story. Add the choices for each scene.')});
+(()=>{const hold=$('stHold'),box=$('stBox');if(!hold||!box||!window.IntersectionObserver)return;let mini=false;
+ const set=m=>{if(m===mini)return;mini=m;if(m){hold.style.minHeight=hold.offsetHeight+'px'}else hold.style.minHeight='';box.classList.toggle('mini',m);$('stUp').hidden=!m};
+ new IntersectionObserver(es=>es.forEach(e=>set(!e.isIntersecting&&!$('story').classList.contains('hide')&&e.boundingClientRect.top<0)),{threshold:0}).observe(hold);
+ $('stUp').onclick=e=>{e.stopPropagation();hold.scrollIntoView({behavior:'smooth',block:'start'})};
+ addEventListener('hashchange',()=>set(false))})();
 $('toStory')&&($('toStory').onclick=()=>{slTray();show('story');stPick();stLoad(Math.min(STO.cur,Math.max(0,STO.list.length-1)));window.scrollTo(0,0)});
-$('stHome')&&($('stHome').onclick=()=>{stStop();show('start')});
+$('stHome')&&($('stHome').onclick=()=>{stStop();$('stBox').classList.remove('mini');$('stHold').style.minHeight='';$('stUp').hidden=true;show('start')});
 document.addEventListener('keydown',e=>{if($('story').classList.contains('hide')||e.target.closest('textarea,input,select'))return;if(e.key===' '){e.preventDefault();$('stPlay').click()}else if(e.key==='ArrowRight')stGo(STO.i+1,false);else if(e.key==='ArrowLeft')stGo(STO.i-1,false)});
 (()=>{const m=location.hash.match(/^#story=(.+)$/);if(!m)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));STO.list.push({title:o.t||'',text:o.x||'',over:o.o||{},mode:o.m||'written'});STO.cur=STO.list.length-1;store.set('bsim.stories',JSON.stringify(STO.list));slTray();show('story');stPick();stLoad(STO.cur)}catch(e){}})();
 

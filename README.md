@@ -7,6 +7,8 @@ Scenes are written in a Google Sheet (tab named **Scenes**, shared as "Anyone wi
 
 ## Story mode: type a story, watch a cartoon
 
+The cartoon is at the top and the script takes the whole width under it. Scroll down past the cartoon and a small copy floats in the corner, so you can watch while you edit; **Back to the cartoon** scrolls up again.
+
 Tap **Type a story, watch a cartoon** on the start page. Write a story or script and it plays as a short cartoon, with the same characters, behavior animations and voices as the scenarios.
 
 - Someone talks: `Benny: It's my turn!` Add a feeling: `Benny (angry): No!`
