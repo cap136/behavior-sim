@@ -5,6 +5,20 @@ Scenario training simulations for practicing real-life behavior interventions, l
 Scenes are written in a Google Sheet (tab named **Scenes**, shared as "Anyone with the link can view"). Paste the Sheet link under "Use your own scenes" on the site.
 
 
+## Story mode: type a story, watch a cartoon
+
+Tap **Type a story, watch a cartoon** on the start page. Write a story or script and it plays as a short cartoon, with the same characters, behavior animations and voices as the scenarios.
+
+- Someone talks: `Benny: It's my turn!` Add a feeling: `Benny (angry): No!`
+- Something happens: `[Benny pushes]`, `[Benny cries]`, `[Benny calms down]`, `[Ms. Park smiles]` (brackets, parentheses or *stars*). The behavior words are the same ones the Action tab knows; "stops", "calms down", "takes a breath" or "smiles" end a behavior.
+- New place: `Scene: playground` (classroom, hallway, playground, cafeteria, home; `INT. KITCHEN` works too). `Scene: playground with Benny and Pip` puts them in it from the start.
+- Who's who: `Cast: Benny (bear, kid), Ms. Park (teacher, calm voice)`. Animals, kid or grown-up, wheelchair, AAC, glasses, headphones and voices work here or next to a name.
+- Any other line is the narrator.
+
+Characters walk in the first time they're mentioned in a scene and slide over to make room. Whoever is talking bounces. The **Cast** list changes anyone's look, size, voice, wheelchair or AAC without changing the script, and **Characters are** can make everyone animals or everyone people. Play, Pause, Back, Next, the slider, Speed and **Show what's happening** (stage directions as captions) are under the picture. Space bar plays or pauses; the arrow keys step.
+
+Stories save in the browser (pick one from **Your stories**). **Copy link to this story** makes a link with the whole story in it. **Turn into a scenario** makes a builder draft with one drawn scene per scene of the story, ready for choices.
+
 ## Scenario builder
 
 Click **Build or edit a scenario** on the start page to write scenes visually: pick a setting, people and feelings, write choices with points, feedback and where each choice goes, and play-test right away. Drafts save in your browser. When a scenario is ready, use **Copy rows for Google Sheet** and paste into the Scenes tab to share it.

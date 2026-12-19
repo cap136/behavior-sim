@@ -73,6 +73,7 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
     <label class="f">Your name (for the certificate)<input type="text" id="who" autocomplete="name" placeholder="First and last name"></label>
     <button class="btn go" id="begin">Start scenario</button>
     <button class="btn" id="toBuild">✎ Build or edit a scenario</button>
+    <button class="btn" id="toStory">Type a story, watch a cartoon</button>
   </div>
   <details class="own" id="own">
     <summary>Use your own scenes from a Google Sheet</summary>
@@ -364,6 +365,76 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 @media(max-width:820px){.dl{grid-template-columns:30px 1fr auto 44px}.dl .dn{display:none}.dl textarea{grid-column:1/-1;order:5}.vrow{grid-template-columns:1fr 1fr}.vrow b{grid-column:1/-1}}
 
 </style>
+<style>
+#story{padding-block:20px 40px}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media(max-width:900px){.stgrid{grid-template-columns:1fr}}
+.sttop{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 14px}
+.sttop label.f{flex:1 1 220px}
+#stText{width:100%;min-height:340px;font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
+#stTitle,#stWhich,#stMode,#stSpeed,.stcr select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;box-sizing:border-box}
+.sthow{background:var(--card);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:15px}
+.sthow summary{font-weight:700;cursor:pointer;min-height:32px}
+.sthow code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:14px}
+.sthow ul{margin:8px 0;padding-left:20px}.sthow li{margin:4px 0}
+.ststage .stage{box-shadow:0 2px 0 var(--line)}
+.stcard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(24,32,43,.72);z-index:4;animation:gIn .4s}
+.stcard span{background:#ffd24a;color:#18202b;font:600 clamp(22px,4vw,40px)/1.15 Fredoka,sans-serif;padding:14px 26px;border-radius:16px;border:4px solid #18202b;transform:rotate(-2deg);text-align:center;max-width:80%;animation:cardIn .5s}
+.stendc span{background:#fff}
+#stCap{background:#18202b;color:#fff;padding:10px 16px;border-radius:0 0 14px 14px;font-style:italic;font-weight:600;margin-top:-6px}
+.stctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.stctl .btn{min-width:56px}
+#stPos{flex:1 1 160px;accent-color:var(--red);min-height:32px}
+#stCount{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);min-width:64px}
+.stopts{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-weight:700;font-size:15px}
+.stopts label{display:flex;gap:6px;align-items:center}
+.stopts input{width:20px;height:20px;accent-color:var(--red)}
+.stc{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.stc>svg{width:84px;height:64px;border-radius:10px;background:var(--sky)}
+.stcr{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px}
+.stcr label{display:grid;gap:2px;font-size:13px;font-weight:700}
+.stcr label.stck{display:flex;align-items:center;gap:6px;align-self:end;min-height:44px}
+.stcr input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.sthear{min-height:40px;padding:6px 12px}
+g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sttalk{50%{transform:translateY(-6px) scaleY(1.02)}}
+#stMsg{min-height:1.4em}
+@media(max-width:600px){.stc{grid-template-columns:60px 1fr}.stc>svg{width:60px;height:48px}.sthear{grid-column:1/-1}}
+</style>
+<section id="story" class="wrap hide" aria-labelledby="stH">
+  <div class="sttop"><h1 id="stH" style="flex:1 1 100%;margin:0">Type a story, watch a cartoon</h1>
+    <label class="f">Your stories<select id="stWhich" aria-label="Your stories"></select></label>
+    <button class="btn" id="stNew">New story</button><button class="btn" id="stDel">Delete story</button><button class="btn" id="stHome">Back to scenarios</button></div>
+  <div class="stgrid">
+    <div>
+      <label class="f">Title<input type="text" id="stTitle" placeholder="The Great Swing Standoff"></label>
+      <details class="sthow" open><summary>How to write it</summary><ul>
+        <li>Someone talks: <code>Benny: It's my turn!</code> Add a feeling if you like: <code>Benny (angry): No!</code></li>
+        <li>Something happens: put it in brackets, like <code>[Benny pushes]</code>, <code>[Benny cries]</code>, <code>[Benny calms down]</code> or <code>[Ms. Park smiles]</code>.</li>
+        <li>A new place: <code>Scene: playground</code> (also classroom, hallway, cafeteria or home).</li>
+        <li>Who's who, if you want: <code>Cast: Benny (bear, kid), Ms. Park (teacher, calm voice)</code>. Animals, wheelchair, AAC and voices work here too.</li>
+        <li>Any other line is the narrator, like <code>Two minutes later...</code></li></ul>
+        <p class="small" style="margin:4px 0 0">Behaviors it knows: hitting, kicking, pushing, throwing, biting, grabbing, head hitting or banging, hand biting, scratching, dropping to the floor, running off, screaming, crying, rocking, hand flapping, covering ears and hiding face.</p></details>
+      <label class="f" for="stText">Your story or script</label>
+      <textarea id="stText" spellcheck="true" placeholder="Scene: playground&#10;Pip: I got here first!&#10;Benny (angry): It's MY turn!&#10;[Benny pushes]"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="stExample">Try an example</button><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As written</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
+      <h2 style="font-size:20px;margin:18px 0 8px">Cast</h2>
+      <div id="stCast"></div>
+    </div>
+    <div class="ststage">
+      <div class="stage" id="stStage" aria-live="polite"></div>
+      <div id="stCap" hidden></div>
+      <p class="small" id="stEmpty">Start typing on the left. The cartoon builds itself as you write.</p>
+      <div class="stctl"><button class="btn go" id="stPlay">Play</button><button class="btn" id="stBack" aria-label="Back one line">Back</button><button class="btn" id="stNext" aria-label="Next line">Next</button>
+        <input type="range" id="stPos" min="0" max="0" value="0" aria-label="Where in the story"><span id="stCount"></span></div>
+      <div class="stopts"><label><input type="checkbox" id="stVoice"> Character voices</label><label><input type="checkbox" id="stDirs"> Show what's happening</label>
+        <label>Speed <select id="stSpeed"><option value="0.7">Slow</option><option value="1">Normal</option><option value="1.4">Fast</option></select></label></div>
+      <div class="row" style="margin-top:14px"><button class="btn go" id="stWatch" hidden>Watch from the start</button><button class="btn" id="stToScen">Turn into a scenario</button><button class="btn" id="stShare">Copy link to this story</button></div>
+      <p class="small" id="stMsg" role="status"></p>
+    </div>
+  </div>
+</section>
+
 <section id="build" class="wrap hide">
   <div class="bhead">
     <h1>Scenario builder</h1>
@@ -665,7 +736,7 @@ function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(ytP)return
 
 /* ---------- Engine ---------- */
 let G=null,tick=null;
-const show=v=>['start','play','end','build'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const show=v=>['start','play','end','build','story'].forEach(x=>$(x).classList.toggle('hide',x!==v));
 function meter(){if(!G){$('ct').textContent='';$('mStep').textContent='';$('mScore').textContent='';$('bar').style.width='0';return}
  const total=G.c.scenes.filter(isDecision).length||1,done=G.hist.length;
  $('ct').textContent=G.c.title;$('mStep').textContent=`Decision ${Math.min(done+1,total)} of ~${total}`;$('mScore').textContent=`${G.earned} pts`;$('bar').style.width=Math.min(100,done/total*100)+'%'}
@@ -1263,6 +1334,180 @@ $('who').value=store.get('bsim.who');
 const qs=new URLSearchParams(location.search),saved=qs.get('sheet')||store.get('bsim.sheet');
 rebuild();show('start');meter();drawFx();
 if(saved){$('sheetIn').value=saved;loadSheet(saved,true)}
+
+/* ---------- Story mode: type a story or a script, watch it play as a short cartoon ----------
+   Lines like "Benny: It's my turn!" are spoken in a bubble. [Benny pushes] or *Benny cries* are stage directions
+   that change what a character does or feels. "Scene: playground" changes the place. Anything else is the narrator. */
+const STW={
+ set:[['playground',/playground|recess|swing|slide|outside|outdoors|park|field|yard|blacktop/],['cafeteria',/cafeteria|lunch|caf[eé]|snack|dining|breakfast/],['hallway',/hall|locker|corridor|bus line|line up/],['home',/home|house|kitchen|bedroom|living ?room|bath|couch/],['classroom',/class|room|desk|lesson|circle|school|library|gym|office|centers?/]],
+ role:[['you',/^you$/],['para',/\bpara|\baide\b/],['parent',/\bmom\b|\bdad\b|parent|grandma|grandpa|mother|father|auntie|uncle/],['bcba',/bcba|therapist|\brbt\b/],['admin',/principal|admin|director/],['sub',/\bsub\b|substitute/],['custodian',/custodian|janitor/],['teacher',/teacher|coach|^ms\.?\s|^mrs\.?\s|^mr\.?\s|^miss\s|^dr\.?\s|^mx\.?\s/],['peer',/friend|peer|classmate|buddy/],['student',/\bkid\b|child|student|\bboy\b|\bgirl\b|toddler|baby/]],
+ act:[['headbang',/bang\w*.{0,14}head|head.{0,6}bang/],['headhit',/(hit|smack|slap)\w*.{0,12}(own|his|her|their) head/],['handbite',/bit\w*.{0,12}(own|his|her|their) (hand|arm)/],['scratch',/scratch|pick\w* at/],['ears',/cover\w* (his |her |their )?ears/],['hide',/hid\w* (his |her |their )?face|cover\w* (his |her |their )?face/],['kick',/kick/],['push',/push|shove/],['throw',/throw|toss|chuck|threw/],['bite',/\bbit(e|es|ing)?\b/],['grab',/grab|snatch|\bpull/],['hit',/\bhit|punch|smack|swat|slap/],['flop',/drop\w* to the floor|flop|lie\w* (down )?on the floor|lay\w* on the floor|fall\w* (to|on) the floor|melts? down/],['run',/\bran (off|away|out)|run\w* (off|away|out)|bolt|elope|takes? off\b|dash\w* (off|away|out)/],['scream',/scream|yell|shout|shriek/],['cry',/\bcr(y|ies|ying|ied)\b|sob|tears|wail/],['rock',/\brock(s|ing|ed)?\b/],['flap',/flap/]],
+ mood:[['angry',/angry|\bmad\b|furious|stomp|glare|growl|clench/],['upset',/upset|frustrat|whin|huff|pout|grumpy|annoyed/],['sad',/\bsad|frown|sniff|lonely|disappoint|droop/],['worried',/worr|nervous|scared|afraid|anxious|unsure|shy/],['surprised',/surpris|gasp|shock|startl|\bwow\b/],['happy',/smil|grin|laugh|happy|giggl|cheer|excit|proud|thumbs up|high.?five|dance/],['calm',/\bcalm|breath|relax|settl|quiet|peaceful|okay now|\bok now/]],
+ stop:/\bstop|calm|settl|breath|sit\w* (back )?down|relax|hands (are )?down|feels? better|is okay|smil|takes? a break|feet (are )?still/,
+ exit:/\bleave|\bleft\b|exit|walk\w* (out|away)|go(es)? (out|home|away)|head\w* out/,
+ an:{cat:/\bcat\b|kitt(y|en)/,dog:/\bdog\b|pupp(y|ies)/,bear:/\bbear\b/,bunny:/bunn(y|ies)|rabbit/,fox:/\bfox\b/,mouse:/\bmouse\b/,panda:/panda/,frog:/\bfrog\b/,lion:/\blion\b/,pig:/\bpig(gy)?\b/,monkey:/monkey/,penguin:/penguin/,elephant:/elephant/,owl:/\bowl\b/},
+ vo:[['kid',/kid voice|little voice|young voice/],['deep',/\bdeep\b|low voice|booming/],['squeaky',/squeak|high voice/],['calm',/calm voice|slow voice|soft voice|gentle/],['fast',/fast|quick talker/],['grown',/grown.?up voice|adult voice/],['none',/no voice|silent|quiet voice/]],
+ ex:[['chair','wheelchair'],['aac','aac|talker|device'],['glasses','glasses'],['phones','headphones'],['hat','\\bhat\\b|cap\\b'],['bow','\\bbow\\b'],['walker','walker']]};
+const STSET={classroom:'In the classroom',hallway:'In the hallway',playground:'On the playground',cafeteria:'In the cafeteria',home:'At home'};
+const STO={beats:[],cast:{},order:[],title:'',i:0,on:false,k:0,t:0,px:{},speed:+store.get('bsim.stSpeed')||1,dirs:store.get('bsim.stDirs')!=='0',over:{},list:[],cur:0,mode:'written'};
+try{STO.list=JSON.parse(store.get('bsim.stories')||'[]');if(!Array.isArray(STO.list))STO.list=[]}catch(e){STO.list=[]}
+const STX=`Title: The Great Swing Standoff
+Cast: Benny (bear, kid), Pip (fox, kid), Ms. Park (teacher, calm voice)
+
+Scene: playground
+[Benny and Pip both race to the swing]
+Pip: I got here first!
+Benny (angry): No! It's MY turn!
+[Benny pushes]
+Ms. Park: Hands down, Benny. Let's take a big breath together.
+[Benny cries]
+Ms. Park: You really wanted that swing. Let's use the timer. Two minutes each.
+[Benny calms down]
+Benny: Okay... I go next?
+Pip (happy): You can go next. Then me again!
+Two minutes later...
+Benny (happy): Wheee!
+[Ms. Park smiles]
+Ms. Park: Nice waiting, both of you. That was hard, and you did it.`;
+const stKey=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const stSet=t=>{t=String(t).toLowerCase();for(const [k,r] of STW.set)if(r.test(t))return k;return ''};
+function stTags(t,c){t=' '+String(t||'').toLowerCase()+' ';const L=c.look;
+ for(const [a,r] of Object.entries(STW.an))if(r.test(t)){L.animal=a;c.anSet=1}
+ if(/\bperson\b|\bhuman\b/.test(t)){delete L.animal;c.anSet=1}
+ for(const [k,r] of STW.role)if(r.test(t)){c.role=k;break}
+ if(/adult|grown.?up|teacher|parent|staff/.test(t))L.size='adult';else if(/\bkid\b|child|little|small|toddler/.test(t))L.size='child';
+ for(const [k,r] of STW.vo)if(r.test(t)){L.vo=k;break}
+ for(const [k,r] of STW.ex)if(new RegExp(r).test(t))L[k]='1';
+ for(const [k,r] of STW.mood)if(r.test(t)){c.mood=k;break}}
+/* read the whole script into beats: each beat is one bubble, one stage direction or one scene card */
+function stParse(src){const cast={},order=[];let title='',setting='',present=[],state={},last=null,scenes=0;const beats=[];
+ const get=(raw,tags)=>{let name=String(raw).replace(/\s+/g,' ').trim();const key=stKey(name);if(!key||key==='narrator')return null;
+  if(!cast[key]){const c={id:key,name:/^[A-Z0-9 .'-]+$/.test(name)&&name.length>2?name.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()):name,role:'',mood:'calm',look:{}};
+   for(const [k,r] of STW.role)if(r.test(key)){c.role=k;break}cast[key]=c;order.push(key)}
+  if(tags)stTags(tags,cast[key]);return cast[key]};
+ const st=id=>state[id]||(state[id]={mood:(cast[id]&&cast[id].mood)||'calm',act:''});
+ const enter=id=>{if(!present.includes(id))present.push(id);st(id)};
+ const snap=(extra)=>beats.push({setting:setting||'classroom',cast:present.map(id=>({id,mood:st(id).mood,act:st(id).act})),...extra});
+ const newScene=(where,label)=>{setting=stSet(where)||setting||'classroom';present=[];state={};scenes++;
+  const m=String(where).match(/\bwith\b(.+)$/i);if(m)m[1].split(/,|\band\b|&/).map(x=>x.trim()).filter(Boolean).forEach(n=>{const c=get(n);if(c)enter(c.id)});
+  beats.push({card:1,setting,text:label||STSET[setting]||'',cast:[]})};
+ const named=t=>{const lo=' '+t.toLowerCase()+' ';const hit=order.filter(id=>{const n=cast[id].name.toLowerCase(),f=n.split(' ')[0];return lo.includes(n)||(f.length>2&&!/^(ms|mr|mrs|dr|miss)\.?$/.test(f)&&new RegExp('\\b'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(lo))});
+  if(!hit.length&&/\b(he|she|they|him|her|them|his|their)\b/.test(lo)&&last)hit.push(last);return hit};
+ const direct=(t)=>{const lo=t.toLowerCase(),who=named(t);let changed=false;
+  who.forEach(id=>{const S=st(id),wasIn=present.includes(id);enter(id);if(!wasIn)changed=true;
+   let a='';for(const [k,r] of STW.act)if(r.test(lo)){a=k;break}
+   const sto=STW.stop.test(lo);if(a&&!(a==='run'&&/race|run\w* (to|over|in)|come|toward/.test(lo))){S.act=a;if(/hit|kick|push|throw|bite|grab|scream/.test(a))S.mood=S.mood==='calm'||S.mood==='happy'?'angry':S.mood;if(a==='cry')S.mood='sad';changed=true}
+   else if(sto){S.act='';changed=true}
+   for(const [k,r] of STW.mood)if(r.test(lo)){S.mood=k;changed=true;break}
+   if(sto&&!/smil|happy/.test(lo)&&S.mood!=='happy')S.mood='calm'});
+  return {who,changed}};
+ String(src||'').replace(/\r/g,'').split('\n').forEach(raw=>{const line=raw.trim();if(!line)return;let m;
+  if((m=line.match(/^title\s*[:\-]\s*(.+)$/i))){title=m[1].trim();return}
+  if((m=line.match(/^(cast|characters|starring)\s*[:\-]\s*(.+)$/i))){m[2].split(/,(?![^(]*\))/).forEach(x=>{const p=x.match(/^\s*([^()]+?)\s*(?:\(([^)]*)\))?\s*$/);if(p)get(p[1],p[2]||'')});return}
+  if((m=line.match(/^(scene|setting|place|location)\s*[:\-]\s*(.+)$/i))){newScene(m[2],'');return}
+  if((m=line.match(/^\[\s*(scene|setting)\s*[:\-]?\s*([^\]]+)\]$/i))){newScene(m[2],'');return}
+  if((m=line.match(/^(int|ext)\.?\s+(.+)$/i))){newScene(m[2],'');return}
+  if((m=line.match(/^[\[(*_](.+)[\])*_]$/))){if(!scenes&&!beats.length)newScene(m[1],'');const r=direct(m[1]);beats.length&&r.who[0]&&(last=r.who[0]);snap({dir:m[1].trim(),who:r.who});return}
+  if((m=line.match(/^([^:\[\]()]{1,32}?)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/))&&!/^https?$/i.test(m[1])){
+   const nm=m[1].trim();let text=m[3].trim();const lead=text.match(/^\(([^)]*)\)\s*/);let how=m[2]||'';if(lead){how+=' '+lead[1];text=text.slice(lead[0].length)}
+   if(!scenes)newScene(setting||'classroom','');
+   if(/^narrator$/i.test(nm)){snap({line:{who:'',text}});return}
+   const c=get(nm);if(!c){snap({line:{who:'',text}});return}if(how){const L0=c.look;STW.ex.forEach(([k,r])=>{if(new RegExp(r).test(how.toLowerCase()))L0[k]='1'});for(const [a2,r] of Object.entries(STW.an))if(r.test(' '+how.toLowerCase()+' ')&&!c.anSet){L0.animal=a2;c.anSet=1}for(const [k,r] of STW.vo)if(r.test(how.toLowerCase())){L0.vo=k;break}}enter(c.id);const S=st(c.id);
+   if(how){let found=false;for(const [k,r] of STW.mood)if(r.test(how.toLowerCase())){S.mood=k;found=true;break}let a='';for(const [k,r] of STW.act)if(r.test(how.toLowerCase())){a=k;break}if(a)S.act=a;if(STW.stop.test(how.toLowerCase()))S.act=''}
+   else if(!/\?$/.test(text)){const lo=text.toLowerCase();if(/!{2,}/.test(text)||(/!/.test(text)&&/\b(no|mine|stop|hate|go away|my turn|leave me)\b/.test(lo))||/\b[A-Z]{3,}\b/.test(text.replace(/\bOK\b|\bAAC\b/g,'')))S.mood=S.act?S.mood:(S.mood==='happy'?'surprised':'upset');
+    else if(/\b(yay|thanks|thank you|love|great|awesome|hooray|nice|wheee+|woo+)\b/.test(lo))S.mood='happy';
+    else if(/\b(sorry|sad|miss|lonely)\b/.test(lo))S.mood='sad'}
+   last=c.id;snap({line:{who:c.name,text}});return}
+  if(!scenes)newScene(setting||'classroom','');snap({line:{who:'',text:line}})});
+ beats.forEach(b=>{if(b.card&&!b.text)b.text=STSET[b.setting]||''});
+ return {title,cast,order,beats}}
+/* the look a character is drawn with: the script's tags, then the cast list's changes */
+function stLook(id){const c=STO.cast[id],o=STO.over[id]||{},L={...c.look};
+ if(o.animal!==undefined){if(o.animal)L.animal=o.animal;else delete L.animal}
+ else if(STO.mode==='animals'&&!L.animal)L.animal=pickAn(STO.order.filter(x=>x!==id).map(x=>({look:{animal:(STO.over[x]||{}).animal||STO.cast[x].look.animal}})),id);
+ else if(STO.mode==='people')delete L.animal;
+ ['size','vo','chair','aac'].forEach(k=>{if(o[k]!==undefined){if(o[k])L[k]=o[k];else delete L[k]}});return L}
+const stRole=id=>{const c=STO.cast[id],o=STO.over[id]||{};return o.role||c.role||(/^you$/i.test(c.name)?'you':'student')};
+function stScene(b){return {id:'st',type:'illustrated',setting:b.setting,props:'',caption:'',
+ characters:b.cast.map(x=>{const c=STO.cast[x.id],L={...stLook(x.id)};if(x.act)L.act=x.act;else delete L.act;const lk=serLook(L);return [stRole(x.id),x.mood,c.name.replace(/[,:]/g,' ')].join(':')+(lk?':'+lk:'')}).join(', '),
+ speech:b.line?(b.line.who?b.line.who.replace(/[:]/g,' ')+': ':'Narrator: ')+String(b.line.text).replace(/\n/g,' '):''}}
+/* draw one beat, sliding people from where they were */
+function stPaint(i,still){const b=STO.beats[i],el=$('stStage');if(!b)return;el.querySelectorAll('.stcard').forEach(x=>x.remove());
+ if(b.card){paintStage(el,{id:'st',type:'illustrated',setting:b.setting,characters:'',props:'',speech:''},0);el.querySelectorAll('.bubble,.bcount,.dlbtn').forEach(x=>x.remove());el.insertAdjacentHTML('beforeend',`<div class="stcard"><span>${esc(b.text)}</span></div>`);
+  STO.px={};$('stCap').textContent='';$('stCap').hidden=true;stCount();return}
+ const s=stScene(b);paintStage(el,s,0);el.querySelectorAll('.bcount,.dlbtn').forEach(x=>x.remove());
+ if(!b.cast.length&&!b.line)el.querySelectorAll('.textcard').forEach(x=>x.remove());
+ const n=b.cast.length,talk=b.line&&b.line.who?stKey(b.line.who):'',moving=!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ el.querySelectorAll('g[data-person]').forEach(g=>{const x=b.cast[+g.dataset.person];if(!x)return;const inner=document.createElementNS('http://www.w3.org/2000/svg','g');inner.setAttribute('class','stin'+(x.id===talk?' sttalk':''));while(g.firstChild)inner.appendChild(g.firstChild);g.appendChild(inner);
+  const nx=800*(+g.dataset.person+1)/(n+1),px=STO.px[x.id];
+  if(moving){const dx=px==null?(nx<400?-nx-160:960-nx):px-nx;if(Math.abs(dx)>1){g.style.transform=`translateX(${dx}px)`;g.getBoundingClientRect();requestAnimationFrame(()=>{g.style.transition='transform .7s cubic-bezier(.3,.7,.3,1)';g.style.transform=''})}}
+  STO.px[x.id]=nx});
+ const cap=$('stCap');cap.textContent=b.dir&&STO.dirs?b.dir:'';cap.hidden=!cap.textContent;stCount()}
+function stCount(){const n=STO.beats.length;$('stPos').max=Math.max(0,n-1);$('stPos').value=STO.i;$('stCount').textContent=n?`${STO.i+1} of ${n}`:'';$('stPlay').textContent=STO.on?'Pause':(STO.i>=n-1&&n?'Play again':'Play')}
+function stStop(){STO.on=false;STO.k++;clearTimeout(STO.t);if(TTS)try{speechSynthesis.cancel()}catch(e){}stCount()}
+function stRun(){const k=++STO.k;if(!STO.on)return;const b=STO.beats[STO.i];if(!b){stStop();return}stPaint(STO.i);const sp=STO.speed;
+ const next=()=>{if(k!==STO.k||!STO.on)return;if(STO.i>=STO.beats.length-1){STO.on=false;stEnd();stCount();return}STO.t=setTimeout(()=>{if(k!==STO.k)return;STO.i++;stRun()},380/sp)};
+ if(b.card){STO.t=setTimeout(next,1600/sp);return}
+ if(b.line&&b.line.text){const id=stKey(b.line.who),p=id&&STO.cast[id]?{role:stRole(id),name:STO.cast[id].name,look:stLook(id)}:{role:'narrator',name:'',look:{vo:'calm'}};
+  if(FX.voice&&TTS)speakLine(b.line.text,p,next,true);else STO.t=setTimeout(next,(1100+48*b.line.text.length)/sp);return}
+ STO.t=setTimeout(next,(b.dir&&STO.dirs?1500+20*b.dir.length:1300)/sp)}
+function stEnd(){const el=$('stStage');el.insertAdjacentHTML('beforeend',`<div class="stcard stendc"><span>The end</span></div>`);$('stCap').hidden=true}
+function stGo(i,play){stStop();STO.i=Math.max(0,Math.min(STO.beats.length-1,i));if(play){STO.on=true;stRun()}else stPaint(STO.i,true);stCount()}
+/* the cast list: change anyone's animal, size, voice, wheelchair or AAC without touching the script */
+function stCastList(){const box=$('stCast');if(!STO.order.length){box.innerHTML=`<p class="small">Characters show up here as soon as someone talks in your script.</p>`;return}
+ const an=`<option value="">Person</option>`+ANK.map(a=>`<option value="${a}">${ANIMALS[a].n}</option>`).join(''),vo=VOX.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');
+ box.innerHTML=STO.order.map(id=>{const c=STO.cast[id],L=stLook(id);return `<div class="stc" data-id="${esc(id)}"><svg viewBox="0 150 800 300" aria-hidden="true">${person({role:stRole(id),mood:'happy',name:'',look:L},400)}</svg>
+  <div class="stcf"><b>${esc(c.name)}</b><div class="stcr">
+  <label>Looks like<select data-k="animal">${an}</select></label>
+  <label>Size<select data-k="size"><option value="">Auto</option><option value="child">Kid</option><option value="adult">Grown-up</option></select></label>
+  <label>Voice<select data-k="vo"><option value="">Auto</option>${vo}</select></label>
+  <label class="stck"><input type="checkbox" data-k="chair"${+L.chair?' checked':''}> Wheelchair</label><label class="stck"><input type="checkbox" data-k="aac"${+L.aac?' checked':''}> AAC</label></div></div>
+  <button type="button" class="btn sthear" data-hear="${esc(id)}">Hear</button></div>`}).join('');
+ box.querySelectorAll('.stc').forEach(r=>{const id=r.dataset.id,L=stLook(id);r.querySelector('[data-k=animal]').value=L.animal||'';r.querySelector('[data-k=size]').value=(STO.over[id]||{}).size??(STO.cast[id].look.size||'');r.querySelector('[data-k=vo]').value=L.vo||''})}
+$('stCast')&&$('stCast').addEventListener('change',e=>{const f=e.target.closest('[data-k]'),r=e.target.closest('.stc');if(!f||!r)return;const id=r.dataset.id,o=STO.over[id]=STO.over[id]||{},k=f.dataset.k;
+ o[k]=f.type==='checkbox'?(f.checked?'1':''):f.value;stSave();stCastList();if(!STO.on)stPaint(STO.i,true)});
+$('stCast')&&$('stCast').addEventListener('click',e=>{const b=e.target.closest('[data-hear]');if(!b)return;const id=b.dataset.hear;speakLine(`Hi, I'm ${STO.cast[id].name}.`,{role:stRole(id),name:STO.cast[id].name,look:stLook(id)},null,true)});
+/* saving: every story you write is kept in this browser; a share link carries the whole story */
+function stCurStory(){return {title:$('stTitle').value.trim(),text:$('stText').value,over:STO.over,mode:STO.mode,at:Date.now()}}
+function stSave(){const o=stCurStory();if(!o.text.trim()&&!o.title)return;STO.list[STO.cur]=o;store.set('bsim.stories',JSON.stringify(STO.list));stPick()}
+function stPick(){const s=$('stWhich');s.innerHTML=STO.list.map((x,i)=>`<option value="${i}">${esc(x.title||(String(x.text||'').split('\n').find(l=>l.trim())||'Untitled story').slice(0,40))}</option>`).join('')||'<option>New story</option>';s.value=STO.cur}
+function stLoad(i){STO.cur=i;const o=STO.list[i]||{title:'',text:'',over:{},mode:'written'};$('stTitle').value=o.title||'';$('stText').value=o.text||'';STO.over=o.over||{};STO.mode=o.mode||'written';$('stMode').value=STO.mode;stBuild(true)}
+function stBuild(keep){const r=stParse($('stText').value);STO.cast=r.cast;STO.order=r.order;STO.beats=r.beats;if(r.title&&!$('stTitle').value.trim())$('stTitle').value=r.title;
+ Object.keys(STO.over).forEach(k=>{if(!r.cast[k])delete STO.over[k]});stCastList();
+ $('stEmpty').hidden=!!STO.beats.length;$('stWatch').hidden=!STO.beats.length;
+ const pos=keep?Math.min(STO.i,Math.max(0,STO.beats.length-1)):0;if(!STO.on)stGo(pos,false)}
+let stT=0;
+$('stText')&&$('stText').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(()=>{stBuild(true);stSave()},450)});
+$('stTitle')&&$('stTitle').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(stSave,450)});
+$('stMode')&&($('stMode').onchange=()=>{STO.mode=$('stMode').value;stSave();stCastList();if(!STO.on)stPaint(STO.i,true)});
+$('stWhich')&&($('stWhich').onchange=()=>{stStop();stLoad(+$('stWhich').value)});
+$('stNew')&&($('stNew').onclick=()=>{stStop();stSave();STO.list.push({title:'',text:'',over:{},mode:'written'});stLoad(STO.list.length-1);stPick();$('stText').focus()});
+$('stDel')&&($('stDel').onclick=()=>{const b=$('stDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete story'},3000);return}delete b.dataset.sure;b.textContent='Delete story';stStop();STO.list.splice(STO.cur,1);store.set('bsim.stories',JSON.stringify(STO.list));stLoad(Math.max(0,STO.cur-1));stPick()});
+$('stExample')&&($('stExample').onclick=()=>{if($('stText').value.trim()&&!confirmFree())return;$('stTitle').value='';$('stText').value=STX;STO.over={};stBuild();stSave()});
+function confirmFree(){stSave();STO.list.push({title:'',text:'',over:{},mode:'written'});STO.cur=STO.list.length-1;return true}
+$('stPlay')&&($('stPlay').onclick=()=>{if(STO.on){stStop();return}if(!STO.beats.length)return;if(STO.i>=STO.beats.length-1)STO.i=0;STO.on=true;stRun()});
+$('stWatch')&&($('stWatch').onclick=()=>{$('stStage').scrollIntoView({behavior:'smooth',block:'center'});stGo(0,true)});
+$('stBack')&&($('stBack').onclick=()=>stGo(STO.i-1,false));
+$('stNext')&&($('stNext').onclick=()=>stGo(STO.i+1,false));
+$('stPos')&&($('stPos').oninput=()=>stGo(+$('stPos').value,false));
+$('stSpeed')&&($('stSpeed').value=String(STO.speed),$('stSpeed').onchange=()=>{STO.speed=+$('stSpeed').value||1;store.set('bsim.stSpeed',STO.speed)});
+$('stDirs')&&($('stDirs').checked=STO.dirs,$('stDirs').onchange=()=>{STO.dirs=$('stDirs').checked;store.set('bsim.stDirs',STO.dirs?'1':'0');if(!STO.on)stPaint(STO.i,true)});
+$('stVoice')&&($('stVoice').checked=!!FX.voice,$('stVoice').onchange=()=>{FX.voice=$('stVoice').checked?1:0;store.set('bsim.fx',JSON.stringify(FX));drawFx()});
+$('stShare')&&($('stShare').onclick=async()=>{const o=stCurStory();const j=btoa(unescape(encodeURIComponent(JSON.stringify({t:o.title,x:o.text,o:o.over,m:o.mode}))));const u=location.origin+location.pathname+'#story='+j;
+ try{await navigator.clipboard.writeText(u);$('stMsg').textContent='Link copied. Anyone who opens it sees this story and can press Play.'}catch(e){$('stMsg').textContent=u}});
+/* turn the story into a scenario in the builder, one drawn scene per scene of the story */
+$('stToScen')&&($('stToScen').onclick=()=>{if(!STO.beats.length)return;const groups=[];STO.beats.forEach(b=>{if(b.card||!groups.length)groups.push({setting:b.setting,beats:[]});if(!b.card)groups[groups.length-1].beats.push(b)});
+ const gs=groups.filter(g=>g.beats.length),d={title:$('stTitle').value.trim()||'Story scenario',blurb:'Made from a story in Story mode.',scenes:[]};
+ gs.forEach((g,i)=>{const s=blankScene('s'+(i+1));const first=g.beats.find(b=>b.cast.length)||g.beats[0],ids=[...new Set(g.beats.flatMap(b=>b.cast.map(x=>x.id)))];
+  s.setting=g.setting;s.characters=stScene({setting:g.setting,cast:ids.map(id=>first.cast.find(x=>x.id===id)||{id,mood:'calm',act:''})}).characters;
+  s.speech=g.beats.filter(b=>b.line&&b.line.text).map(b=>(b.line.who||'Narrator')+': '+b.line.text).join('\n');s.caption=(g.beats.find(b=>b.dir)||{}).dir||'';
+  s.next=i<gs.length-1?'s'+(i+2):'debrief';s.choices=[C('','','',10),C('','','',0)];d.scenes.push(s)});
+ d.scenes.push(blankScene('debrief','end'));drafts.push(d);saveD();D=drafts.length-1;S=0;stStop();rebuild();openBuilder();$('bMsg')&&($('bMsg').textContent='Made from your story. Add the choices for each scene.')});
+$('toStory')&&($('toStory').onclick=()=>{show('story');stPick();stLoad(Math.min(STO.cur,Math.max(0,STO.list.length-1)));window.scrollTo(0,0)});
+$('stHome')&&($('stHome').onclick=()=>{stStop();show('start')});
+document.addEventListener('keydown',e=>{if($('story').classList.contains('hide')||e.target.closest('textarea,input,select'))return;if(e.key===' '){e.preventDefault();$('stPlay').click()}else if(e.key==='ArrowRight')stGo(STO.i+1,false);else if(e.key==='ArrowLeft')stGo(STO.i-1,false)});
+(()=>{const m=location.hash.match(/^#story=(.+)$/);if(!m)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));STO.list.push({title:o.t||'',text:o.x||'',over:o.o||{},mode:o.m||'written'});STO.cur=STO.list.length-1;store.set('bsim.stories',JSON.stringify(STO.list));show('story');stPick();stLoad(STO.cur)}catch(e){}})();
+
 }
 </script>
 </body></html>
