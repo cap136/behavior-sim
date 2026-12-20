@@ -117,3 +117,13 @@ Sitcom mode (on by default, toggle on the start page or during a scenario) plays
 House rule: the jokes are about the adults, the building and the chaos, never the student.
 
 In the builder, each scenario has an **Episode title**, each scene has an optional **Rewind** line and **Cameo**, each choice (and each tap move) can pick a **Sitcom gag** with its own text, and the recurring cast can be added to a scene with one tap. In the Google Sheet these are the columns `episode`, `rewind`, `cameo` (like `para|I laminated it twice.`) and `a_gag` to `d_gag` (like `cutaway|In the copy room…`; types are auto, cutaway, daydream, freeze, none).
+
+## Character bank and 3D characters (Dec 20 2026)
+
+`characters.html` (linked from the story Characters step) builds 3D characters with `char3d.js` (three.js, cel-shaded, front-facing, both eyes always the same size).
+
+- **Builder tabs:** Who (role, size, body, person or animal), Face (skin, eye shape and color, eyebrows, facial hair, freckles, rosy cheeks), Hair (14 styles including braids, locs, afro and hijab, any color), Clothes, Support items (noise-canceling headphones, hearing aids, glasses, chewy necklace, fidget, weighted vest, AAC, wheelchair, walker), Hats and bags.
+- **Feelings and poses:** 15 feelings and 11 poses; drag the preview to turn it, Close-up for the face.
+- **Bank:** My characters (saved on this device as you go; tap the name to rename, drag to reorder, x to remove with Undo) and Starter characters to copy.
+- **In stories:** the Characters step has a "3D character" picker on each character. Feelings and behaviors from the script carry over (behaviors pick a matching pose).
+- **Pictures and links** (`things.js`): drop, paste or choose a picture (background cut out automatically when it can be), or paste a link. YouTube links become a TV, other links a poster or sign that opens when tapped. They show in the scene builder under Items, "My pictures and links".
