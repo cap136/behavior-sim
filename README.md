@@ -15,7 +15,7 @@ Under the cartoon are three steps:
 
 **Record video** (under the cartoon, Chrome or Edge on a computer): choose just the cartoon or the whole page, start from the beginning or where it is, sound from the page and/or your microphone, and the character look. The browser asks what to share: pick this tab and turn on **Also share tab audio**. It plays the story and stops at The end (or tap **Stop recording**); pausing pauses the recording. Then watch it and **Download video** (MP4 where the browser can make one, otherwise WebM). Character voices come from the computer's speech, which tab sharing may not pick up; the microphone option records them from the speakers.
 
-**Character look** (start page settings, the Characters step or the recording options): Soft and round (default), Storybook outline, Chunky sticker or Classic. The new looks give people arms, legs and shoes, bigger heads and new eyes. It applies to every scene and story on this device.
+**Character look** (start page settings, the Characters step or the recording options): Hand-drawn (default), Doodle or Classic. Hand-drawn people use Open Peeps by Pablo Stanley (CC0, free to use and change), drawn by DiceBear (MIT) from `peeps.js`; the hair style picks a matching set of hairdos, glasses and hats carry over, and animals get matching ink outlines. Doodle is a simple bean-body look with stick arms and legs and a slightly wobbly line. It applies to every scene and story on this device.
 
 To pause: **Pause** under the cartoon, the **Pause** on any line (the **From here** buttons turn into Pause while it plays), the **Pause** on the small floating cartoon, tapping the cartoon, or the space bar.
 
