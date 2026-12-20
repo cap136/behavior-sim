@@ -417,6 +417,12 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
 .stadd{margin:8px 0 4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #stStage{cursor:pointer}
+.strec{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:12px}.strec h3{margin:0 0 10px;font-size:18px}.strecg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 0}.strecg b{flex:0 0 90px}.strecg label{display:flex;gap:6px;align-items:center;font-weight:600}.strecg input{width:20px;height:20px;accent-color:var(--red)}
+#stRecVid{width:100%;max-height:60vh;border-radius:12px;background:#000;margin-bottom:10px}
+.recon{background:#e2463a!important;color:#fff!important;border-color:#e2463a!important}.recon::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:8px;animation:recblink 1s infinite}@keyframes recblink{50%{opacity:.2}}
+.artbook>*:not([data-part=face]):not([data-part=act]) :is(rect,circle,ellipse,path:not([fill=none])):not([stroke]){stroke:#18202b;stroke-width:3;stroke-linejoin:round}
+.artbook>[data-part=face]>circle:first-child{stroke:#18202b;stroke-width:3}
+.artpick{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.artpick select{font:inherit;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
 .sttitle{align-items:end;margin-bottom:8px}
 .ststeps{display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap}
 .ststep{flex:1 1 150px;display:flex;align-items:center;gap:10px;justify-content:center;min-height:54px;border:3px solid #18202b;border-radius:16px;background:var(--card);font:600 18px/1 Fredoka,sans-serif;cursor:pointer;color:var(--ink)}
@@ -467,7 +473,18 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
         <input type="range" id="stPos" min="0" max="0" value="0" aria-label="Where in the story"><span id="stCount"></span></div>
       <div class="stopts"><label><input type="checkbox" id="stVoice"> Character voices</label><label><input type="checkbox" id="stDirs"> Show what's happening</label>
         <label>Speed <select id="stSpeed"><option value="0.7">Slow</option><option value="1">Normal</option><option value="1.4">Fast</option></select></label></div>
-      <div class="row" style="margin-top:14px"><button class="btn go" id="stWatch" hidden>Watch from the start</button><button class="btn" id="stToScen">Turn into a scenario</button><button class="btn" id="stShare">Copy link to this story</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn go" id="stWatch" hidden>Watch from the start</button><button class="btn" id="stRec" aria-expanded="false" aria-controls="stRecBox">Record video</button><button class="btn" id="stToScen">Turn into a scenario</button><button class="btn" id="stShare">Copy link to this story</button></div>
+      <div class="strec" id="stRecBox" hidden>
+        <h3>Record your cartoon as a video</h3>
+        <div class="strecg"><b>Record</b><label><input type="radio" name="stRecWhat" value="cartoon" checked> Just the cartoon</label><label><input type="radio" name="stRecWhat" value="page"> The whole page</label></div>
+        <div class="strecg"><b>Start from</b><label><input type="radio" name="stRecFrom" value="start" checked> The beginning</label><label><input type="radio" name="stRecFrom" value="here"> Where it is now</label></div>
+        <div class="strecg"><b>Sound</b><label><input type="checkbox" id="stRecTab" checked> Sound from the page</label><label><input type="checkbox" id="stRecMic"> My microphone (talk or narrate while it plays)</label></div>
+        <div class="strecg"><b>Look</b><label class="artpick">Character look <select data-art></select></label></div>
+        <p class="small">Your browser will ask what to share. Pick <b>this tab</b>, and turn on <b>Also share tab audio</b> for sound. It stops by itself at The end, or tap Stop recording. Pausing pauses the recording too.</p>
+        <div class="row"><button class="btn go" id="stRecGo">Start recording</button><button class="btn" id="stRecX">Cancel</button></div>
+        <p class="small" id="stRecMsg" role="status"></p>
+      </div>
+      <div class="strec" id="stRecDone" hidden><h3>Your video</h3><video id="stRecVid" controls playsinline></video><div class="row"><a class="btn go" id="stRecDl" download>Download video</a><button class="btn" id="stRecAgain">Record again</button><button class="btn" id="stRecClose">Close</button></div><p class="small" id="stRecInfo"></p></div>
       <p class="small" id="stMsg" role="status"></p>
     </div>
     <div class="sted">
@@ -477,7 +494,7 @@ g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;trans
         <button type="button" role="tab" class="ststep" data-step="scenes"><span>2</span>Scenes</button>
         <button type="button" role="tab" class="ststep" data-step="script"><span>3</span>Script</button></div>
       <div class="stpanel" id="stPchars" role="tabpanel">
-        <div class="row stphead"><h2>Who's in your story?</h2><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As set below</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
+        <div class="row stphead"><h2>Who's in your story?</h2><label class="artpick">Character look <select data-art></select></label><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As set below</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
         <p class="small">Pick how each one looks and sounds. Tap Hear to try a voice. Changing a name changes it everywhere in the script.</p>
         <div id="stCast"></div>
         <div class="row stadd"><button type="button" class="btn" id="stAddChar">+ Add a character</button><button type="button" class="btn go" data-next="scenes">Next: Scenes</button></div>
@@ -635,16 +652,22 @@ const EXTRAS=[['glasses','Glasses'],['hat','Hat'],['phones','Headphones'],['bow'
 function parseLook(t){const o={};String(t||'').split(';').forEach(kv=>{const [k,v='']=kv.split('=').map(x=>x.trim());if(k)o[k]=/^(skin|hair)$/.test(k)?+v:v});return o}
 const serLook=o=>Object.entries(o||{}).filter(([k,v])=>v!==''&&v!=null&&!(EXTRAS.some(e=>e[0]===k)&&!+v)).map(([k,v])=>k+'='+v).join(';');
 const hash=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
-function face(m,x,y,r){const e=r*.32,ey=y-r*.1,my=y+r*.38;let br='',mo='';
- if(m==='angry')br=`<path d="M${x-e-8} ${ey-14}l14 6M${x+e+8} ${ey-14}l-14 6" stroke="#18202b" stroke-width="4" stroke-linecap="round"/>`;
- if(m==='sad'||m==='worried')br=`<path d="M${x-e-8} ${ey-10}l14 -5M${x+e+8} ${ey-10}l-14 -5" stroke="#18202b" stroke-width="3.5" stroke-linecap="round"/>`;
- if(m==='happy')mo=`<path d="M${x-12} ${my-4}q12 14 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- else if(m==='calm')mo=`<path d="M${x-9} ${my}q9 5 18 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- else if(m==='surprised')mo=`<circle cx="${x}" cy="${my}" r="7" fill="#18202b"/>`;
- else if(m==='worried')mo=`<path d="M${x-12} ${my}q4-5 8 0t8 0t8 0" stroke="#18202b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
- else mo=`<path d="M${x-12} ${my+5}q12-12 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- const tear=m==='sad'?`<path d="M${x+e} ${ey+8}q-5 9 0 12q5-3 0-12z" fill="#5aa9e6"/>`:'';
- return `<circle cx="${x-e}" cy="${ey}" r="4.5" fill="#18202b"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="#18202b"/>${br}${mo}${tear}`}
+function face(m,x,y,r){const q=r/36,e=r*.32,ey=y-r*.1,my=y+r*.38,sw=4*Math.max(1,q*.9),D='#18202b';let br='',mo='';
+ const P=(d,w=sw)=>`<path d="${d}" stroke="${D}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+ if(m==='angry')br=P(`M${x-e-8*q} ${ey-14*q}l${14*q} ${6*q}M${x+e+8*q} ${ey-14*q}l${-14*q} ${6*q}`);
+ if(m==='sad'||m==='worried')br=P(`M${x-e-8*q} ${ey-10*q}l${14*q} ${-5*q}M${x+e+8*q} ${ey-10*q}l${-14*q} ${-5*q}`,sw*.9);
+ if(m==='happy')mo=ART==='classic'?P(`M${x-12} ${my-4}q12 14 24 0`):`<path d="M${x-12*q} ${my-5*q}q${12*q} ${16*q} ${24*q} 0z" fill="${D}"/><path d="M${x-7*q} ${my+4*q}q${7*q} ${4*q} ${14*q} 0" fill="#f28b8b"/>`;
+ else if(m==='calm')mo=P(`M${x-9*q} ${my}q${9*q} ${5*q} ${18*q} 0`);
+ else if(m==='surprised')mo=`<ellipse cx="${x}" cy="${my}" rx="${6*q}" ry="${8*q}" fill="${D}"/>`;
+ else if(m==='worried')mo=P(`M${x-12*q} ${my}q${4*q} ${-5*q} ${8*q} 0t${8*q} 0t${8*q} 0`,sw*.9);
+ else mo=P(`M${x-12*q} ${my+5*q}q${12*q} ${-12*q} ${24*q} 0`);
+ const tear=m==='sad'?`<path d="M${x+e} ${ey+8*q}q${-5*q} ${9*q} 0 ${12*q}q${5*q} ${-3*q} 0 ${-12*q}z" fill="#5aa9e6"/>`:'';
+ let eyes;
+ if(ART==='sticker'){const er=r*.17,pr=r*.1,dy=m==='sad'?2*q:0;eyes=[-1,1].map(s=>`<ellipse cx="${x+s*e}" cy="${ey}" rx="${er}" ry="${er*1.12}" fill="#fff" stroke="${D}" stroke-width="${2*q}"/><circle cx="${x+s*e}" cy="${ey+er*.15+dy}" r="${pr}" fill="${D}"/><circle cx="${x+s*e+pr*.4}" cy="${ey-pr*.2+dy}" r="${pr*.38}" fill="#fff"/>`).join('')}
+ else if(ART==='soft'){const er=r*.1;eyes=[-1,1].map(s=>`<ellipse cx="${x+s*e}" cy="${ey}" rx="${er}" ry="${er*1.25}" fill="${D}"/><circle cx="${x+s*e+er*.35}" cy="${ey-er*.45}" r="${er*.4}" fill="#fff"/>`).join('')+[-1,1].map(s=>`<ellipse cx="${x+s*r*.56}" cy="${y+r*.2}" rx="${r*.15}" ry="${r*.1}" fill="#ff8a8a" opacity=".45"/>`).join('')}
+ else if(ART==='book'){const er=r*.085;eyes=[-1,1].map(s=>`<circle cx="${x+s*e}" cy="${ey}" r="${er}" fill="${D}"/>`).join('')+[-1,1].map(s=>`<circle cx="${x+s*r*.56}" cy="${y+r*.2}" r="${r*.1}" fill="#ff8a8a" opacity=".35"/>`).join('')}
+ else eyes=`<circle cx="${x-e}" cy="${ey}" r="4.5" fill="${D}"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="${D}"/>`;
+ return `${eyes}${br}${mo}${tear}`}
 
 /* ---------- Animal characters + action animations (Dec 17 2026) ---------- */
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -722,7 +745,7 @@ function actParts(a,o){const {cx,k,top0,base,hy,r,shirt,skin,sit}=o,d=cx<400?1:-
  if(a==='hide'){over=arm(B,-d*140)+arm(F,d*140);body=aRot([-2,2,-2],cx,base,1.4)}
  return {bodyT,body,over,fx}}
 function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin|sub|custodian/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
- const sit=!!+Lk.chair,base=430,full=130*k,r=36*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,top0=bot-bh,hy=top0-r+6;
+ const NEW=ART!=='classic',sit=!!+Lk.chair,base=430,full=(NEW?118:130)*k,r=(ART==='classic'?36:ART==='book'?41:46)*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,top0=bot-bh,hy=top0-r+6;
  const shirt=Lk.shirt||(/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a'),AC=(x,d)=>Lk[x+'C']||d;
  const AN=ANIMALS[Lk.animal],skin=AN?(Lk.fur||AN.f):(SKIN[Lk.skin]||SKIN[h%6]),AK=AN?animalKit(Lk.animal,skin):null,clothed=!AN||Lk.top==='shirt',hc=HAIR[Lk.hair]||HAIR[h%5],st=Lk.style||'short',e=r*.32,ey=hy-r*.1;
  const cap=`<path d="M${cx-r} ${hy-4}a${r} ${r} 0 0 1 ${2*r} 0q-${r} -${r*.5} -${2*r} 0z" fill="${hc}"/>`;let back='',hair=cap,top='';
@@ -746,10 +769,14 @@ function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teach
  const aac=+Lk.aac?`<g transform="translate(${cx} ${sit?sy+2*k:base-bh*.28}) scale(${.62*k})">${PROPS.aac.d.split('#18202b').join(AC('aac','#18202b'))}</g>`:'';
  const AX=Lk.act&&ACTS.some(x=>x[0]===Lk.act)?actParts(Lk.act,{cx,k,top0,base,hy,r,shirt:AN&&!clothed?AK.arm:shirt,skin:AN?AK.paw:skin,sit}):null;
  let BODY=`<g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}</g>`;
+ if(NEW&&!AN){const tw=80*k,th=sit?bh:bh*.62,pants=Lk.pants||(adult?'#2f3a4a':'#3b5b8c'),shoe=ART==='soft'?'#6b4a3a':'#18202b',sy0=top0+18*k,ol=ART==='book'?' stroke="#18202b" stroke-width="3"':'';
+  const arm=(sx,ang)=>`<g transform="rotate(${ang} ${sx} ${sy0})"><path d="M${sx} ${sy0}v${40*k}" stroke="${ART==='book'?'#18202b':shade(shirt,.8)}" stroke-width="${15*k+(ART==='book'?5:2)}" stroke-linecap="round"/><path d="M${sx} ${sy0}v${40*k}" stroke="${shirt}" stroke-width="${15*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy0+42*k}" r="${8.5*k}" fill="${skin}"${ol}/></g>`;
+  const lg=sit?'':[-1,1].map(q=>`<rect x="${cx+q*19*k-13*k}" y="${top0+th-16*k}" width="${26*k}" height="${base-6*k-(top0+th-16*k)}" rx="${12*k}" fill="${pants}"${ol}/><ellipse cx="${cx+q*22*k}" cy="${base-6*k}" rx="${17*k}" ry="${8.5*k}" fill="${shoe}"${ol}/>`).join('');
+  BODY=`<g data-part="shirt">${lg}${legsG}<rect x="${cx-tw/2}" y="${top0}" width="${tw}" height="${th}" rx="${30*k}" fill="${shirt}"${ol}/>${ART==='book'?'':`<rect x="${cx-tw/2+8*k}" y="${top0+8*k}" width="${16*k}" height="${th-22*k}" rx="${8*k}" fill="#fff" opacity=".16"/>`}</g>${AX?'':`<g data-part="body">${arm(cx-36*k,16)}${arm(cx+36*k,-16)}</g>`}`}
  if(AN){const sy0=top0+20*k,armC=clothed?shirt:AK.arm,arm=(sx,ang)=>`<g transform="rotate(${ang} ${sx} ${sy0})"><path d="M${sx} ${sy0}v${44*k}" stroke="#18202b" stroke-opacity=".25" stroke-width="${14*k+4}" stroke-linecap="round"/><path d="M${sx} ${sy0}v${44*k}" stroke="${armC}" stroke-width="${14*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy0+44*k}" r="${8.5*k}" fill="${AK.paw}"/></g>`;
   const feet=sit?'':[-1,1].map(q=>`<ellipse cx="${cx+q*22*k}" cy="${base-6*k}" rx="${17*k}" ry="${9*k}" fill="${AK.feet}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/>`).join('');
   BODY=`<g data-part="animal">${animalTail(Lk.animal,cx+36*k,sit?sy:base-34*k,k,skin)}</g><g data-part="body"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${40*k}" fill="${skin}"/><ellipse cx="${cx}" cy="${top0+bh*(sit?.42:.56)}" rx="${30*k}" ry="${bh*(sit?.3:.34)}" fill="${AK.belly}"/>${legsG}${feet}</g>${clothed?`<g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh*(sit?.62:.58)}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh*(sit?.62:.58)}" rx="${10*k}" fill="#fff" opacity=".12"/></g>`:''}${AX?'':`<g data-part="body">${arm(cx-40*k,14)}${arm(cx+40*k,-14)}</g>`}`}
- return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g${AX&&AX.bodyT?` transform="${AX.bodyT}"`:''}>${AX?AX.body:''}<g data-part="hair">${back}</g><g data-part="chair">${chairB}</g>${BODY}<g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g>${AN?`<g data-part="animal">${AH[0]}</g>`:''}<g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${AH[1]}</g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}${AH[2]}</g>${top}${AX?`<g data-part="act">${AX.over}</g></g><g data-part="act" pointer-events="none">${AX.fx}</g>`:'</g>'}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g${AX&&AX.bodyT?` transform="${AX.bodyT}"`:''}${ART==='book'?' class="artbook"':ART==='sticker'?' filter="url(#bsStk)"':''}>${AX?AX.body:''}<g data-part="hair">${back}</g><g data-part="chair">${chairB}</g>${BODY}<g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g>${AN?`<g data-part="animal">${AH[0]}</g>`:''}<g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${AH[1]}</g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}${AH[2]}</g>${top}${AX?`<g data-part="act">${AX.over}</g></g><g data-part="act" pointer-events="none">${AX.fx}</g>`:'</g>'}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
 function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split(':').map(y=>y.trim());let look={};if(parts.length>3&&/=/.test(parts[parts.length-1]))look=parseLook(parts.pop());const [role='student',mood='calm',...n]=parts;return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':'),look}})}
 
 
@@ -887,8 +914,14 @@ function finish(s){stopTimer();dlStop();show('end');const pct=G.possible?Math.ro
 /* ---------- Sitcom mode: title cards, cutaways, cast cameos, running gags, credits ---------- */
 /* House rule for every joke here: the comedy is about the adults, the building and the chaos. Never about the student. */
 const FX=(()=>{const d={sit:1,snd:1,laugh:0,voice:1};try{return {...d,...JSON.parse(store.get('bsim.fx')||'{}')}}catch(e){return d}})();
+/* character art styles: soft (default), book (storybook outlines), sticker, classic (the first look) */
+const ARTS=[['soft','Soft and round'],['book','Storybook outline'],['sticker','Chunky sticker'],['classic','Classic']];
+let ART=(()=>{const a=store.get('bsim.art');return ARTS.some(x=>x[0]===a)?a:'soft'})();
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="bsStk" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fff" result="f"/><feComposite in="f" in2="d" operator="in" result="w"/><feGaussianBlur in="d" stdDeviation="3" result="b"/><feOffset in="b" dx="3" dy="5" result="o"/><feFlood flood-color="#000" flood-opacity=".22"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>');
+function setArt(a){ART=a;store.set('bsim.art',a);drawFx();document.dispatchEvent(new CustomEvent('bsim-art'))}
 const FXL=[['sit','Sitcom mode'],['snd','Sound effects'],['laugh','Laugh track and applause'],['voice','Character voices']];
-function drawFx(){document.querySelectorAll('.fxbar').forEach(b=>b.innerHTML=FXL.map(([k,l])=>`<button type="button" class="chip" data-fx="${k}" aria-pressed="${!!FX[k]}">${l}: ${FX[k]?'on':'off'}</button>`).join(''))}
+function drawFx(){document.querySelectorAll('.fxbar').forEach(b=>b.innerHTML=FXL.map(([k,l])=>`<button type="button" class="chip" data-fx="${k}" aria-pressed="${!!FX[k]}">${l}: ${FX[k]?'on':'off'}</button>`).join('')+`<label class="artpick">Character look <select data-art>${ARTS.map(([v,l])=>`<option value="${v}"${v===ART?' selected':''}>${l}</option>`).join('')}</select></label>`);document.querySelectorAll('select[data-art]').forEach(x=>{if(!x.options.length)x.innerHTML=ARTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');x.value=ART})}
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-art]');if(s)setArt(s.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;FX[k]=FX[k]?0:1;store.set('bsim.fx',JSON.stringify(FX));drawFx();if(FX[k]&&k==='snd')SND.chime();if(FX[k]&&k==='laugh')SND.applause(.5)});
 
 /* Sounds are made in the browser (no audio files) */
@@ -1520,14 +1553,14 @@ function stPaint(i,still){const b=STO.beats[i],el=$('stStage');if(!b)return;el.q
   STO.px[x.id]=nx});
  const cap=$('stCap');cap.textContent=b.dir&&STO.dirs?b.dir:'';cap.hidden=!cap.textContent;stCount();stMark()}
 function stCount(){const n=STO.beats.length;$('stPos').max=Math.max(0,n-1);$('stPos').value=STO.i;$('stCount').textContent=n?`${STO.i+1} of ${n}`:'';$('stPlay').textContent=STO.on?'Pause':(STO.i>=n-1&&n?'Play again':'Play');const mp=$('stMiniPlay');if(mp)mp.textContent=STO.on?'Pause':'Play';document.querySelectorAll('[data-sgo]').forEach(b=>{b.textContent=STO.on?'Pause':'From here';b.classList.toggle('stpause',STO.on)})}
-function stStop(){STO.on=false;STO.k++;clearTimeout(STO.t);if(TTS)try{speechSynthesis.cancel()}catch(e){}stCount()}
-function stRun(){const k=++STO.k;if(!STO.on)return;const b=STO.beats[STO.i];if(!b){stStop();return}stPaint(STO.i);const sp=STO.speed;
+function stStop(){STO.on=false;STO.k++;clearTimeout(STO.t);if(typeof REC!=='undefined'&&REC.mr&&REC.mr.state==='recording')try{REC.mr.pause()}catch(e){}if(TTS)try{speechSynthesis.cancel()}catch(e){}stCount()}
+function stRun(){const k=++STO.k;if(!STO.on)return;if(typeof REC!=='undefined'&&REC.mr&&REC.mr.state==='paused')try{REC.mr.resume()}catch(e){}const b=STO.beats[STO.i];if(!b){stStop();return}stPaint(STO.i);const sp=STO.speed;
  const next=()=>{if(k!==STO.k||!STO.on)return;if(STO.i>=STO.beats.length-1){STO.on=false;stEnd();stCount();return}STO.t=setTimeout(()=>{if(k!==STO.k)return;STO.i++;stRun()},380/sp)};
  if(b.card){STO.t=setTimeout(next,1600/sp);return}
  if(b.line&&b.line.text){const id=stKey(b.line.who),p=id&&STO.cast[id]?{role:stRole(id),name:STO.cast[id].name,look:stLook(id)}:{role:'narrator',name:'',look:{vo:'calm'}};
   if(FX.voice&&TTS)speakLine(b.line.text,p,next,true);else STO.t=setTimeout(next,(1100+48*b.line.text.length)/sp);return}
  STO.t=setTimeout(next,(b.dir&&STO.dirs?1500+20*b.dir.length:1300)/sp)}
-function stEnd(){const el=$('stStage');el.insertAdjacentHTML('beforeend',`<div class="stcard stendc"><span>The end</span></div>`);$('stCap').hidden=true}
+function stEnd(){const el=$('stStage');el.insertAdjacentHTML('beforeend',`<div class="stcard stendc"><span>The end</span></div>`);$('stCap').hidden=true;if(typeof REC!=='undefined'&&REC.mr&&REC.mr.state!=='inactive'){try{REC.mr.resume()}catch(e){}setTimeout(()=>{if(REC.mr&&REC.mr.state!=='inactive')recStop()},1800)}}
 function stGo(i,play){stStop();STO.i=Math.max(0,Math.min(STO.beats.length-1,i));if(play){STO.on=true;stRun()}else stPaint(STO.i,true);stCount()}
 
 /* ---------- the script, line by line: pick who says it, drag to reorder, tap a line to jump the cartoon there ---------- */
@@ -1676,6 +1709,38 @@ $('stAddScene')&&($('stAddScene').onclick=()=>{stEdit(()=>{const G=scObj();if(!G
 let STEP=store.get('bsim.stStep')||'';
 function stStepGo(k){STEP=k;store.set('bsim.stStep',k);document.querySelectorAll('.ststep').forEach(b=>{const on=b.dataset.step===k;b.setAttribute('aria-selected',on);b.classList.toggle('on',on)});['chars','scenes','script'].forEach(x=>{$('stP'+x).hidden=x!==k});if(k==='script')stLines();if(k==='scenes')stScenes();if(k==='chars')stCastList()}
 document.addEventListener('click',e=>{const b=e.target.closest('.ststep,[data-next]');if(!b)return;stStepGo(b.dataset.step||b.dataset.next);$('stPchars').parentElement.querySelector('.ststeps').scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+/* ---------- recording the cartoon to a video file ---------- */
+const REC={mr:null,chunks:[],streams:[],ac:null,t0:0,tick:0,url:''};
+const recOn=()=>REC.mr&&REC.mr.state!=='inactive';
+function recBtn(){const b=$('stRec');if(!b)return;if(recOn()){const sec=Math.round((Date.now()-REC.t0)/1000);b.textContent=`Stop recording ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;b.classList.add('recon')}else{b.textContent='Record video';b.classList.remove('recon')}}
+$('stRec')&&($('stRec').onclick=()=>{if(recOn()){recStop();return}const box=$('stRecBox'),open=box.hidden;box.hidden=!open;$('stRec').setAttribute('aria-expanded',open);$('stRecDone').hidden=true;drawFx();if(open&&!navigator.mediaDevices?.getDisplayMedia){$('stRecMsg').textContent='This browser can\'t record the page. Try Chrome or Edge on a computer.';$('stRecGo').disabled=true}});
+$('stRecX')&&($('stRecX').onclick=()=>{$('stRecBox').hidden=true;$('stRec').setAttribute('aria-expanded','false')});
+$('stRecGo')&&($('stRecGo').onclick=async()=>{const msg=$('stRecMsg'),what=document.querySelector('[name=stRecWhat]:checked').value,from=document.querySelector('[name=stRecFrom]:checked').value,wantTab=$('stRecTab').checked,wantMic=$('stRecMic').checked;
+ if(!STO.beats.length){msg.textContent='Write a line or two first.';return}msg.textContent='Pick this tab in the box your browser shows...';stStop();
+ let disp;try{disp=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:30},audio:wantTab,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',systemAudio:'include'})}catch(e){msg.textContent='Recording didn\'t start (sharing was cancelled or blocked).';return}
+ REC.streams=[disp];const vt=disp.getVideoTracks()[0];
+ if(what==='cartoon'){$('stBox').classList.remove('mini');$('stHold').style.minHeight='';$('stMiniBar').hidden=true;try{if(window.CropTarget&&vt.cropTo){await vt.cropTo(await CropTarget.fromElement($('stBox')))}else msg.textContent='This browser records the whole tab (it can\'t cut out just the cartoon).'}catch(e){}}
+ const tracks=[vt];let mic=null;if(wantMic){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});REC.streams.push(mic)}catch(e){msg.textContent='The microphone was not allowed, so it records without it.'}}
+ const tabA=disp.getAudioTracks();if(tabA.length&&mic){const ac=REC.ac=new AudioContext(),dst=ac.createMediaStreamDestination();ac.createMediaStreamSource(new MediaStream(tabA)).connect(dst);ac.createMediaStreamSource(mic).connect(dst);tracks.push(dst.stream.getAudioTracks()[0])}
+ else if(tabA.length)tracks.push(tabA[0]);else if(mic)tracks.push(mic.getAudioTracks()[0]);
+ const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],type=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+ REC.chunks=[];REC.mr=new MediaRecorder(new MediaStream(tracks),type?{mimeType:type,videoBitsPerSecond:4e6}:undefined);REC.type=REC.mr.mimeType||type||'video/webm';REC.noTab=wantTab&&!tabA.length;
+ REC.mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};REC.mr.onstop=recDone;vt.addEventListener('ended',()=>{if(recOn())recStop()});
+ $('stRecBox').hidden=true;$('stRec').setAttribute('aria-expanded','false');$('stHold').scrollIntoView({block:'start'});
+ await new Promise(res=>setTimeout(res,700));REC.mr.start(1000);REC.t0=Date.now();REC.tick=setInterval(recBtn,500);recBtn();
+ setTimeout(()=>stGo(from==='start'?0:STO.i,true),400)});
+function recStop(){stStop();if(recOn()){try{REC.mr.stop()}catch(e){}}clearInterval(REC.tick)}
+function recDone(){clearInterval(REC.tick);REC.streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));REC.streams=[];if(REC.ac){REC.ac.close();REC.ac=null}recBtn();
+ const blob=new Blob(REC.chunks,{type:REC.type.split(';')[0]});if(!blob.size){$('stMsg').textContent='Nothing was recorded.';return}if(REC.url)URL.revokeObjectURL(REC.url);REC.url=URL.createObjectURL(blob);
+ const ext=/mp4/.test(REC.type)?'mp4':'webm',name=(($('stTitle').value||'my-story').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'my-story')+'.'+ext;
+ $('stRecVid').src=REC.url;$('stRecDl').href=REC.url;$('stRecDl').download=name;$('stRecDl').textContent='Download video ('+ext.toUpperCase()+')';
+ $('stRecInfo').textContent=`${Math.round(blob.size/1e5)/10} MB, ${Math.round((Date.now()-REC.t0)/1000)} seconds.`+(ext==='webm'?' WebM plays in Chrome and most apps; to put it in Canva or on an iPhone, Canva and VLC open it.':'')+(REC.noTab?' No page sound came through. Next time pick this tab and turn on Also share tab audio, or use the microphone option.':'');
+ $('stRecDone').hidden=false;$('stRecDone').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('stRecAgain')&&($('stRecAgain').onclick=()=>{$('stRecDone').hidden=true;$('stRecBox').hidden=false;$('stRec').setAttribute('aria-expanded','true');drawFx()});
+$('stRecClose')&&($('stRecClose').onclick=()=>{$('stRecDone').hidden=true});
+/* redraw when the character look changes */
+document.addEventListener('bsim-art',()=>{if(!$('story').classList.contains('hide')){if(!STO.on)stPaint(STO.i,true);stCastList()}if(!$('build').classList.contains('hide')&&typeof drawB==='function')try{drawB()}catch(e){}});
 /* tap the cartoon to jump to that line in the script */
 $('stStage')&&$('stStage').addEventListener('click',()=>{if(STO.on){stStop();return}if(SL.view!=='lines')return;stStepGo('script');const b=STO.beats[STO.i];if(!b)return;const i=SL.rows.findIndex(r=>r.ln===b.src);const t=$('stLines').querySelector(`textarea[data-si="${i}"]`);if(t){t.focus();t.scrollIntoView({block:'nearest'})}});
 /* the cast list: change anyone's animal, size, voice, wheelchair or AAC without touching the script */
