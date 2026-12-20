@@ -102,7 +102,7 @@ section{margin:28px 0}
 
 <script src="things.js"></script>
 <script type="module">
-import {THREE,buildCharacter,render,defaultLook,lights,fitCamera,dispose,SKINS,HAIRC,CLOTH,MOODS,POSES,HAIRS,ANIMALS,ANIMAL_FUR} from './char3d.js';
+import {THREE,buildCharacter,render,defaultLook,lights,fitCamera,dispose,SKINS,HAIRC,CLOTH,MOODS,POSES,HAIRS,ANIMALS,ANIMAL_FUR,HOLD,STYLES} from './char3d.js';
 const $=id=>document.getElementById(id),esc=BSThings.esc,KEY='bsim.chars';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
 let bank=load(),cur=null,tab='who';
@@ -113,6 +113,8 @@ function toast(m,undo){$('tmsg').textContent=m;$('toast').style.display='flex';$
 /* ---------- starters ---------- */
 const D=defaultLook();
 const STARTERS=[
+ {...D,name:'Hana',hair:'pigtails',hairColor:'#e86fa4',top:'sailor',topColor:'#2f5f93',bottom:'skirt',bottomColor:'#2f5f93',eyeColor:'#8e5cc4',ahoge:true,socks:true,mood:'excited'},
+ {...D,name:'Ren',style:'chibi',hair:'spiky',hairColor:'#18202b',top:'jacket',topColor:'#e2463a',eyeColor:'#e2463a',bandaid:true,holding:'ball'},
  {...D,name:'Ava',hair:'ponytail',hairColor:'#3a2a20',skin:'#f1c7a3',topColor:'#e2463a',bottom:'skirt',bottomColor:'#2f5f93',mood:'happy'},
  {...D,name:'Sam',hair:'curly',hairColor:'#18202b',skin:'#5e3b28',top:'hoodie',topColor:'#2f9e6b',headphones:true,headphonesColor:'#3a8fd0'},
  {...D,name:'Leo',hair:'short',hairColor:'#6b3f1f',skin:'#e8b48f',wheelchair:true,aac:true,glasses:'round',topColor:'#ffd24a'},
@@ -133,12 +135,13 @@ const ROLES=[['student','Kid'],['peer','Friend'],['you','You'],['teacher','Teach
 const O=(k,l,opts,show)=>({t:'o',k,l,opts,show}),C=(k,l,cols,show)=>({t:'c',k,l,cols,show}),T=(k,l,ck,cols)=>({t:'t',k,l,ck,cols});
 const isAn=L=>!!L.animal;
 const TABS={
- who:['Who',[O('role','Who they are',ROLES),O('size','Size',[['kid','Kid'],['teen','Teen'],['adult','Grown-up']]),O('build','Body',[['slim','Slim'],['medium','Medium'],['round','Round']]),O('animal','Person or animal',ANIMALS),C('fur','Fur color',['#8d5a3b','#c98d63','#f0a35e','#e07a45','#e9e4dc','#f7f5f0','#9aa0a6','#3a2a20','#6cbf5a','#f4b6c2','#7fa1c1','#ffd24a'],isAn)]],
- face:['Face',[C('skin','Skin',SKINS,L=>!isAn(L)),O('eyes','Eye shape',[['round','Round'],['oval','Oval'],['wide','Wide'],['sleepy','Sleepy']]),C('eyeColor','Eye color',['#18202b','#5a3a22','#3a6ea5','#2f7d55','#6b6f73']),O('brows','Eyebrows',[['thin','Thin'],['medium','Medium'],['thick','Thick'],['none','None']]),O('facial','Facial hair',[['none','None'],['mustache','Mustache'],['beard','Beard'],['stubble','Stubble']],L=>!isAn(L)),T('freckles','Freckles'),T('blush','Rosy cheeks')]],
- hair:['Hair',[O('hair','Style',HAIRS,L=>!isAn(L)),C('hairColor','Color (also eyebrows, beard, hijab)',HAIRC,L=>!isAn(L))]],
- clothes:['Clothes',[O('top','Top',[['tee','T-shirt'],['tank','Tank top'],['hoodie','Hoodie'],['sweater','Sweater'],['uniform','Collared shirt'],['dress','Dress'],['none','None']]),C('topColor','Top color',CLOTH),O('bottom','Bottom',[['pants','Pants'],['shorts','Shorts'],['skirt','Skirt'],['none','None']]),C('bottomColor','Bottom color',CLOTH),C('shoes','Shoes',['#18202b','#ffffff','#e2463a','#3a8fd0','#6b4a3a','#ffd24a','#e86fa4'])]],
- support:['Support items',[T('headphones','Noise-canceling headphones','headphonesColor',CLOTH),T('hearingAids','Hearing aids'),O('glasses','Glasses',[['none','None'],['round','Glasses'],['sun','Sunglasses']]),C('glassesColor','Glasses color',['#18202b','#e2463a','#3a8fd0','#8e5cc4','#e86fa4','#ffd24a'],L=>L.glasses==='round'),T('chewy','Chewy necklace','chewyColor',CLOTH),T('fidget','Fidget spinner'),T('vest','Weighted vest','vestColor',CLOTH),T('aac','AAC device'),T('wheelchair','Wheelchair'),T('walker','Walker')]],
- extras:['Hats and bags',[O('hat','On their head',[['none','Nothing'],['beanie','Beanie'],['cap','Cap'],['bow','Bow'],['crown','Crown']]),C('hatColor','Hat or bow color',CLOTH,L=>L.hat!=='none'&&L.hat!=='crown'),T('backpack','Backpack','backpackColor',CLOTH)]]};
+ who:['Who',[O('style','Drawing style',STYLES),O('role','Who they are',ROLES),O('size','Size',[['kid','Kid'],['teen','Teen'],['adult','Grown-up']]),O('build','Body',[['slim','Slim'],['medium','Medium'],['round','Round']]),O('animal','Person or animal',ANIMALS),C('fur','Fur color',['#8d5a3b','#c98d63','#f0a35e','#e07a45','#e9e4dc','#f7f5f0','#9aa0a6','#3a2a20','#6cbf5a','#f4b6c2','#7fa1c1','#ffd24a'],isAn)]],
+ face:['Face',[C('skin','Skin',SKINS,L=>!isAn(L)),O('eyes','Eye shape',[['round','Round'],['oval','Oval'],['wide','Wide'],['sleepy','Sleepy']]),C('eyeColor','Eye color',['#18202b','#6a4a3a','#3a6ea5','#2f9e6b','#8e5cc4','#e86fa4','#d98a1f','#e2463a','#6b6f73']),O('brows','Eyebrows',[['thin','Thin'],['medium','Medium'],['thick','Thick'],['none','None']]),O('facial','Facial hair',[['none','None'],['mustache','Mustache'],['beard','Beard'],['stubble','Stubble']],L=>!isAn(L)),T('freckles','Freckles'),T('blush','Rosy cheeks'),T('bandaid','Bandage on cheek'),T('earrings','Earrings')]],
+ hair:['Hair',[O('hair','Style',HAIRS,L=>!isAn(L)),C('hairColor','Color (also eyebrows, beard, hijab)',HAIRC,L=>!isAn(L)),T('ahoge','Curl sticking up on top')]],
+ clothes:['Clothes',[O('top','Top',[['tee','T-shirt'],['tank','Tank top'],['hoodie','Hoodie'],['sweater','Sweater'],['jacket','Jacket'],['uniform','Collared shirt'],['sailor','School sailor top'],['dress','Dress'],['none','None']]),C('topColor','Top color',CLOTH),O('bottom','Bottom',[['pants','Pants'],['shorts','Shorts'],['skirt','Skirt'],['overalls','Overalls'],['none','None']]),C('bottomColor','Bottom color',CLOTH),T('socks','Tall socks','socksColor',CLOTH),T('ribbon','Bow at the collar','ribbonColor',CLOTH),T('scarf','Scarf','scarfColor',CLOTH),T('cape','Cape','capeColor',CLOTH),C('shoes','Shoes',['#18202b','#ffffff','#e2463a','#3a8fd0','#6b4a3a','#ffd24a','#e86fa4'])]],
+ support:['Support items',[T('headphones','Noise-canceling headphones','headphonesColor',CLOTH),T('hearingAids','Hearing aids'),O('glasses','Glasses',[['none','None'],['round','Glasses'],['sun','Sunglasses']]),C('glassesColor','Glasses color',['#18202b','#e2463a','#3a8fd0','#8e5cc4','#e86fa4','#ffd24a'],L=>L.glasses==='round'),T('chewy','Chewy necklace','chewyColor',CLOTH),T('fidget','Fidget spinner'),T('vest','Weighted vest','vestColor',CLOTH),T('aac','AAC device'),T('cards','Picture cards on a lanyard'),T('wheelchair','Wheelchair'),T('walker','Walker'),T('cane','White cane'),T('braces','Leg braces (AFOs)'),T('lanyard','Name badge on a lanyard')]],
+ extras:['Hats and more',[O('hat','On their head',[['none','Nothing'],['beanie','Beanie'],['cap','Cap'],['bucket','Bucket hat'],['headband','Headband'],['catears','Cat ears'],['bunnyears','Bunny ears'],['bow','Bow'],['clips','Hair clips'],['flower','Flower crown'],['crown','Crown']]),C('hatColor','Hat or headband color',CLOTH,L=>!['none','crown','flower'].includes(L.hat)),T('backpack','Backpack','backpackColor',CLOTH)]],
+ hold:['Holding',[O('holding','In their hand',HOLD)]]};
 
 function swatches(k,cols,val){return `<div class="sw">${cols.map(c=>`<button type="button" data-k="${k}" data-v="${c}" aria-pressed="${c===val}" aria-label="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-k="${k}" value="${/^#[0-9a-f]{6}$/i.test(val)?val:'#888888'}" aria-label="Pick any color"></div>`}
 function drawTabs(){$('tabs').innerHTML=Object.entries(TABS).map(([k,[l]])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');

@@ -127,3 +127,9 @@ In the builder, each scenario has an **Episode title**, each scene has an option
 - **Bank:** My characters (saved on this device as you go; tap the name to rename, drag to reorder, x to remove with Undo) and Starter characters to copy.
 - **In stories:** the Characters step has a "3D character" picker on each character. Feelings and behaviors from the script carry over (behaviors pick a matching pose).
 - **Pictures and links** (`things.js`): drop, paste or choose a picture (background cut out automatically when it can be), or paste a link. YouTube links become a TV, other links a poster or sign that opens when tapped. They show in the scene builder under Items, "My pictures and links".
+
+### Anime style and more items (Dec 20 2026)
+- **Drawing style** (Who tab): Anime (default; big painted eyes, swoopy bangs, shine on the hair), Chibi (anime with a big head and small body) or Cartoon.
+- Anime eyes and mouths are painted per feeling (closed happy eyes, sparkle eyes when excited, a wink when silly, tears when sad, half-closed when tired). Both eyes use the same picture, one mirrored, so they always match.
+- **New items:** jacket, school sailor top, overalls, tall socks, collar bow, scarf, cape; bucket hat, headband, cat ears, bunny ears, hair clips, flower crown; earrings, bandage on cheek, curl on top; white cane, leg braces (AFOs), name badge or picture cards on a lanyard; more eye colors.
+- **Holding** tab: book, ball, stuffed bear, water bottle, phone, pencil, flower, apple, pop-it, timer, picture card, balloon or star wand.
